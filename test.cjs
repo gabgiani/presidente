@@ -72,3 +72,17 @@ assert.equal(archive.series.BM.data['2024'],55.2)
 assert.equal(archive.series.MAT.data['2015'],undefined)
 console.log('Series, datos ausentes y simulaciones reproducidos')
 `)
+const pairs=require('./docs/match.json');
+for(const n of [4,5]){
+ const rank=pairs.ranks[n];
+ assert.equal(rank.inside,0);
+ assert.equal(rank.top[0].code,'SUR');
+ for(const c of rank.top){
+  assert.equal(c.rows.length,3);
+  const z=c.rows[0].slice(0,n).map((v,i)=>(v-pairs.calendar.ARG[0][i])/[2,30,50,3,3][i]);
+  assert(Math.abs(c.distance-Math.hypot(...z))<.001);
+ }
+}
+assert.deepEqual(pairs.windows.GBR.map(r=>r[0]),[-10,-9.3,-7.4]);
+assert.deepEqual(pairs.calendar.ARG,pairs.windows.ARG);
+console.log('Comparación internacional verificada')

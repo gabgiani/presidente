@@ -1,15 +1,15 @@
-let database,study,seriesKey='BM',stress=1,financeRule=2,page=0;
+let bench,database,study,seriesKey='BM',stress=1,financeRule=2,page=0;
 const tabs=['Historia','Argentina','Otros países','Combinación'];
 const link=(url,label)=>`<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`;
 const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const f=x=>x==null?'—':fmt(round(x));
 async function lab(n=0){
- halt();stopTour();page=n;location.hash='estudio-'+n;
+ halt();stopTour();page=n;history.replaceState(null,"","#estudio-"+n);
  if(!database){
  app.innerHTML='<div class="panel">Abriendo datos…</div>';
  try{
- const [db,st]=await Promise.all(['argentina','results'].map(key=>fetch(key+'.json?v=06').then(a=>a.json())));
- database=db;study=st;
+ const [db,st,b]=await Promise.all(['argentina','results','match'].map(key=>fetch(key+'.json?v=06').then(a=>a.json())));
+ database=db;study=st;bench=b;
  }catch{app.innerHTML='<div class="panel">No se pudieron cargar los datos. <button onclick="lab(page)">Reintentar</button> <button onclick="render()">Volver</button></div>';return}
  }
  drawLab();scrollTo(0,0)
@@ -71,7 +71,45 @@ function argView(){
  ${pressureView()}<details><summary>Método y años incluidos</summary>Variación del saldo financiero del gobierno general sobre PIB (FMI), con intereses y provincias. Se usa la serie comparable más larga, distinta del primario nacional. Las otras cuatro series son WDI. Se tomaron 2.000 remuestras con reposición de bloques consecutivos de tres años, recortadas a 32 años, para preservar parte de la dependencia temporal. Percentiles 5 y 95. No se controla por ciclo, pandemia, precios internacionales ni causalidad inversa. Las cifras del FMI pueden incluir estimaciones.
  ${table(['Año','Saldo','Mejoran los cuatro'],h.obs.map(o=>[o.y,o.fiscal?'↑':'≤',''+(o.joint?'Sí':'No')]))}</details></section></div>`
 }
+let worldMode=0,worldIndicator=0,dimensions=5,analog=0;
+const countryNames={ARG:'Argentina',GBR:'Reino Unido',URY:'Uruguay',SUR:'Surinam',HND:'Honduras',BTN:'Bután',JPN:'Japón',ISL:'Islandia',LBN:'Líbano',SDN:'Sudán',MDA:'Moldavia',JAM:'Jamaica'};
+const indicators=['Saldo financiero · % PIB','Deuda bruta · % PIB','Inflación media · %','PIB real · crecimiento %','Desempleo · %'];
 function worldView(){
+ const rank=bench.ranks[dimensions],selected=rank.top[analog],matched=worldMode===2;
+ const years=worldMode===0?[2023,2023,2023]:worldMode===1?[2023,2009,2019]:[2023,selected.start];
+ const codes=matched?['ARG',selected.code]:['ARG','GBR','URY'];
+ const rows=matched?[bench.calendar.ARG,selected.rows]:Object.values(worldMode?bench.windows:bench.calendar);
+ const title=codes.map(c=>countryNames[c]||c);
+ const idx=worldIndicator;
+ const nums=rows.flatMap(r=>r.map(a=>a[idx])).filter(Number.isFinite);
+ const min=Math.min(...nums),max=Math.max(...nums),x=i=>78+180*i,y=v=>140-(v-min)*112/(max-min||1);
+ const ink=['#12608b','#ad4c18','#327548'];
+ const points=rows.map((r,j)=>r.map((a,i)=>{
+ const val=a[idx];if(val==null)return '';
+ const prev=i?r[i-1][idx]:null;
+ return (prev==null?'':`<line x1="${x(i-1)}" x2="${x(i)}" y1="${y(prev)}" y2="${y(val)}" stroke="${ink[j]}" stroke-width="3" />`)+`<circle cx="${x(i)}" cy="${y(val)}" r="5" fill="${ink[j]}"><title>${title[j]} · ${years[j]+i} · ${f(val)}</title></circle>`
+ }).join('')).join('');
+ const heads=worldMode?['Base','+1 año','+2 años']:['2023','2024','2025'];
+ const deltas=r=>r[2][idx]==null||r[0][idx]==null?'—':signed(round(r[2][idx]-r[0][idx]));
+ return `<h2>Comparar años</h2>
+ <div class="matchTabs">${['Mismos años','Mismo plazo','Puntos de partida'].map((l,i)=>`<button aria-pressed="${worldMode===i}" onclick="worldMode=${i};drawLab()">${l}</button>`).join('')}</div>
+ <div class="muted">${['2023–2025 para los tres países. Coincide el calendario, no necesariamente el gobierno.','Dos años desde una referencia común en cada transición política. El año base incluye parte de diciembre de 2023 en Argentina.','Elegimos los casos por las condiciones iniciales, sin mirar lo que pasó después. La búsqueda excluye a la Argentina.'][worldMode]}</div>
+ ${matched?`<div class="controls"><label>Criterios<select onchange="dimensions=+this.value;analog=0;drawLab()"><option value="5" ${dimensions===5?'selected':''}>Cinco · con desempleo</option><option value="4" ${dimensions===4?'selected':''}>Cuatro · sin desempleo</option></select></label><label>Casos más cercanos<select onchange="analog=+this.value;drawLab()">${rank.top.map((a,j)=>`<option value="${j}" ${analog===j?'selected':''}>${j+1}. ${countryNames[a.code]||a.code} · ${a.start}</option>`).join('')}</select></label></div>
+ <div class="call"><b>${rank.inside} coincidencias dentro de todos los márgenes</b> · ${rank.n.toLocaleString('es-AR')} observaciones en ${rank.countries} economías. El menú muestra los seis casos más próximos aunque queden fuera.</div>`:''}
+ <div class="split"><section class="sheet"><label>Indicador<select onchange="worldIndicator=+this.value;drawLab()">${indicators.map((l,i)=>`<option value="${i}" ${i===idx?'selected':''}>${l}</option>`).join('')}</select></label>
+ <svg class="hist" viewBox="0 0 490 181" role="img" aria-label="${indicators[idx]} en tres años consecutivos">${[min,(max+min)/2,max].map(d=>`<path stroke="#cbd8d8" d="M65 ${y(d)}H451"/><text text-anchor="end" x="58" y="${y(d)+4}">${f(d)}</text>`).join('')}${points}${heads.map((h,i)=>`<text x="${x(i)}" text-anchor="middle" y="168">${h}</text>`).join('')}</svg>
+ ${table(['País',...heads,'Δ pp'],rows.map((r,j)=>['<b style="color:'+ink[j]+'">'+title[j]+'</b><br>'+years[j]+'–'+(years[j]+2),...r.map(a=>f(a[idx])),deltas(r)]))}
+ <div class="units">Cambio en puntos porcentuales del primer al último año. En PIB se compara el ritmo de crecimiento, no el crecimiento acumulado. Sin dato · —</div>
+ </section><section class="sheet"><h3>¿De dónde partían?</h3>
+ ${table(['Base',...title.map((l,j)=>l+'<br>'+years[j])],indicators.map((l,i)=>[l,...rows.map(r=>f(r[0][i]))]))}
+ ${matched?`<div class="call">Fuera de margen · <b>${indicators.slice(0,dimensions).filter((l,i)=>Math.abs(rows[0][0][i]-rows[1][0][i])>[2,30,50,3,3][i]).map(l=>l.split(' ·')[0]).join(', ')||'ninguno'}</b></div>
+ <details open><summary>Cómo se mide la cercanía</summary>Años base 1983–2023 con los datos requeridos. Márgenes exploratorios de ±2 puntos en saldo, ±30 en deuda, ±50 en inflación, ±3 en crecimiento y, si se incluye, ±3 en desempleo. Dividimos cada diferencia por su margen y calculamos la raíz de la suma de sus cuadrados. Menor distancia indica más cercanía. Distancia del caso elegido · ${f(selected.distance)}. No se filtra por ideología. Los márgenes son decisiones editoriales.</details>`:
+ `<div class="call">${worldMode?'Milei asumió en diciembre de 2023, Cameron en mayo de 2010 y Lacalle Pou en marzo de 2020. Se comparan cortes anuales, no 24 meses exactos de mandato. Reino Unido salía de la crisis financiera y Uruguay atravesó la pandemia.':'El Reino Unido de estos años no corresponde a la coalición de Cameron. En Uruguay hubo cambio de gobierno en 2025. Elegí «Mismo plazo» para comparar las transiciones originales.'}</div>`}
+ </section></div>
+ <div class="muted">FMI · Gobierno general para saldo y deuda. Inflación media anual. Incluye estimaciones y revisiones. La cercanía inicial no demuestra el efecto de una política. ${link('https://www.imf.org/external/datamapper/datasets/WEO','Fuente')} · ${link('match.json','Datos')} · ${link('https://github.com/gabgiani/presidente/blob/main/match.py','Cálculo')}</div>
+ <details><summary>Contexto original de las tres reformas</summary>${oldWorld()}</details>`
+}
+function oldWorld(){
  const names=['Saldo financiero · % PIB','Deuda bruta · % PIB','Inflación media · %','PIB real · Δ %','Desempleo · %'];
  return `<h2>Tres contextos fiscales</h2><p>Dos gobiernos de centroderecha como referencias parciales. Ninguno replica el programa argentino.</p>
  <div class="world">${[['ARG','Argentina','Milei · desde diciembre de 2023','Déficit e inflación elevados al asumir. El promedio anual de precios recoge arrastre del año previo.','https://www.argentina.gob.ar/node/455054'],['GBR','Reino Unido','Cameron · coalición 2010–15','Revisión del gasto tras la crisis financiera. Se redujo el déficit, pero subió la deuda sobre el PIB.','https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/203826/Spending_review_2010.pdf'],['URY','Uruguay','Lacalle Pou · 2020–25','Regla de gasto desde 2020. El año de entrada estuvo marcado por la pandemia. Se usa 2024 como último año completo.','https://www.imf.org/external/datamapper/fiscalrules/Release%20-%20Fiscal%20Rules%20at%20a%20Glance%201985-2024.pdf#page=167']].map(([code,title,who,note,url])=>{

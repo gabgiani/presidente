@@ -1,8 +1,8 @@
 # Presidente · Elegí tu propia Argentina
 
-[Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=06)
+[Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=07)
 
-Versión piloto 0.6. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.7. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -59,3 +59,9 @@ La muestra común de variaciones empieza en 1994. Se compara el aumento del bala
 Los vectores del juego son juicios editoriales con incertidumbre alta. Cada opción explicita en model.js sus siete cambios inmediatos y diferidos. No fueron ajustados a rendimientos históricos de partidos. Oferta educativa mide capacidad hipotética. Se eliminaron el beneficio automático por aprendizaje y su transferencia a productividad. Sobre 50 se atenúan las ganancias en proporción al margen hasta 100. Se resta un punto por oferta anterior mayor que 55, margen fiscal menor que 25 o servicios menores que 40, acumulables. Son parámetros de diseño, no resultados pedagógicos. El índice de satisfacción es una media sin validación por encuestas.
 
 La búsqueda elige una política por año. Se maximiza la menor ganancia de los siete índices contra su inicio, no la suma. Se descartan caminos con deuda final mayor a 360 o algún índice menor a 25. Los escenarios de tensión restan 5,3 unidades de ingreso durante tres años, en unidades ficticias. La sensibilidad altera el tamaño de efectos positivos y negativos para seis dimensiones, manteniendo el presupuesto. Estos ensayos no validan las reglas estructurales y no miden probabilidades reales. Los perfiles fijos no tienen la ventaja de selección de la combinación. La simulación y la evidencia histórica son ejercicios independientes.
+
+## Versión 0.7 · Comparación internacional
+
+[Comparar años](https://gabgiani.github.io/presidente/?v=07#estudio-2). El calendario común es 2023–2025. La comparación por plazo utiliza tres observaciones consecutivas desde 2023 para Argentina, 2009 para Reino Unido y 2019 para Uruguay. La tercera vista busca años de partida parecidos sin seleccionar por desenlace. La muestra incluye economías individuales de economies.txt y excluye la Argentina y agregados regionales.
+
+Para actualizar match.json ejecutar `python3 match.py` con acceso a FMI DataMapper o pasar como argumento una carpeta de respuestas JSON nombradas por código, sin extensión. Se utilizan GGXCNL_NGDP, GGXWDG_NGDP, PCPIPCH, NGDP_RPCH y opcionalmente LUR. Se ordenan los años 1983–2023 con datos completos al inicio por distancia euclídea, dividiendo las diferencias por márgenes de 2, 30, 50, 3 y 3 puntos porcentuales. Estos umbrales son exploratorios. La condición de coincidencia exige cumplir cada margen por separado. Las revisiones del FMI pueden modificar el orden. El recorte publicado contiene los seis casos más cercanos de cada variante y sus dos años posteriores. No representa un control causal.
