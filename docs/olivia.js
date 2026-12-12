@@ -13,13 +13,13 @@ const remarks=[
  ['Guardar para las crisis. Qué idea rara, casi de adulto. ¿Cuánto dura sin que la gasten?','Laboratorios por concurso. Que gane el mejor, y no el primo del que organiza.','Bono para todos. Lindo. El litio se saca una sola vez, el bono también se gasta una sola vez.'],
  ['Cada familia elige tutor. En mi pueblo se puede elegir entre uno y ninguno.','Una hora más de clase. Los chicos no fuimos consultados, anoten.','Ayuda donde más falta. ¿Y al que le cuesta leer en una escuela que anda bien, quién lo lee?'],
  ['Un laboratorio para certificar heladeras. El cliente de Brasil, ¿espera sentado o parado?','Pagan entre todos. Ahora falta que se pongan de acuerdo, que es lo más caro.','Aceptamos el sello de otros. Más rápido. ¿Y si el sello miente?'],
- ['Minibús tres días y pantalla dos. Que el wifi también vaya a la escuela.','Vuelven las rutas que dan ganancia. Los otros parajes, a practicar caminata.','Colectivos propios para todos. El día que se rompan, ¿quién tiene la llave inglesa?'],
+ ['La cámara filma el robo en alta definición. ¿Alguien la está mirando?','Juicios rápidos y cárceles llenas. Cuando salgan, ¿habrán aprendido algo bueno?','Clubes abiertos, buenísimo. ¿Y al que me robó ayer lo anotamos en vóley?'],
  ['Tren privado con precio libre. Libre para subir, sobre todo.','Trenes estatales. La obra empieza hoy, la carga llega cuando Dios quiera y el pliego permita.','Arreglar lo roto primero. Sospechosamente sensato. ¿Y el resto de la vía?'],
  ['Primer trabajo para los recién recibidos. ¿Y el segundo?','Menos cargas y más vacantes. La caja del Estado pide que la tengan en cuenta.','Más becas. Ojalá además haya dónde investigar, no solo dónde emigrar mejor preparado.'],
  ['Comprás lo que nadie compra. ¿Entra en el depósito o lo guardamos en tu despacho?','Salimos a buscar clientes. Que alguien lleve un mapa y los precios.','Que cada uno se reconvierta. ¿Me explicás en qué se convierte un señor de 58 años?'],
  ['Llegan inversores y suben las tarifas. La luz vuelve, el susto viene en la factura.','Baterías en las escuelas. Ahora no hay excusa para no tener clase. Muy mal hecho.','Central nueva en dos años. Traigan velas para el mientras tanto.'],
  ['Inglés y mentorías. Sorry, ¿y el que no tiene computadora?','Un polo tecnológico. Suena importante. ¿Los egresados se quedan o solo sacan la foto?','Cobrar del exterior sin tanto trámite. ¿Un trámite menos? Esto es histórico.'],
- ['Dragamos el río. El año que viene el río vuelve a hacer lo que quiere.','Otro camino con peaje. Las cosas llegan, con el precio bien paseado.','Barquitos y trenes en equipo. Lo más difícil es el «en equipo».'],
+ ['Conocen bien el barrio. Ojalá no conozcan también al que no deberían.','Llegan con todo. Y cuando se vayan, ¿quién se queda?','Seguir la plata. Las heladeras esperan en la fila del escáner, muy ordenadas.'],
  ['Menos deuda para el que viene. Ojalá el que viene lo agradezca y no la vuelva a pedir.','Formación para pymes que exportan. ¿Y la que todavía no exporta ni a la esquina?','Más becas y educación. Me conviene, así que disimulo mi entusiasmo.']
 ];
 const oliviaFace='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="flex:none"><circle cx="32" cy="32" r="31" fill="#d9eaf0"/><path d="M12 64Q14 46 32 46T52 64Z" fill="#e3763f"/><path d="M15 28Q9 40 14 50M49 28Q55 40 50 50" stroke="#7a3f24" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="32" cy="30" r="17" fill="#f2c29b"/><path d="M15 28Q17 10 34 12T49 28Q38 26 31 18Q26 27 15 28Z" fill="#7a3f24"/><g fill="none" stroke="#112f48" stroke-width="1.8"><circle cx="25" cy="31" r="5.5"/><circle cx="39" cy="31" r="5.5"/><path d="M30.5 31h3M26 41q6 2 11-2"/></g><g fill="#112f48"><circle cx="25" cy="31" r="1.6"/><circle cx="39" cy="31" r="1.6"/></g></svg>';
@@ -37,13 +37,13 @@ const cheers=[
  ['Cuando venga la mala, tenemos con qué.','¡Vamos a inventar cosas acá!','¡Guardias abiertas y un bono en el bolsillo!'],
  ['Cada familia elige lo que le sirve.','¡Una hora más para todas las escuelas!','La ayuda va derecho a quien la necesita.'],
  ['¡Vamos a vender heladeras a Brasil!','Entre varios sale más barato exportar.','¡El barco puede salir ya!'],
- ['¡Vuelven a clase y además se conectan!','Vuelven las rutas sin comprar un solo colectivo.','¡Vuelven todas las rutas!'],
+ ['¡Cámaras y patrulleros donde hace falta!','¡El que la hace, la paga, y sin esperar diez años!','¡Los pibes en la cancha y no en la esquina!'],
  ['¡Entra plata para arreglar la vía!','¡Trabajo en las obras y tren propio!','Arreglamos lo urgente y los silos vuelven al puerto.'],
  ['¡Los jóvenes se quedan a trabajar acá!','¡Aparecieron vacantes!','¡Vamos a tener científicos propios!'],
  ['¡Nadie pierde el sueldo!','¡Clientes nuevos! El mundo es grande.','Las fábricas cambian a lo que sí se vende.'],
  ['¡Más electricidad y la ponen los inversores!','¡Escuelas y fábricas con luz, pase lo que pase!','¡Central nuestra para toda la región!'],
  ['¡Vamos a vender programas al mundo!','¡Un campus lleno de inventos!','¡Ahora sí se puede cobrar sin vueltas!'],
- ['¡Los barcos siguen pasando!','Si el río no ayuda, hay otro camino.','¡Tren y barco, los envíos salen igual!'],
+ ['¡Más policías de acá y el Estado en la cuadra!','¡Llegan refuerzos! Se les acabó la fiesta.','¡Caen los jefes, no solo el que reparte!'],
  ['El próximo gobierno arranca más liviano.','¡Más pymes aprendiendo a exportar!','¡Más chicos pueden terminar de estudiar!']
 ];
 const tadeoFace='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="flex:none"><circle cx="32" cy="32" r="31" fill="#f6e3b4"/><path d="M12 64Q14 46 32 46T52 64Z" fill="#327c99"/><circle cx="32" cy="31" r="17" fill="#c98d62"/><path d="M15 26Q17 9 32 10T49 26Z" fill="#2f7a55"/><path d="M40 23h18v5H42Z" fill="#2f7a55"/><g fill="#112f48"><circle cx="25" cy="32" r="2"/><circle cx="39" cy="32" r="2"/></g><path d="M23 39Q32 49 41 39Z" fill="#fff" stroke="#112f48" stroke-width="1.6"/></svg>';

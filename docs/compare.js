@@ -11,7 +11,7 @@ function gauge(v,old){
 function bars(state,d){
  return '<div class="scores">'+state.map((v,k)=>`<button onclick="seek(cursor,${k})">${face(v)}<span>${shortLabels[k]}</span><span class="track"><i style="width:${v}%"></i></span><b>${v}</b><em class="${d[k]>0?'pos':d[k]<0?'neg':''}">${sign(d[k])}</em></button>`).join('')+'</div>'
 }
-const rubric='<details><summary>Cómo se calcula la satisfacción</summary>Promedio redondeado de los siete índices del barrio. Cada uno vale un séptimo. La oferta educativa representa recursos y cobertura, sin estimar el aprendizaje. Exportaciones mide capacidad de vender al exterior, no dólares facturados. Baja de 0 a 39, media de 40 a 59 y alta desde 60. Es un indicador ficticio del juego. Las caras del mapa muestran el cambio anual y las de las barras muestran el nivel alcanzado.</details>';
+const rubric='<details><summary>Cómo se calcula la satisfacción</summary>Promedio redondeado de los ocho índices del barrio. Seguridad pesa doble y los otros siete pesan lo mismo entre sí. La oferta educativa representa recursos y cobertura, sin estimar el aprendizaje. Exportaciones mide capacidad de vender al exterior, no dólares facturados. Baja de 0 a 39, media de 40 a 59 y alta desde 60. Es un indicador ficticio del juego. Las caras del mapa muestran el cambio anual y las de las barras muestran el nivel alcanzado.</details>';
 function halt(){clearInterval(play);play=null}
 function compare(y=20){if(location.hash.startsWith('#estudio-'))history.replaceState(null,'',location.pathname+location.search);stopTour();halt();comparing=true;year=y;showComparison();scrollTo(0,0)}
 function scrub(y){halt();year=y;showComparison()}

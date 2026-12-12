@@ -11,7 +11,10 @@ const stories=[
 places.push('Escuela','Puerto');
 neighbors.push('Clara · docente','Julián · despachante');
 stories.push(['Faltan recursos para sostener los cursos.','Los cursos mantienen su ritmo.','Hay más plazas y materiales disponibles.'],['Perdimos pedidos del exterior.','Salen los mismos embarques.','Llegan pedidos de nuevos destinos.']);
-const pins=[[429,105],[239,233],[787,182],[461,270],[495,373],[131,66],[860,401]];
+places.push('Comisaría');
+neighbors.push('Marta · comerciante');
+stories.push(['Cerré antes. Ya no me animo a bajar la persiana de noche.','El barrio está como siempre. Miro dos veces antes de abrir.','Volví a abrir hasta las nueve y los chicos juegan en la vereda.']);
+const pins=[[429,105],[239,233],[787,182],[461,270],[495,373],[131,66],[860,401],[118,268]];
 function drawTown(canvas,state,year){
  const g=canvas.getContext('2d');
  g.scale(2,2);
@@ -64,6 +67,10 @@ function drawTown(canvas,state,year){
  line('#344958',3,[-1.1,5,37],[-1.1,5,72]);box(-1.1,5,.5,.03,13,'#66b6e1','#8ac7d5','#fff',59);
  box(8.88,1.5,1.83,1.52,10,'#ad7243','#885a3d','#d59959',-10);
  for(let j=0;j<3+level(6);j++)box(9.12+j%3*.48,1.7+Math.floor(j/3)*.61,.43,.54,18,j%2?'#4285a2':'#df6841','#834138','#ffd084');
+ // Comisaría del barrio.
+ box(1.05,9.05,1.6,1,30,'#dfe7ee','#a9bccd','#f4f8fb',-13);
+ box(1.05,9.05,1.6,1,6,'#2b5774','#1f4560','#3d7096',17);
+ for(let j=0;j<Math.max(1,2+level(7));j++)oval(1.3+j*.28,10.25,0,9,4,'#1d4f8f');
  // Plataforma y calles
  box(0,0,9,9,18,'#926e53','#785a49','#9bc876',-18);
  for(let x=0;x<9;x++)for(let y=0;y<9;y++)if((x+2*y)%3===1)rect(x,y,1,1,'#a6ce7e');

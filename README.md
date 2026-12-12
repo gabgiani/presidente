@@ -1,8 +1,8 @@
 # Presidente · Elegí tu propia Argentina
 
-[Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=08)
+[Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.8. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.9. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -80,3 +80,7 @@ Las partidas nuevas empiezan con las líneas políticas ocultas. Tadeo y Olivia,
 La base suma dos series no oficiales de inflación de diciembre contra diciembre, City/Congreso 2008–2014 e IPCBA 2013–2019, para un total de 34 series y 885 observaciones. Provienen de una recopilación secundaria y deben verificarse en fuente primaria antes de citarse.
 
 Límites conocidos. Los vectores de cada opción y los guiones de los tres perfiles siguen siendo juicios editoriales, y de ellos depende qué perfil termina mejor. El margen fiscal baja en casi todas las partidas porque casi todas las opciones tienen costo fiscal. Ejecutar `node analysis.cjs` tarda varios minutos.
+
+## Versión 0.9 · Seguridad
+
+Seguridad es el octavo índice, empieza en 50 y pesa doble en la satisfacción. Los años 13 y 19 pasan a ser decisiones sobre delincuencia, en lugar de La escuela rural y El río baja. En cada una, las tres opciones suman la misma mejora total de seguridad y difieren en plazo y costo. Son supuestos editoriales. La clave de guardado cambia a presidente-v2, así que las partidas anteriores no se retoman. La pestaña Historia muestra la serie elegida por etapa de gobierno y deja el panel de secundaria para las series de aprendizaje.

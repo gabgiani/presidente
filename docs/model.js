@@ -72,10 +72,10 @@ chapters.push(
 ['Crear un laboratorio público de certificación.',[2,0,1,-5,0,2,1],[0,0,0,0,1,0,4],'El laboratorio recibe a las primeras pymes.'],
 ['Compartir el costo entre empresas y provincia.',[1,0,0,-3,1,1,3],[1,0,0,0,0,0,2],'Varios talleres comparten una auditoría.'],
 ['Eliminar tasas y reconocer certificados externos.',[0,0,0,-2,1,0,4],[1,0,0,0,1,0,1],'Se acelera el primer embarque.']]],
-['La escuela rural','Cuatro parajes perdieron el transporte escolar. ¿Cómo recuperás la asistencia?',[
-['Combinar minibuses y aulas conectadas.',[1,0,1,-4,0,3,0],[0,0,0,0,1,2,0],'Los alumnos vuelven tres días por semana.'],
-['Dar pases para transportistas privados.',[0,1,0,-2,0,2,0],[0,0,0,0,0,1,0],'Vuelven las rutas con suficiente demanda.'],
-['Comprar una flota pública de colectivos.',[2,1,2,-6,0,4,0],[0,0,0,-2,0,2,0],'Todas las rutas reabren. Hay que mantener la flota.']]],
+['El barrio tiene miedo','Los robos se duplicaron y los comercios de San Jacinto cierran antes de que oscurezca. ¿Cómo recuperás la calle?',[
+ ['Sumar patrullaje coordinado con cámaras y un mapa del delito.',[1,0,1,-4,0,0,0,5],[0,0,0,0,0,0,0,3],'Los patrulleros recorren las cuadras con más robos.'],
+ ['Acelerar los juicios con más fiscales y endurecer las penas.',[1,0,0,-4,0,0,0,6],[0,0,-1,-1,0,0,0,2],'Las causas avanzan más rápido y las cárceles se llenan.'],
+ ['Invertir en clubes, escuelas abiertas y primer empleo para jóvenes.',[2,0,1,-5,0,1,0,2],[0,0,0,0,0,1,0,6],'Abren los clubes. Los resultados en la calle tardan.']]],
 ['El tren de cargas','El flete hasta el puerto cuesta más que el viaje en barco. ¿Quién moderniza la vía?',[
 ['Licitar el corredor con tarifas libres.',[1,-1,0,2,1,0,2],[0,0,0,0,2,0,4],'Entran capitales y las tarifas varían según la demanda.'],
 ['Renovar la red con trenes estatales.',[4,0,1,-7,0,0,1],[0,0,1,-1,2,0,5],'Hay empleo en las obras. La carga espera.'],
@@ -96,15 +96,18 @@ chapters.push(
 ['Ofrecer formación bilingüe y mentorías comerciales.',[1,0,0,-3,0,3,2],[1,0,0,0,1,1,3],'Los equipos presentan propuestas en otro idioma.'],
 ['Crear un polo tecnológico universitario.',[2,0,1,-6,0,4,1],[1,0,0,-1,2,2,3],'El campus comparte laboratorios con estudiantes.'],
 ['Simplificar el cobro de servicios al exterior.',[1,0,0,1,1,0,4],[0,0,0,0,1,0,1],'Llegan pagos de los primeros contratos.']]],
-['El río baja','La bajante limita la carga de los barcos. ¿Cómo mantenés los envíos?',[
-['Financiar el dragado con presupuesto nacional.',[2,0,1,-5,0,0,-1],null,'Se mantiene el acceso de los barcos medianos.'],
-['Permitir terminales alternativas con peaje.',[0,-2,0,1,1,0,-2],null,'La carga se desvía y el transporte se encarece.'],
-['Coordinar trenes y barcos de menor calado.',[1,-1,0,-2,1,0,-1],null,'Los lotes más chicos salen a tiempo.']]],
+['El narcotráfico llega al puerto','Una banda usa la terminal para sacar droga y amenaza a los trabajadores. ¿Qué hacés?',[
+ ['Reforzar la policía provincial y la presencia del Estado en los barrios.',[2,0,1,-5,0,0,0,6],null,'Hay más agentes y centros de atención cerca del puerto.'],
+ ['Pedir fuerzas federales con más facultades de control.',[1,0,-1,-4,0,0,1,6],null,'Llegan efectivos y se allanan depósitos.'],
+ ['Seguir el dinero con una unidad contra el lavado y escáneres.',[0,0,0,-3,0,0,-1,6],null,'Caen cuentas y contenedores. Los embarques tardan más.']]],
 ['Veinte años después','La primera generación de San Jacinto llega al trabajo. ¿Qué país le dejás?',[
 ['Reducir deuda con la recaudación extraordinaria.',[0,0,0,7,0,0,0],null,'El próximo gobierno hereda menos vencimientos.'],
 ['Crear un fondo de formación para pymes exportadoras.',[1,0,0,1,1,3,2],null,'Las empresas abren cupos de capacitación.'],
 ['Ampliar la educación gratuita y las becas.',[2,2,1,-2,0,5,0],null,'Más familias pueden sostener los estudios.']]])
 ;['0210120210','1021202102','2102011021'].forEach((s,j)=>teams[j][2]+=s);
+// Octavo índice: seguridad. Las opciones sin cambio propio en seguridad suman cero.
+labels.push('Seguridad');base.push(50);
+chapters.forEach(c=>c[2].forEach(o=>{for(const v of [o[1],o[2]])if(v&&v.length<8)v.push(0)}));
 const initialBudget={cash:12,debt:300,fx:30,rate:10,price:100};
 // Reglas comunes a cualquier recorrido. Son supuestos de diseño, sin calibración.
 const debtLimit=360; // Tope de crédito: 20 % sobre la deuda heredada. Pasado el tope, el faltante se emite.
@@ -125,7 +128,7 @@ function budget(prev,i,j,old,delay,mode,scenario,back=0){
  const forced=round(Math.max(0,wanted-room)),loan=round(wanted-forced);
  const print=round((mode===1?need:0)+forced);
  const cash=round(prev.cash+save-draw),debt=round(prev.debt-pay+loan);
- const fxFlow=Math.max(-prev.fx, (i>=10?Math.trunc((old[6]-50)/10):0)+[[-3,1,-2],[-3,-1,0],[0,0,0],[-1,0,-1],[-3,-2,-3],[-1,-1,0],[0,0,0],[2,3,0],[0,0,0],[5,4,4],[-1,-1,0],[2,3,3],[0,0,-1],[-1,-2,-1],[0,0,-1],[-5,-4,-4],[-1,-2,-2],[1,1,2],[-2,-2,-2],[1,1,1]][i][j]);
+ const fxFlow=Math.max(-prev.fx, (i>=10?Math.trunc((old[6]-50)/10):0)+[[-3,1,-2],[-3,-1,0],[0,0,0],[-1,0,-1],[-3,-2,-3],[-1,-1,0],[0,0,0],[2,3,0],[0,0,0],[5,4,4],[-1,-1,0],[2,3,3],[0,0,0],[-1,-2,-1],[0,0,-1],[-5,-4,-4],[-1,-2,-2],[1,1,2],[0,0,0],[1,1,1]][i][j]);
  const fx=prev.fx+fxFlow;
  const slack=old[0]<55?2:0;
  const pressure=round(.8*Math.max(0,print-slack));
@@ -142,7 +145,7 @@ function simulate(path,plan="",scenario=null){
  for(let i=0;i<path.length;i++){
  const choice=chapters[i][2][+path[i]], old=state;
  const delay=i>=2?chapters[i-2][2][+path[i-2]][2]:base.map(()=>0);
- const feedback=[old[4]>=60?1:0,old[0]<50?-1:0,old[3]<30?-2:0,old[0]>=60?1:0,old[2]<40?-1:0,0,0];
+ const feedback=[old[4]>=60?1:0,old[0]<50?-1:0,old[3]<30?-2:0,old[0]>=60?1:0,old[2]<40?-1:0,0,0,(old[0]<50?-1:0)+(old[2]<40?-1:0)+(old[5]>=60?1:0)];
  if(i>=10){
 
    feedback[6]+=old[4]>=65?1:old[4]<40?-1:0;
@@ -153,7 +156,7 @@ function simulate(path,plan="",scenario=null){
  const back=i>=2?repressed[i-2]?.[+path[i-2]]||0:0;
  money=budget(money,i,+path[i],old,delay,+(plan[i]||0),scenario,back);
  feedback[1]-=money.hit;
- // Rendimientos decrecientes en los siete índices: sobre 50, cada mejora rinde en proporción al margen que queda hasta 100.
+ // Rendimientos decrecientes en todos los índices: sobre 50, cada mejora rinde en proporción al margen que queda hasta 100.
  const direct=old.map((v,k)=>{
  const n=choice[1][k]+delay[k];
  return scenario?.weights&&k!==3?Math.round(n*scenario.weights[i][n>0?"up":"down"][k]):n});
@@ -164,5 +167,6 @@ function simulate(path,plan="",scenario=null){
  return {state,log,money}
 }
 function matches(path,t){return [...path].filter((x,i)=>t[2][i]===x).length}
-function happiness(s){return Math.round(s.reduce((a,b)=>a+b,0)/s.length)}
+// Seguridad pesa doble en la satisfacción, para cualquier recorrido.
+function happiness(s){return Math.round((s.reduce((a,b)=>a+b,0)+s[7])/(s.length+1))}
 function automatic(rule){return teams.map(t=>simulate(t[2],String(rule).repeat(chapters.length)))}

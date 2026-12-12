@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 eval(require('fs').readFileSync('docs/model.js','utf8')+`
 for(let i=0;i<20;i++)assert.equal(new Set(teams.map(t=>t[2][i])).size,3);
 for(let t of teams)assert.equal(matches(t[2],t),20);
-assert.deepEqual(simulate('000').log[2].delay,[3,0,0,1,3,1,1]);
+assert.deepEqual(simulate('000').log[2].delay,[3,0,0,1,3,1,1,0]);
 for(let n=0;n<3**10;n++){
  const p=n.toString(3).padStart(10,'0'),s=simulate(p);
  assert.equal(teams.reduce((a,t)=>a+matches(p,t),0),10);
@@ -39,8 +39,8 @@ assert(scores.every(v=>v>=0&&v<=100));
 eval(require('fs').readFileSync('docs/model.js','utf8')+`
 assert.equal(chapters.length,20);
 for (const c of chapters)for(const [,impact,delay] of c[2]){
- assert.equal(impact.length,7);
- if(delay)assert.equal(delay.length,7);
+ assert.equal(impact.length,8);
+ if(delay)assert.equal(delay.length,8);
 }
 let seed=537;
 function random(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n}

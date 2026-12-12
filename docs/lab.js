@@ -8,7 +8,7 @@ async function lab(n=0){
  if(!database){
  app.innerHTML='<div class="panel">Abriendo datos…</div>';
  try{
- const [db,st,b]=await Promise.all(['argentina','results','match'].map(key=>fetch(key+'.json?v=08').then(a=>a.json())));
+ const [db,st,b]=await Promise.all(['argentina','results','match'].map(key=>fetch(key+'.json?v=09').then(a=>a.json())));
  database=db;study=st;bench=b;
  }catch{app.innerHTML='<div class="panel">No se pudieron cargar los datos. <button onclick="lab(page)">Reintentar</button> <button onclick="render()">Volver</button></div>';return}
  }
@@ -18,6 +18,28 @@ function drawLab(){
  app.innerHTML=`<section class="lab"><div class="row"><button class="return" onclick="render()">← Volver al juego</button><a href="https://github.com/gabgiani/presidente" target="_blank" rel="noopener">Datos y código ↗</a></div>
  <div class="labTabs">${tabs.map((t,i)=>`<button class="${i===page?'now':''}" onclick="lab(${i})">${t}</button>`).join('')}</div>
  ${[historyView,argView,worldView,mixView][page]()}</section>`
+}
+const schoolSeries=['AM','AL','BM','BL','MAT','LEC','CIE'];
+const terms=[['Alfonsín',1983,1989],['Menem',1989,1999],['De la Rúa',1999,2001],['Transición y Duhalde',2001,2003],['N. Kirchner',2003,2007],['C. Fernández de Kirchner',2007,2015],['Macri',2015,2019],['A. Fernández',2019,2023],['Milei',2023,2025]];
+function termsView(s){
+ const rows=terms.map(([who,from,to])=>{
+ const years=Object.keys(s.data).map(Number).filter(y=>y>=from&&y<=to).sort((a,b)=>a-b);
+ if(years.length<2)return [who+'<br><small>'+from+'–'+to+'</small>','—','—','—'];
+ const a=years[0],b=years.at(-1);
+ return [who+'<br><small>'+a+'–'+b+'</small>',f(s.data[a]),f(s.data[b]),signed(round(s.data[b]-s.data[a]))]});
+ return `<section class="sheet"><small>Por etapa de gobierno</small><h3>${s.name}</h3><b>${s.unit}</b>
+ ${table(['Etapa','Primer dato','Último','Cambio'],rows)}
+ <div class="units">Primer y último dato disponible de cada etapa. Los años de relevo mezclan dos gestiones. Un cambio durante un gobierno no prueba que ese gobierno lo haya causado. ${s.note}</div></section>`
+}
+function schoolPanel(db){
+ return `<section class="sheet"><small>Aprendizaje observado</small><h3>¿Qué pasó en secundaria?</h3>
+ Por debajo del nivel básico en Matemática. Menos es mejor.
+ ${table(['Jurisdicción',2019,2022,2024,'Cambio'],[['Argentina','42,8 %','52,1 %','54,3 %','+11,5 pp'],['Pcia. de Buenos Aires','41,6 %','52,7 %','55,2 %','+13,6 pp']])}
+ <div class="call">La provincia empeoró 2,1 puntos porcentuales más que el total nacional. Ese total incluye a la provincia.</div>
+ La pandemia, la composición de quienes llegaron al último año y las condiciones sociales limitan la comparación. La diferencia no identifica el efecto del gobernador.
+ <div class="muted">${link(db.BM.url,'Aprender 2024 · págs. 19–20')}</div>
+ <details open><summary>Gasto, cobertura y aprendizaje</summary>El presupuesto indica recursos. La matrícula indica participación. Aprender y PISA evalúan habilidades en poblaciones distintas. En el juego, la oferta educativa describe capacidad disponible. No hay una conversión validada a aprendizaje.</details>
+ <details><summary>Etapas presidenciales desde 1983</summary>Alfonsín 1983–89 · Menem 1989–99 · De la Rúa 1999–2001 · transición de 2001 (Puerta, Rodríguez Saá y Camaño) · Duhalde 2002–03 · Néstor Kirchner 2003–07 · Cristina Fernández de Kirchner 2007–15 · Macri 2015–19 · Alberto Fernández 2019–23 · Milei desde diciembre de 2023. Los años de relevo combinan gestiones.</details></section>`
 }
 function historyView(){
  const db=database.series,s=db[seriesKey],a=Object.entries(s.data),v=Object.values(s.data),lo=Math.min(...v),hi=Math.max(...v);
@@ -33,14 +55,7 @@ function historyView(){
  <div class="muted">${s.note}</div>${link(s.url,s.src)}
  <details><summary>Ver todos los años</summary>${table(['Año','Valor'],Array.from({length:43},(_,i)=>[1983+i,f(s.data[1983+i])]))}</details>
  <a href="argentina.json" download>Descargar la base JSON</a> · <a href="series.csv" download>CSV</a></section>
- <section class="sheet"><small>Aprendizaje observado</small><h3>¿Qué pasó en secundaria?</h3>
- Por debajo del nivel básico en Matemática. Menos es mejor.
- ${table(['Jurisdicción',2019,2022,2024,'Cambio'],[['Argentina','42,8 %','52,1 %','54,3 %','+11,5 pp'],['Pcia. de Buenos Aires','41,6 %','52,7 %','55,2 %','+13,6 pp']])}
- <div class="call">La provincia empeoró 2,1 puntos porcentuales más que el total nacional. Ese total incluye a la provincia.</div>
- La pandemia, la composición de quienes llegaron al último año y las condiciones sociales limitan la comparación. La diferencia no identifica el efecto del gobernador.
- <div class="muted">${link(db.BM.url,'Aprender 2024 · págs. 19–20')}</div>
- <details open><summary>Gasto, cobertura y aprendizaje</summary>El presupuesto indica recursos. La matrícula indica participación. Aprender y PISA evalúan habilidades en poblaciones distintas. En el juego, la oferta educativa describe capacidad disponible. No hay una conversión validada a aprendizaje.</details>
- <details><summary>Etapas presidenciales desde 1983</summary>Alfonsín 1983–89 · Menem 1989–99 · De la Rúa 1999–2001 · transición de 2001 (Puerta, Rodríguez Saá y Camaño) · Duhalde 2002–03 · Néstor Kirchner 2003–07 · Cristina Fernández de Kirchner 2007–15 · Macri 2015–19 · Alberto Fernández 2019–23 · Milei desde diciembre de 2023. Los años de relevo combinan gestiones.</details></section></div>`
+ ${schoolSeries.includes(seriesKey)?schoolPanel(db):termsView(s)}</div>`
 }
 let cutoff=3;
 function pressureView(){
@@ -121,17 +136,17 @@ function mixView(){
  const m=study.modes[stress],paths=[...teams.map(t=>t[2]),m.best.p],names=[...profiles,'Mixta'];
  const sims=paths.map(p=>simulate(p,String(financeRule).repeat(20),m));
  const mix=sims[3],low=Math.min(...mix.state.map((v,k)=>v-base[k])),origin=[...m.best.p].map((n,i)=>teams.findIndex(t=>t[2][i]===n));
- return `<h2>¿Pueden mejorar los siete?</h2><div class="units">Experimento del juego · 20 años · Las pruebas históricas se consultan por separado. Las medidas de cada perfil son hipotéticas.</div>
+ return `<h2>¿Pueden mejorar los ocho?</h2><div class="units">Experimento del juego · 20 años · Las pruebas históricas se consultan por separado. Las medidas de cada perfil son hipotéticas.</div>
  <div class="split"><section class="sheet"><div class="controls">
  <label>Situación inicial<select onchange="stress=+this.value;drawLab()"><option value="1" ${stress?'selected':''}>Presión fiscal alta</option><option value="0" ${!stress?'selected':''}>Presupuesto equilibrado</option></select></label>
  <label>Cómo financiar<select onchange="financeRule=+this.value;drawLab()">${funding.map((s,i)=>`<option value="${i}" ${financeRule===i?'selected':''}>${i===2?'Caja y luego deuda':s}</option>`).join('')}</select></label></div>
  <div class="units">${stress?'Faltan 5,3 billones adicionales por año durante tres años. Es un supuesto de estrés, sin equivalencia con el déficit real.':'Sin faltante adicional al inicio.'} Se aplica la misma regla a los cuatro perfiles.</div>
- <div class="call"><b>Mixta · ${mix.state.filter((v,i)=>v>base[i]).length} de 7 mejoran al cierre</b><br>Menor cambio frente al inicio · ${sign(low)} pts en ${labels[mix.state.findIndex((v,i)=>v-base[i]===low)].toLowerCase()}.</div>
+ <div class="call"><b>Mixta · ${mix.state.filter((v,i)=>v>base[i]).length} de ${labels.length} mejoran al cierre</b><br>Menor cambio frente al inicio · ${sign(low)} pts en ${labels[mix.state.findIndex((v,i)=>v-base[i]===low)].toLowerCase()}.</div>
  ${table(['Año 20',...names],[[ 'Promedio',...sims.map(s=>'<b>'+happiness(s.state)+'</b>')],...labels.map((l,k)=>[l+'<br><small>Inicio '+base[k]+'</small>',...sims.map(s=>'<b class="'+(s.state[k]>base[k]?'pos':s.state[k]<base[k]?'neg':'')+'">'+s.state[k]+'</b>')],),['Deuda',...sims.map(s=>f(s.money.debt))],['Caja',...sims.map(s=>f(s.money.cash))],['Inflación',...sims.map(s=>f(s.money.rate)+' %')]])}
  <div class="units">Verde · sube frente al inicio. Rojo · baja. Deuda y caja en billones de pesos constantes. La oferta educativa no mide lo aprendido.</div>
  <details><summary>Trayectoria de la combinación</summary>${table(['Año','Promedio','Menor índice','Deuda'],mix.log.map((l,i)=>[i+1,happiness(l.state),Math.min(...l.state),f(l.money.debt)]))}</details>
  <details><summary>Prueba de sensibilidad · caja y luego deuda</summary>
- ${table(['Perfil','Mejoran los 7¹','Promedio P5–P95'],m.risk.map((r,j)=>[names[j],f(r.safe)+' %',r.band[0]+'–'+r.band[2]]))}
+ ${table(['Perfil','Mejoran los 8¹','Promedio P5–P95'],m.risk.map((r,j)=>[names[j],f(r.safe)+' %',r.band[0]+'–'+r.band[2]]))}
  ¹ Frecuencia entre 1.000 variantes de los supuestos, con límites de riesgo. Se mantiene la regla de caja seguida de deuda aunque cambies el selector. No es una probabilidad de éxito real.</details></section>
  <section class="sheet"><small>Recorrido mixto · 20 decisiones</small><h3>Proteger el punto más débil</h3>
  <div class="palette">${profiles.map((p,j)=>`<span style="color:${colors[j]}">${p} · ${origin.filter(x=>x===j).length}</span>`).join('')}</div>
