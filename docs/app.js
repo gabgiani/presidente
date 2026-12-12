@@ -27,7 +27,9 @@ function selectOption(i){
  pick=i;document.querySelectorAll('.option').forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-pressed',i===j)});
  fund=-1;offer();document.querySelector('#confirm').scrollIntoView({block:'nearest'})
 }
-function commit(){if(pick>=0&&phase==='decision'){if(fund<0&&simulate(path+pick,plan).money.need)return;plan+=Math.max(fund,0);path+=pick;go('effect')}}
+// Cuenta avances anónimos. No envía las opciones elegidas.
+function track(name){if(name)window.goatcounter?.count?.({path:name,title:name,event:true})}
+function commit(){if(pick>=0&&phase==='decision'){if(fund<0&&simulate(path+pick,plan).money.need)return;plan+=Math.max(fund,0);path+=pick;track({1:'primera-firma',10:'llego-al-10',20:'termino'}[path.length]);go('effect')}}
 function audit(i,step){
  const c=chapters[i][2][path[i]];
  return `<details><summary>Desglose del año ${i+1}</summary><div class="scroll"><table><tr><th>Índice</th><th>Firma</th><th>Previo</th><th>Contexto</th><th>Neto</th></tr>${labels.map((l,k)=>'<tr><td>'+l+'</td>'+[c[1],step.delay,step.feedback,step.delta].map(a=>'<td>'+sign(a[k])+'</td>').join('')+'</tr>').join('')}</table></div><div class="muted">Previo incluye efectos de hace dos años. El contexto incluye los índices previos y el costo de inflación e impuestos extra. El neto respeta los límites de 0 y 100.</div></details>`

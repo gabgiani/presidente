@@ -28,7 +28,7 @@ San Jacinto es una vista isométrica de los cinco índices. town.js calcula nive
 
 Abrí index.html desde la carpeta estática. El modelo financiero toma el impacto fiscal neto de la política y sus efectos diferidos como flujo anual en billones de pesos constantes. Las cifras son ilustrativas. Cuentas iniciales, tasas y flujos externos están en model.js. La caja y la deuda son del Tesoro. Las reservas del Banco Central se expresan en miles de millones de USD. No hay conversión automática entre ambas cuentas. El capital del bono se paga en el año 9 por 6 o por 3 si se refinancia la mitad. La primera alternativa del año 10 amortiza 3 adicionales. El resto de deuda queda vigente. Se excluyen riesgo de impago, demanda de divisas endógena y ajuste de tasas. El déficit puede financiarse en pesos con deuda, emisión, caja o recaudación adicional. El efecto sobre los precios es una hipótesis del juego. Las reglas se pueden consultar antes de firmar.
 
-Las partidas anteriores se reconstituyen cubriendo faltantes con deuda. La comparación política usa la misma regla financiera del jugador en cada año y toma deuda como opción residual. El test de escenarios financieros comprueba identidades de caja, reservas y deuda. No se recogen datos de jugadores.
+Las partidas anteriores se reconstituyen cubriendo faltantes con deuda. La comparación política usa la misma regla financiera del jugador en cada año y toma deuda como opción residual. El test de escenarios financieros comprueba identidades de caja, reservas y deuda. No se envían las decisiones. GoatCounter cuenta visitas y avance (primera firma, año 10, final) de forma anónima.
 
 ## Versión 0.4
 
