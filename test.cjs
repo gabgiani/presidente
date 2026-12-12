@@ -56,3 +56,19 @@ for(let i=0;i<5000;i++){
  }
 }
 console.log('5000 partidas de 20 años y continuidad verificadas')`)
+eval(require('fs').readFileSync('docs/model.js','utf8')+`
+const archive=require('./docs/argentina.json'),analysis=require('./docs/results.json');
+assert.equal(Object.keys(archive.series).length,32);
+assert.equal(Object.values(archive.series).reduce((n,s)=>n+Object.keys(s.data).length,0),871);
+for(const m of analysis.modes){
+ const s=simulate(m.best.p,'2'.repeat(20),m);
+ assert.equal(Math.min(...s.state.map((v,i)=>v-base[i])),m.best.minimum);
+ assert.equal(s.money.debt,m.best.debt);
+ assert.equal(happiness(s.state),m.best.avg);
+ assert.equal(s.log.length,20);
+}
+assert.deepEqual(analysis.historical.stats.map(x=>[x.wins,x.n]),[[5,11],[6,21]]);
+assert.equal(archive.series.BM.data['2024'],55.2)
+assert.equal(archive.series.MAT.data['2015'],undefined)
+console.log('Series, datos ausentes y simulaciones reproducidos')
+`)

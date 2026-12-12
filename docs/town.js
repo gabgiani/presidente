@@ -10,7 +10,7 @@ const stories=[
 ];
 places.push('Escuela','Puerto');
 neighbors.push('Clara · docente','Julián · despachante');
-stories.push(['Hay más bancos vacíos y cuesta sostener las clases.','Los cursos mantienen su ritmo.','Más estudiantes completaron el ciclo.'],['Perdimos pedidos del exterior.','Salen los mismos embarques.','Llegan pedidos de nuevos destinos.']);
+stories.push(['Faltan recursos para sostener los cursos.','Los cursos mantienen su ritmo.','Hay más plazas y materiales disponibles.'],['Perdimos pedidos del exterior.','Salen los mismos embarques.','Llegan pedidos de nuevos destinos.']);
 const pins=[[429,105],[239,233],[787,182],[461,270],[495,373],[131,66],[860,401]];
 function drawTown(canvas,state,year){
  const g=canvas.getContext('2d');

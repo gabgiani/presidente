@@ -58,12 +58,13 @@ function toggleBlind(value){
  const prev=pick,f=fund;go(phase);if(prev>=0){selectOption(prev);fund=f;offer()}
 }
 function render(){
+ if(location.hash.startsWith('#estudio-'))history.replaceState(null,'',location.pathname+location.search);
  halt();comparing=false;
  stopTour();cursor=path.length;focusPlace=-1;
 
  const sim=simulate(path,plan),i=path.length-(phase==='effect'?1:0),chapter=chapters[i];
  let html='';
- if(phase==='cover')html=`<section class="cover"><div class="tag">Libro interactivo &nbsp; / &nbsp; 20 años de gobierno</div><h1>PRESIDENTE</h1><div class="sub">Elegí tu propia Argentina</div>${btn('Empezar la partida',"go('setup')")}<button class="run" onclick="compare()">Simular 20 años →</button><img class="art" src="art.svg" alt="Ilustración del Congreso y el Obelisco frente al río al atardecer"></section>`;
+ if(phase==='cover')html=`<section class="cover"><div class="tag">Libro interactivo &nbsp; / &nbsp; 20 años de gobierno</div><h1>PRESIDENTE</h1><div class="sub">Elegí tu propia Argentina</div>${btn('Empezar la partida',"go('setup')")}<button class="run" onclick="compare()">Simular 20 años →</button><div class="labintro"><button onclick="lab(0)">Historia desde 1983 ↗</button><button onclick="lab(3)">Probar la combinación ↗</button></div><img class="art" src="art.svg" alt="Ilustración del Congreso y el Obelisco frente al río al atardecer"></section>`;
  else if(phase==='setup')html=`<small>Prólogo · Líneas políticas</small><h2>Hoy te entregan las llaves.</h2><p>Durante veinte años vas a resolver una crisis por año. Tres gabinetes recibirán los mismos problemas. Podés ver sus propuestas al decidir o descubrirlas al final.</p><div class="setupbox">${teams.map(t=>'<div class="ref"><b>'+t[0]+'</b>'+t[1]+'</div>').join('')}<div class="muted">${policyNote}</div></div>${mode()}<label for="pref">¿A qué gabinete le confiarías el país hoy?</label><select id="pref"><option value="3">Prefiero no responder</option>${teams.map((t,i)=>'<option value="'+i+'">'+t[0]+'</option>').join('')}</select><div class="muted">Opcional. Se guarda solo en este navegador y no cambia el juego. Podés borrar la partida cuando quieras.</div>${btn('Asumir la presidencia',"pref=+document.querySelector('select').value;go('decision')")}`;
  else if(phase==='result')html=report(sim)+`<div class="muted">${policyNote}</div>${teams.map(t=>`<div class="ref"><b>${t[0]}</b>${t[1]}</div>`).join('')}`;
  else{
@@ -83,4 +84,10 @@ function render(){
  if(playing)paint();
  scrollTo(0,0)
 }
-render()
+
+function route(){
+ const match=location.hash.match(/^#estudio-([0-3])$/)
+ if(match)lab(+match[1]);else render()
+}
+window.addEventListener('hashchange',route);
+route()

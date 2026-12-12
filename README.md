@@ -1,8 +1,8 @@
 # Presidente · Elegí tu propia Argentina
 
-[Jugar en GitHub Pages](https://gabgiani.github.io/presidente/)
+[Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=06)
 
-Versión piloto 0.5. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.6. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -37,3 +37,25 @@ Desde Simular 10 años se comparan tres perfiles ficticios con financiación com
 ## Versión 0.5 · Veinte años
 
 El piloto actual recorre 20 años y 60 alternativas. En el comparador se puede elegir la curva de cualquiera de los siete indicadores, cambiar la financiación y recorrer las dos décadas. Educación representa acceso y aprendizaje. Exportaciones mide capacidad exportadora en una escala de 0 a 100. La satisfacción es el promedio redondeado de los siete índices. Las firmas guardadas se conservan y el índice se recalcula. La segunda década agrega efectos de educación sobre productividad y de capacidad exportadora sobre reservas. Los supuestos numéricos están disponibles en el simulador. Las versiones anteriores se describen arriba como historial.
+
+## Versión 0.6 · Laboratorio de evidencia
+
+[Historia](https://gabgiani.github.io/presidente/?v=06#estudio-0) · [Argentina](https://gabgiani.github.io/presidente/?v=06#estudio-1) · [Contextos fiscales](https://gabgiani.github.io/presidente/?v=06#estudio-2) · [Combinaciones](https://gabgiani.github.io/presidente/?v=06#estudio-3)
+
+### Reproducción
+
+Servir la carpeta docs/ por HTTP para leer los JSON. Ejecutar `node analysis.cjs` desde la raíz con Node 24 y luego `node test.cjs`. El primer comando reconstruye results.json a partir del motor y de la instantánea argentina.json. El CSV contiene las 32 series argentinas en filas. Las tablas fiscales internacionales figuran en cases dentro del JSON. El código del laboratorio incluye los enlaces a los comunicados argentinos de frecuencia anual y semestral.
+
+### Origen y cobertura
+
+Instantánea preparada el 12 de diciembre de 2026. Datos anuales hasta 2025, más cortes semestrales identificados. El primer año incluye el período previo al retorno de la democracia. No se completan faltantes ni se asignan años de transición a un solo presidente. Cifras redondeadas a seis decimales. Las series WDI incluyen URLs, unidades y fechas de actualización. Los datos de gobierno general, deuda, inflación media, crecimiento y desempleo de los casos internacionales provienen del FMI DataMapper, códigos GGXCNL_NGDP, GGXWDG_NGDP, PCPIPCH, NGDP_RPCH y LUR. Pueden incluir estimaciones. Diferencias entre el FMI y WDI pueden reflejar cobertura, revisión y redondeo. La inflación histórica se tomó de Ha, Kose y Ohnsorge, Banco Mundial, A Global Database of Inflation, hoja hcpi_a. Aprender y PISA se transcribieron de las tablas oficiales enlazadas en cada serie. No combinar escalas ni interpretar años sin exámenes como ceros.
+
+### Qué se contrasta
+
+La muestra común de variaciones empieza en 1994. Se compara el aumento del balance financiero consolidado con cuatro mejoras económicas simultáneas. El remuestreo por bloques considera la dependencia de años cercanos. La división por déficit previo es exploratoria. Las políticas de Reino Unido y Uruguay son referencias de contexto, no grupos de control. No hay identificación causal ni estimación de efectos partidarios. Seguridad, salud y pobreza se muestran en las series históricas y no se imputan a los siete índices.
+
+### Qué se supone
+
+Los vectores del juego son juicios editoriales con incertidumbre alta. Cada opción explicita en model.js sus siete cambios inmediatos y diferidos. No fueron ajustados a rendimientos históricos de partidos. Oferta educativa mide capacidad hipotética. Se eliminaron el beneficio automático por aprendizaje y su transferencia a productividad. Sobre 50 se atenúan las ganancias en proporción al margen hasta 100. Se resta un punto por oferta anterior mayor que 55, margen fiscal menor que 25 o servicios menores que 40, acumulables. Son parámetros de diseño, no resultados pedagógicos. El índice de satisfacción es una media sin validación por encuestas.
+
+La búsqueda elige una política por año. Se maximiza la menor ganancia de los siete índices contra su inicio, no la suma. Se descartan caminos con deuda final mayor a 360 o algún índice menor a 25. Los escenarios de tensión restan 5,3 unidades de ingreso durante tres años, en unidades ficticias. La sensibilidad altera el tamaño de efectos positivos y negativos para seis dimensiones, manteniendo el presupuesto. Estos ensayos no validan las reglas estructurales y no miden probabilidades reales. Los perfiles fijos no tienen la ventaja de selección de la combinación. La simulación y la evidencia histórica son ejercicios independientes.

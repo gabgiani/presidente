@@ -11,9 +11,9 @@ function gauge(v,old){
 function bars(state,d){
  return '<div class="scores">'+state.map((v,k)=>`<button onclick="seek(cursor,${k})">${face(v)}<span>${shortLabels[k]}</span><span class="track"><i style="width:${v}%"></i></span><b>${v}</b><em class="${d[k]>0?'pos':d[k]<0?'neg':''}">${sign(d[k])}</em></button>`).join('')+'</div>'
 }
-const rubric='<details><summary>Cómo se calcula la satisfacción</summary>Promedio redondeado de los siete índices del barrio. Cada uno vale un séptimo. Educación representa acceso y aprendizaje. Exportaciones mide capacidad de vender al exterior, no dólares facturados. Baja de 0 a 39, media de 40 a 59 y alta desde 60. Es un indicador ficticio del juego. Las caras del mapa muestran el cambio anual y las de las barras muestran el nivel alcanzado.</details>';
+const rubric='<details><summary>Cómo se calcula la satisfacción</summary>Promedio redondeado de los siete índices del barrio. Cada uno vale un séptimo. La oferta educativa representa recursos y cobertura, sin estimar el aprendizaje. Exportaciones mide capacidad de vender al exterior, no dólares facturados. Baja de 0 a 39, media de 40 a 59 y alta desde 60. Es un indicador ficticio del juego. Las caras del mapa muestran el cambio anual y las de las barras muestran el nivel alcanzado.</details>';
 function halt(){clearInterval(play);play=null}
-function compare(y=20){stopTour();halt();comparing=true;year=y;showComparison();scrollTo(0,0)}
+function compare(y=20){if(location.hash.startsWith('#estudio-'))history.replaceState(null,'',location.pathname+location.search);stopTour();halt();comparing=true;year=y;showComparison();scrollTo(0,0)}
 function scrub(y){halt();year=y;showComparison()}
 function autoplay(){
  if(play){halt();showComparison();return}
@@ -29,8 +29,8 @@ function showComparison(){
  const trace=line.map((a,j)=>`<polyline stroke="${colors[j]}" stroke-width="3" stroke-linejoin="round" fill="none" points="${a.slice(0,year+1).map((v,i)=>x(i)+','+y(v)).join(' ')}"/><circle cx="${x(year)}" cy="${y(a[year])}" r="4" fill="${colors[j]}"/>`).join('');
  app.innerHTML=`<section class="compare">
  <div class="row"><button class="return" onclick="render()">← ${path?'Volver a mi partida':'Volver'}</button><label>Financiar con <select onchange="rule=+this.value;scrub(year)">${funding.map((f,i)=>`<option value="${i}" ${rule===i?'selected':''}>${i===2?'Caja y luego deuda':f}</option>`).join('')}</select></label></div>
- <h2>Veinte años de gobierno</h2>
- <div class="units">Tres escenarios ficticios · Misma financiación para todos · Tu partida queda intacta</div>
+ <h2>Veinte años de gobierno</h2><div class="labintro"><button onclick="lab(3)">Ver combinación de medidas →</button><button onclick="lab(0)">Aprendizaje real · PISA y Aprender →</button></div>
+ <div class="units">Tres escenarios ficticios sin valor predictivo · Misma financiación para todos · Tu partida queda intacta</div>
  <div class="split">
  <section class="sheet"><div class="row"><select aria-label="Indicador del gráfico" onchange="metric=+this.value;scrub(year)">${['Satisfacción general',...labels].map((l,k)=>`<option value="${k-1}" ${metric===k-1?'selected':''}>${l}</option>`).join('')}</select><button class="run" onclick="autoplay()">${play?'Ⅱ Pausar':'▶ Reproducir'}</button></div>
  <div class="trio">${values.map((a,j)=>`<div style="color:${colors[j]}"><b>${profiles[j]}</b><strong>${face(score(a))}${score(a)}</strong><span>${sign(score(a)-score(base))} pts</span></div>`).join('')}</div>

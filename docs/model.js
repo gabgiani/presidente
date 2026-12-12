@@ -45,7 +45,7 @@ const chapters=[
 ];
 const teams=[['Liberalismo libertario','Referencia política · Javier Milei. Favorece la iniciativa privada, la apertura comercial y el equilibrio fiscal.','0210120120'],['Peronismo kirchnerista','Referencia política · Axel Kicillof. Favorece la inversión pública, la protección industrial y la intervención estatal.','1022011202'],['Pragmatismo','Sin referente partidario. Combina medidas públicas y privadas según el problema y sus costos.','2101202011']];
 // Primera década. Últimas columnas de cada opción: educación y exportaciones, hoy y en dos años.
-labels.push('Educación','Exportaciones');
+labels.push('Oferta educativa','Exportaciones');
 base.push(50,50);
 const extra=[
  [[1,0,1,1],[0,-1,0,-1],[1,0,1,3]],
@@ -108,9 +108,9 @@ chapters.push(
 const initialBudget={cash:12,debt:300,fx:30,rate:10,price:100};
 const funding=['Deuda','Emisión','Caja','Impuestos'];
 const round=n=>Math.round(n*100)/100+0;
-function budget(prev,i,j,old,delay,mode){
+function budget(prev,i,j,old,delay,mode,scenario){
  const fiscal=chapters[i][2][j][1][3]+delay[3];
- const revenue=100+(old[0]>=60?1:0);
+ const revenue=100+(old[0]>=60?1:0)-(i<3?(scenario?.gap||0):0);
  const interest=round(prev.debt*.04);
  const balance=round(revenue-88+fiscal-interest);
  const pay=i===8?[6,3,6][j]:(i===9||i===19)&&j===0?3:0;
@@ -129,7 +129,7 @@ function budget(prev,i,j,old,delay,mode){
  const hit=Math.round(Math.max(0,rate-8)/3+tax*.55);
  return {cash,debt,fx,rate,price,fxFlow,interest,need,save,draw,tax,print,loan,pay,revenue,fiscal,balance,shock,pressure,hit,mode}
 }
-function simulate(path,plan=""){
+function simulate(path,plan="",scenario=null){
  let money=initialBudget;
  let state=base.slice(),log=[];
  for(let i=0;i<path.length;i++){
@@ -137,14 +137,17 @@ function simulate(path,plan=""){
  const delay=i>=2?chapters[i-2][2][+path[i-2]][2]:base.map(()=>0);
  const feedback=[old[4]>=60?1:0,old[0]<50?-1:0,old[3]<30?-2:0,old[0]>=60?1:0,old[2]<40?-1:0,0,0];
  if(i>=10){
-   const educated=log[i-3].state[5];
-   feedback[4]+=educated>=60?1:educated<40?-1:0;
+
    feedback[6]+=old[4]>=65?1:old[4]<40?-1:0;
-   feedback[5]+=old[2]<40?-1:0;
+
  }
- money=budget(money,i,+path[i],old,delay,+(plan[i]||0));
+ // Oferta disponible. La capacidad adicional requiere sostenimiento. No se infiere aprendizaje.
+ const school=choice[1][5]+delay[5];
+ const delivered=Math.round(school*(school>0?Math.min(1,(100-old[5])/50):1));
+ feedback[5]=delivered-school-(old[5]>55?1:0)-(old[3]<25?1:0)-(old[2]<40?1:0);
+ money=budget(money,i,+path[i],old,delay,+(plan[i]||0),scenario);
  feedback[1]-=money.hit;
- state=old.map((v,k)=>Math.max(0,Math.min(100,v+choice[1][k]+delay[k]+feedback[k])));
+ state=old.map((v,k)=>Math.max(0,Math.min(100,v+(scenario?.weights&&k!==3?Math.round((choice[1][k]+delay[k])*scenario.weights[i][choice[1][k]+delay[k]>0?"up":"down"][k]):choice[1][k]+delay[k])+feedback[k])));
  log.push({money,state,delay,feedback,delta:state.map((v,k)=>v-old[k])});
  }
  return {state,log,money}
