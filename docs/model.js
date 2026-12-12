@@ -106,9 +106,13 @@ chapters.push(
 ['Ampliar la educación gratuita y las becas.',[2,2,1,-2,0,5,0],null,'Más familias pueden sostener los estudios.']]])
 ;['0210120210','1021202102','2102011021'].forEach((s,j)=>teams[j][2]+=s);
 const initialBudget={cash:12,debt:300,fx:30,rate:10,price:100};
+// Reglas comunes a cualquier recorrido. Son supuestos de diseño, sin calibración.
+const debtLimit=360; // Tope de crédito: 20 % sobre la deuda heredada. Pasado el tope, el faltante se emite.
+const repressed={1:{0:2}}; // Año 2, opción A: congelar tarifas posterga 2 pp de inflación, que vuelven dos años después.
+const steady=m=>m.rate<=initialBudget.rate&&m.debt<debtLimit; // Precios no peores que los recibidos y crédito disponible.
 const funding=['Deuda','Emisión','Caja','Impuestos'];
 const round=n=>Math.round(n*100)/100+0;
-function budget(prev,i,j,old,delay,mode,scenario){
+function budget(prev,i,j,old,delay,mode,scenario,back=0){
  const fiscal=chapters[i][2][j][1][3]+delay[3];
  const revenue=100+(old[0]>=60?1:0)-(i<3?(scenario?.gap||0):0);
  const interest=round(prev.debt*.04);
@@ -116,18 +120,21 @@ function budget(prev,i,j,old,delay,mode,scenario){
  const pay=i===8?[6,3,6][j]:(i===9||i===19)&&j===0?3:0;
  const need=Math.max(0,round(pay-balance)),save=Math.max(0,round(balance-pay));
  const draw=mode===2?Math.min(prev.cash,need):0;
- const tax=mode===3?need:0,print=mode===1?need:0;
- const loan=round(need-draw-tax-print);
+ const tax=mode===3?need:0,wanted=round(need-draw-tax-(mode===1?need:0));
+ const room=Math.max(0,round(debtLimit-(prev.debt-pay)));
+ const forced=round(Math.max(0,wanted-room)),loan=round(wanted-forced);
+ const print=round((mode===1?need:0)+forced);
  const cash=round(prev.cash+save-draw),debt=round(prev.debt-pay+loan);
  const fxFlow=Math.max(-prev.fx, (i>=10?Math.trunc((old[6]-50)/10):0)+[[-3,1,-2],[-3,-1,0],[0,0,0],[-1,0,-1],[-3,-2,-3],[-1,-1,0],[0,0,0],[2,3,0],[0,0,0],[5,4,4],[-1,-1,0],[2,3,3],[0,0,-1],[-1,-2,-1],[0,0,-1],[-5,-4,-4],[-1,-2,-2],[1,1,2],[-2,-2,-2],[1,1,1]][i][j]);
  const fx=prev.fx+fxFlow;
  const slack=old[0]<55?2:0;
  const pressure=round(.8*Math.max(0,print-slack));
- const shock=[0,2,0,0,3,0,0,0,0,0][i]||0;
+ const held=repressed[i]?.[j]||0;
+ const shock=([0,2,0,0,3][i]||0)-held+back;
  const rate=round(2+.6*prev.rate+shock+pressure);
  const price=round(prev.price*(1+rate/100));
  const hit=Math.round(Math.max(0,rate-8)/3+tax*.55);
- return {cash,debt,fx,rate,price,fxFlow,interest,need,save,draw,tax,print,loan,pay,revenue,fiscal,balance,shock,pressure,hit,mode}
+ return {cash,debt,fx,rate,price,fxFlow,interest,need,save,draw,tax,print,loan,pay,revenue,fiscal,balance,shock,pressure,hit,mode,forced,held,back}
 }
 function simulate(path,plan="",scenario=null){
  let money=initialBudget;
@@ -141,13 +148,17 @@ function simulate(path,plan="",scenario=null){
    feedback[6]+=old[4]>=65?1:old[4]<40?-1:0;
 
  }
- // Oferta disponible. La capacidad adicional requiere sostenimiento. No se infiere aprendizaje.
- const school=choice[1][5]+delay[5];
- const delivered=Math.round(school*(school>0?Math.min(1,(100-old[5])/50):1));
- feedback[5]=delivered-school-(old[5]>55?1:0)-(old[3]<25?1:0)-(old[2]<40?1:0);
- money=budget(money,i,+path[i],old,delay,+(plan[i]||0),scenario);
+ // Oferta educativa: la capacidad adicional requiere sostenimiento. No se infiere aprendizaje.
+ feedback[5]=-(old[5]>55?1:0)-(old[3]<25?1:0)-(old[2]<40?1:0);
+ const back=i>=2?repressed[i-2]?.[+path[i-2]]||0:0;
+ money=budget(money,i,+path[i],old,delay,+(plan[i]||0),scenario,back);
  feedback[1]-=money.hit;
- state=old.map((v,k)=>Math.max(0,Math.min(100,v+(scenario?.weights&&k!==3?Math.round((choice[1][k]+delay[k])*scenario.weights[i][choice[1][k]+delay[k]>0?"up":"down"][k]):choice[1][k]+delay[k])+feedback[k])));
+ // Rendimientos decrecientes en los siete índices: sobre 50, cada mejora rinde en proporción al margen que queda hasta 100.
+ const direct=old.map((v,k)=>{
+ const n=choice[1][k]+delay[k];
+ return scenario?.weights&&k!==3?Math.round(n*scenario.weights[i][n>0?"up":"down"][k]):n});
+ direct.forEach((n,k)=>{if(n>0)feedback[k]+=Math.round(n*Math.min(1,(100-old[k])/50))-n});
+ state=old.map((v,k)=>Math.max(0,Math.min(100,v+direct[k]+feedback[k])));
  log.push({money,state,delay,feedback,delta:state.map((v,k)=>v-old[k])});
  }
  return {state,log,money}

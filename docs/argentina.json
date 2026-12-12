@@ -1056,6 +1056,38 @@
     "2024": 219.883929
    }
   },
+  "IPC_ALT": {
+   "name": "Inflación · índice City/Congreso (no oficial)",
+   "unit": "% anual · diciembre contra diciembre",
+   "src": "Recopilación · IPC City y Congreso",
+   "url": "https://es.wikipedia.org/wiki/Anexo:Evoluci%C3%B3n_del_%C3%8Dndice_de_Precios_al_Consumidor_en_Argentina",
+   "note": "Empalme del IPC City y del promedio de consultoras difundido por legisladores opositores durante la intervención del INDEC. Serie no oficial tomada de una recopilación secundaria. Verificar en fuente primaria antes de citar. No es comparable con el promedio anual.",
+   "data": {
+    "2008": 23,
+    "2009": 14.8,
+    "2010": 25.7,
+    "2011": 22.5,
+    "2012": 25.2,
+    "2013": 27.9,
+    "2014": 39.8
+   }
+  },
+  "IPC_CABA": {
+   "name": "Inflación · Ciudad de Buenos Aires (IPCBA)",
+   "unit": "% anual · diciembre contra diciembre",
+   "src": "Recopilación · Estadística de la Ciudad de Buenos Aires",
+   "url": "https://es.wikipedia.org/wiki/Anexo:Evoluci%C3%B3n_del_%C3%8Dndice_de_Precios_al_Consumidor_en_Argentina",
+   "note": "Índice de la Dirección de Estadística de la Ciudad, publicado desde 2013. Cubre solo la Ciudad. Valores tomados de una recopilación secundaria. Verificar en fuente primaria antes de citar.",
+   "data": {
+    "2013": 26.6,
+    "2014": 38.0,
+    "2015": 26.9,
+    "2016": 41.0,
+    "2017": 26.1,
+    "2018": 45.5,
+    "2019": 50.6
+   }
+  },
   "MAT": {
    "name": "PISA · Matemática",
    "unit": "puntos · estudiantes de 15 años",

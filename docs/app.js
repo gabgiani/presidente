@@ -1,5 +1,5 @@
 const key='presidente-v1',app=document.querySelector('main');
-let blind=false,plan='',fund=-1;
+let blind=true,plan='',fund=-1;
 let path='',pref=3,phase='cover',pick=-1;
 function unavailable(){document.querySelector('#status').textContent='Sin guardado disponible · No cierres esta pestaña'}
 try{
@@ -18,7 +18,7 @@ function go(next){
 }
 function resetGame(){
  try{localStorage.removeItem(key)}catch{unavailable();return}
- blind=false;erase.close();path='';plan='';pref=3;phase='cover';render()
+ blind=true;erase.close();path='';plan='';pref=3;phase='cover';render()
 }
 function btn(title,action){return '<button class="primary" onclick="'+action+'">'+title+' <span>→</span></button>'}
 function sign(n){return n>0?'+'+n:n}
@@ -32,17 +32,17 @@ function track(name){if(name)window.goatcounter?.count?.({path:name,title:name,e
 function commit(){if(pick>=0&&phase==='decision'){if(fund<0&&simulate(path+pick,plan).money.need)return;plan+=Math.max(fund,0);path+=pick;track({1:'primera-firma',10:'llego-al-10',20:'termino'}[path.length]);go('effect')}}
 function audit(i,step){
  const c=chapters[i][2][path[i]];
- return `<details><summary>Desglose del año ${i+1}</summary><div class="scroll"><table><tr><th>Índice</th><th>Firma</th><th>Previo</th><th>Contexto</th><th>Neto</th></tr>${labels.map((l,k)=>'<tr><td>'+l+'</td>'+[c[1],step.delay,step.feedback,step.delta].map(a=>'<td>'+sign(a[k])+'</td>').join('')+'</tr>').join('')}</table></div><div class="muted">Previo incluye efectos de hace dos años. El contexto incluye los índices previos y el costo de inflación e impuestos extra. El neto respeta los límites de 0 y 100.</div></details>`
+ return `<details><summary>Desglose del año ${i+1}</summary><div class="scroll"><table><tr><th>Índice</th><th>Firma</th><th>Previo</th><th>Contexto</th><th>Neto</th></tr>${labels.map((l,k)=>'<tr><td>'+l+'</td>'+[c[1],step.delay,step.feedback,step.delta].map(a=>'<td>'+sign(a[k])+'</td>').join('')+'</tr>').join('')}</table></div><div class="muted">Previo incluye efectos de hace dos años. El contexto incluye los índices previos, el costo de inflación e impuestos extra y el rendimiento decreciente de las mejoras por encima de 50. El neto respeta los límites de 0 y 100.</div></details>`
 }
 function report(sim){
  const results=teams.map(t=>matches(path,t));
- return `<small>Informe final · Año 20</small><h2>El país que dejás</h2>${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<button class="run" onclick="compare()">Comparar los 3 perfiles →</button><div class="muted">Variación total desde el primer día, en puntos.</div><h3 class="line">¿Con quién coincidiste?</h3>
+ return `<small>Informe final · Año 20</small><h2>El país que dejás</h2>${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${stability(sim.money)}${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<button class="run" onclick="compare()">Comparar los 3 perfiles →</button><div class="muted">Variación total desde el primer día, en puntos.</div><h3 class="line">¿Con quién coincidiste?</h3>
  ${teams.map((t,i)=>`<div class="row"><b>${t[0]}</b><b>${results[i]} de 20</b></div><div class="track"><i style="width:${5*results[i]}%"></i></div><div class="muted">${t[1]}</div>`).join('')}
  <p>${pref===3?'Omitiste la preferencia inicial.':'Al empezar elegiste '+teams[pref][0]+'. Coincidiste con ese gabinete en '+results[pref]+' de 20 decisiones.'} ¿Volverías a elegir lo mismo?</p>
  <div class="muted">Cada gabinete sigue un guion ficticio. La coincidencia cuenta medidas idénticas, sin medir tu ideología ni sugerir un voto.</div>
  ${historyTable(sim)}<details><summary>Comparar con tu financiación</summary><div class="muted">Todos usan tu regla de financiación de cada año. Si no necesitaste fondos y otro gabinete sí, se usa deuda. Si se agota la caja, el resto se pide prestado.</div><div class="scroll"><table><tr><th>Índice</th><th>Vos</th>${teams.map(t=>'<th>'+t[0]+'</th>').join('')}</tr>${labels.map((l,k)=>'<tr><td>'+l+'</td><td>'+sim.state[k]+'</td>'+teams.map(t=>'<td>'+simulate(t[2],plan).state[k]+'</td>').join('')+'</tr>').join('')}</table></div>
  </details><details><summary>Tus veinte firmas</summary>${sim.log.map((step,i)=>`<details><summary>${i+1}. ${chapters[i][0]} · ${teams.find(t=>t[2][i]===path[i])[0]}</summary>${teams.map(t=>'<div class="muted"><b>'+t[0]+(t[2][i]===path[i]?' · Tu elección':'')+'</b> — '+chapters[i][2][t[2][i]][0]+'</div>').join('')}${ledger(step.money)}${audit(i,step)}</details>`).join('')}
- </details>${rubric}<details><summary>Supuestos del modelo</summary>Todos parten de ${base.join(', ')} en el orden de la tabla. Si la productividad llega a 60, al año siguiente el empleo suma 1. Con empleo inferior a 50, el poder de compra pierde 1. Con empleo desde 60, el margen fiscal suma 1. Si el margen baja de 30, los servicios pierden 2. Con servicios por debajo de 40, la productividad pierde 1. Los dos últimos capítulos solo asignan impactos inmediatos.</details>
+ </details>${rubric}<details><summary>Supuestos del modelo</summary>Todos parten de ${base.join(', ')} en el orden de la tabla. Si la productividad llega a 60, al año siguiente el empleo suma 1. Con empleo inferior a 50, el poder de compra pierde 1. Con empleo desde 60, el margen fiscal suma 1. Si el margen baja de 30, los servicios pierden 2. Con servicios por debajo de 40, la productividad pierde 1. Los dos últimos capítulos solo asignan impactos inmediatos. Por encima de 50, cada mejora rinde en proporción al margen que queda hasta 100. La deuda tiene un límite de ${debtLimit}: pasado ese punto, el faltante se emite y sube la inflación. Las mismas reglas valen para cualquier recorrido.</details>
  ${btn('Jugar otra vez','erase.showModal()')}`
 }
 
@@ -73,8 +73,8 @@ function render(){
  const effect=phase==='effect',c=chapter[2][path[i]];
  html=`<small>Año ${i+1} de 20 · ${effect?'Acta de gobierno':'Decisión pendiente'}</small><h2>${chapter[0]}</h2>`;
  if(!effect)html+=`<p>${chapter[1]}</p>${mode()}${blind?"":"<div class=ref>Perfiles ficticios inspirados en corrientes políticas. Las medidas son inventadas.</div>"}${chapter[2].map((o,j)=>'<button class="option" aria-pressed="false" onclick="selectOption('+j+')"><b>'+'ABC'[j]+'</b><span>'+(blind?'':'<span class="party">'+tagFor(i,j)+'</span>')+o[0]+'</span></button>').join('')}<div hidden id="confirm">${btn('Firmar la medida','commit()')}</div><div class="muted">Al comenzar el año</div>${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}<details><summary>Los siete indicadores</summary>${bars(sim.state,sim.log.at(-1)?.delta||base.map(()=>0))}</details>`;
- else html='<div class="intro">'+html+`<p>${c[3]}</p>${chat(i,path[i])}</div><section class="outcome">
- ${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}
+ else html='<div class="intro">'+html+`<p>${c[3]}</p>${chat(i,path[i])}${moneyChat(sim.log[i].money,i)}</div><section class="outcome">
+ ${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}${stability(sim.money)}
  ${bars(sim.state,sim.log[i].delta)}
  ${i===19?btn('Ver informe final',"go('result')"):btn('Pasar al año '+(i+2),"go('decision')")}
  <details><summary>Tu medida y sus efectos</summary>${blind?'Firmaste':tagFor(i,path[i])} · ${c[0]}${i>=2?'<div>Antecedente de hace dos años «'+chapters[i-2][0]+'».</div>':''}${audit(i,sim.log[i])}</details>

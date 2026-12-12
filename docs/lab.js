@@ -8,7 +8,7 @@ async function lab(n=0){
  if(!database){
  app.innerHTML='<div class="panel">Abriendo datos…</div>';
  try{
- const [db,st,b]=await Promise.all(['argentina','results','match'].map(key=>fetch(key+'.json?v=06').then(a=>a.json())));
+ const [db,st,b]=await Promise.all(['argentina','results','match'].map(key=>fetch(key+'.json?v=08').then(a=>a.json())));
  database=db;study=st;bench=b;
  }catch{app.innerHTML='<div class="panel">No se pudieron cargar los datos. <button onclick="lab(page)">Reintentar</button> <button onclick="render()">Volver</button></div>';return}
  }
@@ -25,7 +25,7 @@ function historyView(){
  const svg=[lo,(hi+lo)/2,hi].map(d=>`<path stroke="#cadad7" d="M58 ${yy(d)}H562"/><text x="51" y="${yy(d)+4}" text-anchor="end">${f(d)}</text>`).join('')+
  [1983,1990,2000,2010,2020,2025].map(k=>`<text x="${xx(k)}" y="187" text-anchor="middle">${k}</text>`).join('')+
  a.map(([k,d],i)=>`${i&&k-a[i-1][0]===1?'<line stroke="#20796c" stroke-width="2.5" x1="'+xx(k-1)+'" y1="'+yy(a[i-1][1])+'" x2="'+xx(k)+'" y2="'+yy(d)+'"/>':''}<circle fill="#13677a" cx="${xx(k)}" cy="${yy(d)}" r="${a.length<10?5:3}"><title>${k} · ${f(d)}</title></circle>`).join('');
- return `<h2>Argentina desde 1983</h2><div class="units">32 series · 871 observaciones · Último año completo 2025. Los vacíos quedan sin completar.</div>
+ return `<h2>Argentina desde 1983</h2><div class="units">${Object.keys(db).length} series · ${Object.values(db).reduce((n,x)=>n+Object.keys(x.data).length,0)} observaciones · Último año completo 2025. Los vacíos quedan sin completar.</div>
  <div class="split"><section class="sheet"><select aria-label="Serie histórica" onchange="seriesKey=this.value;drawLab()">${Object.entries(db).map(([k,d])=>`<option value="${k}" ${k===seriesKey?'selected':''}>${d.name}</option>`).join('')}</select>
  <b>${s.unit}</b>
  <svg class="hist" viewBox="0 0 590 198" aria-label="${s.name}" role="img">${svg}</svg>

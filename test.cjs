@@ -58,8 +58,8 @@ for(let i=0;i<5000;i++){
 console.log('5000 partidas de 20 años y continuidad verificadas')`)
 eval(require('fs').readFileSync('docs/model.js','utf8')+`
 const archive=require('./docs/argentina.json'),analysis=require('./docs/results.json');
-assert.equal(Object.keys(archive.series).length,32);
-assert.equal(Object.values(archive.series).reduce((n,s)=>n+Object.keys(s.data).length,0),871);
+assert.equal(Object.keys(archive.series).length,34);
+assert.equal(Object.values(archive.series).reduce((n,s)=>n+Object.keys(s.data).length,0),885);
 for(const m of analysis.modes){
  const s=simulate(m.best.p,'2'.repeat(20),m);
  assert.equal(Math.min(...s.state.map((v,i)=>v-base[i])),m.best.minimum);

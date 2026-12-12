@@ -33,7 +33,7 @@ function showComparison(){
  <div class="units">Tres escenarios ficticios sin valor predictivo · Misma financiación para todos · Tu partida queda intacta</div>
  <div class="split">
  <section class="sheet"><div class="row"><select aria-label="Indicador del gráfico" onchange="metric=+this.value;scrub(year)">${['Satisfacción general',...labels].map((l,k)=>`<option value="${k-1}" ${metric===k-1?'selected':''}>${l}</option>`).join('')}</select><button class="run" onclick="autoplay()">${play?'Ⅱ Pausar':'▶ Reproducir'}</button></div>
- <div class="trio">${values.map((a,j)=>`<div style="color:${colors[j]}"><b>${profiles[j]}</b><strong>${face(score(a))}${score(a)}</strong><span>${sign(score(a)-score(base))} pts</span></div>`).join('')}</div>
+ <div class="trio">${values.map((a,j)=>`<div style="color:${colors[j]}"><b>${profiles[j]}</b><strong>${face(score(a))}${score(a)}</strong><span>${sign(score(a)-score(base))} pts</span><br><span class="${steady(money[j])?'pos':'neg'}">${steady(money[j])?'✓':'✗'} ${money[j].rate>initialBudget.rate||steady(money[j])?'Inflación '+fmt(money[j].rate)+' %':'Deuda en el límite'}</span></div>`).join('')}</div>
  <svg class="plot" viewBox="0 0 452 170" role="img" aria-label="Evolución anual · ${labels[metric]||"Satisfacción general"} sobre 100">${grid}${trace}${series[0].map((_,i)=>i%2?'':`<text x="${x(i)}" y="163" text-anchor="middle">${i}</text>`).join('')}</svg>
  <div class="period"><button aria-label="Año anterior" onclick="scrub(year-1)" ${!year?'disabled':''}>−</button><input aria-label="Año" type="range" min="0" max="20" value="${year}" onchange="scrub(+this.value)"><button aria-label="Año siguiente" onclick="scrub(year+1)" ${year===20?'disabled':''}>+</button></div><div class="years">${[0,5,10,15,20].map(i=>`<button class="${i===year?'now':''}" onclick="scrub(${i})">${i||'Inicio'}</button>`).join('')}</div>
  <div class="row"><b>${year?'Año '+year+' · '+chapters[year-1][0]:'Punto de partida'}</b>${year<20?'<button class="return" onclick="scrub(20)">Año 20 →</button>':''}</div>
@@ -42,7 +42,8 @@ function showComparison(){
  <table class="moods"><tr><th>Sobre 100</th>${profiles.map((p,j)=>`<th style="color:${colors[j]}">${p}</th>`).join('')}</tr>
  <tr><th><button class="kselect" onclick="metric=-1;scrub(year)">Satisfacción</button></th>${values.map(a=>'<td>'+face(happiness(a))+'<b>'+happiness(a)+'</b></td>').join('')}</tr>
  ${shortLabels.map((l,k)=>`<tr><th><button class="kselect" onclick="metric=${k};scrub(year)">${l}</button></th>${values.map((a,j)=>`<td>${face(a[k])}<b>${a[k]}</b><div class="track"><i style="background:${colors[j]};width:${a[k]}%"></i></div></td>`).join('')}</tr>`).join('')}
- ${items.map(([k,l,u])=>`<tr><td>${l}</td>${money.map(m=>'<td>'+fmt(m[k])+(u==='%'?'%':'')+'</td>').join('')}</tr>`).join('')}</table>
- <div class="units">Caja y deuda en billones de pesos constantes · Reservas en miles de millones de USD</div>
+ ${items.map(([k,l,u])=>`<tr><td>${l}</td>${money.map(m=>'<td>'+fmt(m[k])+(u==='%'?'%':'')+'</td>').join('')}</tr>`).join('')}
+ <tr><td><b>¿Mejora sostenible?</b></td>${money.map(m=>'<td><b class="'+(steady(m)?'pos':'neg')+'">'+(steady(m)?'✓ Sí':'✗ No')+'</b></td>').join('')}</tr></table>
+ <div class="units">Caja y deuda en billones de pesos constantes · Reservas en miles de millones de USD. La mejora cuenta como sostenible si la inflación no supera el ${initialBudget.rate} % recibido y la deuda queda por debajo del límite de ${debtLimit}. La misma vara se aplica a los tres perfiles.</div>
  ${rubric}<details><summary>Las 20 medidas de cada perfil</summary>${teams.map((t,j)=>`<h4>${profiles[j]} · ${t[0]}</h4><ol>${[...t[2]].map((n,i)=>'<li>'+chapters[i][2][n][0]+'</li>').join('')}</ol>`).join('')}</details>${method()}</section></div></section>`;
 }

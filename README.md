@@ -1,8 +1,8 @@
 # Presidente · Elegí tu propia Argentina
 
-[Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=07)
+[Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=08)
 
-Versión piloto 0.7. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.8. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -65,3 +65,18 @@ La búsqueda elige una política por año. Se maximiza la menor ganancia de los 
 [Comparar años](https://gabgiani.github.io/presidente/?v=07#estudio-2). El calendario común es 2023–2025. La comparación por plazo utiliza tres observaciones consecutivas desde 2023 para Argentina, 2009 para Reino Unido y 2019 para Uruguay. La tercera vista busca años de partida parecidos sin seleccionar por desenlace. La muestra incluye economías individuales de economies.txt y excluye la Argentina y agregados regionales.
 
 Para actualizar match.json ejecutar `python3 match.py` con acceso a FMI DataMapper o pasar como argumento una carpeta de respuestas JSON nombradas por código, sin extensión. Se utilizan GGXCNL_NGDP, GGXWDG_NGDP, PCPIPCH, NGDP_RPCH y opcionalmente LUR. Se ordenan los años 1983–2023 con datos completos al inicio por distancia euclídea, dividiendo las diferencias por márgenes de 2, 30, 50, 3 y 3 puntos porcentuales. Estos umbrales son exploratorios. La condición de coincidencia exige cumplir cada margen por separado. Las revisiones del FMI pueden modificar el orden. El recorte publicado contiene los seis casos más cercanos de cada variante y sus dos años posteriores. No representa un control causal.
+
+## Versión 0.8 · Reglas comunes y estabilidad
+
+Cuatro reglas nuevas valen para cualquier recorrido y no dependen del perfil político. Son supuestos de diseño, sin calibración.
+
+1. Límite de crédito. La deuda no puede superar 360, un 20 % sobre la heredada. Pasado ese punto el faltante se cubre con emisión, con el mismo efecto sobre precios que la emisión elegida.
+2. Inflación postergada. Congelar las tarifas en el año 2 evita el shock de 2 puntos de ese año y lo traslada al año 4, por el mismo monto.
+3. Rendimiento decreciente. Por encima de 50, la mejora directa y diferida de cada índice se multiplica por el margen restante hasta 100 dividido por 50 y se redondea. Las pérdidas se aplican completas. La regla reemplaza a la que antes solo regía para oferta educativa.
+4. Mejora sostenible. El informe y el comparador marcan si la inflación no supera el 10 % recibido y si la deuda queda por debajo del límite. No modifica la satisfacción.
+
+Las partidas nuevas empiezan con las líneas políticas ocultas. Tadeo y Olivia, personajes originales, comentan cada firma y la forma de financiarla, con un chiste para cada vía. GoatCounter cuenta visitas y avance sin registrar opciones.
+
+La base suma dos series no oficiales de inflación de diciembre contra diciembre, City/Congreso 2008–2014 e IPCBA 2013–2019, para un total de 34 series y 885 observaciones. Provienen de una recopilación secundaria y deben verificarse en fuente primaria antes de citarse.
+
+Límites conocidos. Los vectores de cada opción y los guiones de los tres perfiles siguen siendo juicios editoriales, y de ellos depende qué perfil termina mejor. El margen fiscal baja en casi todas las partidas porque casi todas las opciones tienen costo fiscal. Ejecutar `node analysis.cjs` tarda varios minutos.

@@ -52,11 +52,27 @@ function bubble(face,name,text){
 }
 function chat(i,j){return bubble(tadeoFace,'Tadeo',cheers[i][j])+bubble(oliviaFace,'Olivia',remarks[i][j])}
 function oliviaSays(text){return bubble(oliviaFace,'Olivia',text)}
+// Chistes sobre las cuentas del año. Hay uno por cada forma de financiar, para que ninguna quede sin su ironía.
+const moneyJokes={
+ forced:[['¡No importa! Si no prestan, imprimimos.','El banco aprendió a decir que no. La impresora todavía no. Los precios, menos.'],['¿Cómo que no hay más crédito? ¡Si siempre pagamos… a veces!','Llegamos al límite de la tarjeta. Ahora pagamos con billetes recién horneados, y se nota en el almacén.']],
+ back:[['¿Por qué sube todo, si este año no tocamos las tarifas?','Es la factura del invierno congelado. Llegó tarde, pero llegó.'],['¡Yo creía que eso ya estaba pagado!','Estaba postergado, que es como pagado pero al revés.']],
+ loan:[['¡Nos prestaron! Problema resuelto.','Problema mudado. Ahora vive en el año que viene, y cobra intereses.'],['Con el préstamo alcanza para todo.','Para todo menos para devolverlo. Detalles.']],
+ print:[['¡Con la emisión alcanzó la plata!','Sí. Lástima que a la plata ya no le alcanza para nada.'],['Billetes nuevos, ¡qué lindo olor a tinta!','El kiosquero también los olió. Ya remarcó.']],
+ draw:[['¡Usamos los ahorros, para eso estaban!','Estaban. Qué verbo triste cuando va en pasado.'],['Menos mal que había caja.','Había. Para la próxima crisis traigan otra caja.']],
+ tax:[['¡Cerramos las cuentas sin deberle a nadie!','Las cerraron con mi alcancía. Bueno, con la de mis papás.'],['Un impuestito más y listo.','«Impuestito». El diminutivo no vino con descuento.']]
+};
+function moneyChat(m,i){
+ const key=m.forced?'forced':m.back?'back':m.tax?'tax':m.print?'print':m.loan?'loan':m.draw?'draw':'';
+ if(!key)return '';
+ const [a,b]=moneyJokes[key][i%2];
+ return bubble(tadeoFace,'Tadeo',a)+bubble(oliviaFace,'Olivia',b)
+}
 // Cierre: mira el resultado y las cuentas, no el partido.
 function oliviaFinal(sim){
  const gains=sim.state.map((v,k)=>v-base[k]),worst=gains.indexOf(Math.min(...gains)),best=gains.indexOf(Math.max(...gains));
  let text=`Lo que más creció: ${labels[best].toLowerCase()}. `+(gains[worst]<0?`Lo que pagó la fiesta: ${labels[worst].toLowerCase()}.`:`Lo que menos creció: ${labels[worst].toLowerCase()}.`);
  if(sim.money.debt>initialBudget.debt)text+=` Y la deuda pasó de ${initialBudget.debt} a ${fmt(sim.money.debt)}. Gracias, la pago yo cuando sea grande.`;
  else text+=' La deuda no creció. Estoy buscando de qué quejarme, dame un minuto.';
+ if(sim.money.rate>initialBudget.rate)text+=` Ah, y los precios suben ${fmt(sim.money.rate)} % por año. Lo que ganaste, gastalo rápido.`;
  return oliviaSays(text)
 }
