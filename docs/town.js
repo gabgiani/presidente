@@ -8,7 +8,10 @@ const stories=[
  ['Tuvimos que postergar arreglos. Cada vez cuesta más esquivar los baches.','Conservamos el mismo margen para mantener las calles.','Hay más fondos disponibles. Esta semana volvieron las cuadrillas.'],
  ['Una máquina quedó parada. Los pedidos tardan más en salir.','Seguimos al mismo ritmo de producción.','El taller despacha más pedidos en el mismo tiempo.']
 ];
-const pins=[[429,105],[239,233],[787,182],[461,270],[495,373]];
+places.push('Escuela','Puerto');
+neighbors.push('Clara · docente','Julián · despachante');
+stories.push(['Hay más bancos vacíos y cuesta sostener las clases.','Los cursos mantienen su ritmo.','Más estudiantes completaron el ciclo.'],['Perdimos pedidos del exterior.','Salen los mismos embarques.','Llegan pedidos de nuevos destinos.']);
+const pins=[[429,105],[239,233],[787,182],[461,270],[495,373],[131,66],[860,401]];
 function drawTown(canvas,state,year){
  const g=canvas.getContext('2d');
  g.scale(2,2);
@@ -54,6 +57,13 @@ function drawTown(canvas,state,year){
  if(level(1)<0)for(let j=0;j< -level(1);j++)line('#563e3c',4,[m+.12+j*.14,y+.2,47-j*5],[m+.12+j*.14,y+.65,47-j*5]);
  if(level(1)>0)for(let j=0;j<level(1)+1;j++)oval(x+.15+j*.18,v+.1,6,5,5,j%2?'#fa8070':'#ffe158')
  }
+ // Escuela y embarcadero en las orillas del barrio.
+ box(-1.76,4.5,1.8,1.38,13,'#7b6856','#876d51','#a5c875',-13);
+ box(-1.6,4.64,1.42,1,37,'#ffe5ac','#dbaa61','#e36e47');
+ panes(-1.6,4.64,1.42,1,10,5,3+level(5));
+ line('#344958',3,[-1.1,5,37],[-1.1,5,72]);box(-1.1,5,.5,.03,13,'#66b6e1','#8ac7d5','#fff',59);
+ box(8.88,1.5,1.83,1.52,10,'#ad7243','#885a3d','#d59959',-10);
+ for(let j=0;j<3+level(6);j++)box(9.12+j%3*.48,1.7+Math.floor(j/3)*.61,.43,.54,18,j%2?'#4285a2':'#df6841','#834138','#ffd084');
  // Plataforma y calles
  box(0,0,9,9,18,'#926e53','#785a49','#9bc876',-18);
  for(let x=0;x<9;x++)for(let y=0;y<9;y++)if((x+2*y)%3===1)rect(x,y,1,1,'#a6ce7e');

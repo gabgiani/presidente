@@ -38,12 +38,73 @@ const chapters=[
 ['Subir temporalmente el impuesto a las grandes rentas.',[0,-1,1,5,-2],null,'La recaudación sostiene las obras. Se aplazan inversiones privadas.'],
 ['Reprogramar la mitad y reducir partidas administrativas.',[0,0,-2,2,0],null,'El acuerdo da aire hoy y deja pagos al próximo gobierno.'],
 ['Pagar el bono y congelar nuevas obras.',[-4,0,-4,8,0],null,'Se cancela el vencimiento. Varias obras quedan detrás de las vallas.']]],
-['El último presupuesto','Un hallazgo de litio deja un ingreso extraordinario. Es tu última firma y el dinero alcanza para una sola iniciativa.',[
-['Reducir deuda y reservar fondos para futuras crisis.',[0,0,0,8,0],null,'Tu sucesor recibe una reserva de emergencia.'],
+['El presupuesto del litio','Un hallazgo de litio deja un ingreso extraordinario. El dinero alcanza para una sola iniciativa.',[
+['Reducir deuda y reservar fondos para futuras crisis.',[0,0,0,8,0],null,'La segunda década comienza con una reserva de emergencia.'],
 ['Financiar laboratorios y proveedores locales por concurso.',[2,0,1,1,5],null,'Los primeros contratos conectan universidades y talleres.'],
 ['Distribuir el ingreso entre las provincias para salud y salarios.',[2,5,4,-2,0],null,'Las provincias amplían guardias y pagan un bono.']]]
 ];
 const teams=[['Liberalismo libertario','Referencia política · Javier Milei. Favorece la iniciativa privada, la apertura comercial y el equilibrio fiscal.','0210120120'],['Peronismo kirchnerista','Referencia política · Axel Kicillof. Favorece la inversión pública, la protección industrial y la intervención estatal.','1022011202'],['Pragmatismo','Sin referente partidario. Combina medidas públicas y privadas según el problema y sus costos.','2101202011']];
+// Primera década. Últimas columnas de cada opción: educación y exportaciones, hoy y en dos años.
+labels.push('Educación','Exportaciones');
+base.push(50,50);
+const extra=[
+ [[1,0,1,1],[0,-1,0,-1],[1,0,1,3]],
+ [[0,0,0,-1],[0,0,0,1],[0,0,0,2]],
+ [[0,1,0,2],[0,1,0,3],[0,1,0,3]],
+ [[0,0,0,0],[1,0,1,0],[1,0,2,0]],
+ [[0,-3,0,2],[0,-2,0,3],[1,-4,1,5]],
+ [[3,0,3,2],[5,0,4,1],[2,0,2,3]],
+ [[0,0,0,0],[0,0,1,0],[0,0,1,0]],
+ [[3,1,1,3],[0,3,0,4],[0,0,0,-1]],
+ [[0,0,0,0],[0,0,0,0],[-1,-1,0,0]],
+ [[0,0,0,0],[2,1,2,3],[1,0,1,0]]
+];
+chapters.forEach((c,i)=>c[2].forEach((o,j)=>{
+ const [e,x,de,dx]=extra[i][j];
+ o[1].push(e,x);o[2]=[...(o[2]||[0,0,0,0,0]),de,dx]
+}));
+chapters.push(
+['Leer para avanzar','Uno de cada tres chicos llega al secundario con dificultades de lectura. ¿Dónde invertís?',[
+['Financiar tutorías elegidas por las familias.',[1,0,0,-3,0,3,0],[0,0,0,0,1,2,0],'Abren tutorías. En los pueblos hay menos opciones.'],
+['Sumar una hora diaria en todas las escuelas.',[3,0,1,-6,0,5,0],[0,0,0,-1,2,3,0],'La jornada se extiende y hacen falta más docentes.'],
+['Concentrar el apoyo en escuelas con mayor rezago.',[1,0,0,-4,0,4,0],[0,0,0,0,1,3,0],'Llegan tutores a los barrios con más dificultades.']]],
+['Un pedido de Brasil','Un cliente pide 20.000 heladeras. La fábrica necesita certificar su línea antes de exportar.',[
+['Crear un laboratorio público de certificación.',[2,0,1,-5,0,2,1],[0,0,0,0,1,0,4],'El laboratorio recibe a las primeras pymes.'],
+['Compartir el costo entre empresas y provincia.',[1,0,0,-3,1,1,3],[1,0,0,0,0,0,2],'Varios talleres comparten una auditoría.'],
+['Eliminar tasas y reconocer certificados externos.',[0,0,0,-2,1,0,4],[1,0,0,0,1,0,1],'Se acelera el primer embarque.']]],
+['La escuela rural','Cuatro parajes perdieron el transporte escolar. ¿Cómo recuperás la asistencia?',[
+['Combinar minibuses y aulas conectadas.',[1,0,1,-4,0,3,0],[0,0,0,0,1,2,0],'Los alumnos vuelven tres días por semana.'],
+['Dar pases para transportistas privados.',[0,1,0,-2,0,2,0],[0,0,0,0,0,1,0],'Vuelven las rutas con suficiente demanda.'],
+['Comprar una flota pública de colectivos.',[2,1,2,-6,0,4,0],[0,0,0,-2,0,2,0],'Todas las rutas reabren. Hay que mantener la flota.']]],
+['El tren de cargas','El flete hasta el puerto cuesta más que el viaje en barco. ¿Quién moderniza la vía?',[
+['Licitar el corredor con tarifas libres.',[1,-1,0,2,1,0,2],[0,0,0,0,2,0,4],'Entran capitales y las tarifas varían según la demanda.'],
+['Renovar la red con trenes estatales.',[4,0,1,-7,0,0,1],[0,0,1,-1,2,0,5],'Hay empleo en las obras. La carga espera.'],
+['Reparar los tramos críticos con los productores.',[2,0,0,-3,1,0,3],[0,0,0,0,1,0,2],'Los silos vuelven a conectarse con el puerto.']]],
+['Talento que se va','Los técnicos recién recibidos emigran. El hospital y las empresas buscan personal.',[
+['Ofrecer residencias pagas con empleo local.',[2,1,1,-4,0,2,0],[1,0,0,0,2,1,1],'Los egresados consiguen su primera experiencia.'],
+['Reducir cargas para contratar profesionales.',[3,0,0,-3,1,0,1],[0,0,0,1,1,0,1],'Las empresas abren vacantes.'],
+['Ampliar becas y carreras públicas de investigación.',[2,0,1,-6,0,4,0],[0,0,0,-1,3,2,1],'Se arman equipos de investigación.']]],
+['Cae la demanda mundial','Los compradores cancelan contratos. Se acumula mercadería en el puerto.',[
+['Sostener salarios y comprar excedentes.',[2,1,0,-6,-1,0,-6],[-1,0,0,0,0,0,1],'Se sostienen turnos y crecen los depósitos.'],
+['Financiar la búsqueda de nuevos destinos.',[-1,-1,0,-3,0,1,-4],[1,0,0,1,1,0,4],'Los primeros pedidos llegan de otros mercados.'],
+['Liberar precios y facilitar la reconversión.',[-4,-2,0,2,1,0,-5],[2,0,0,0,2,0,3],'Cierran líneas y otras cambian de producto.']]],
+['La red eléctrica','Los cortes interrumpen clases y frenan envíos. ¿Qué inversión priorizás?',[
+['Abrir la generación a inversores privados.',[1,-3,1,2,1,0,1],[0,0,2,0,2,0,2],'Suben las tarifas y se conectan generadores.'],
+['Equipar escuelas y parques industriales con baterías.',[1,0,2,-4,1,2,1],[0,0,1,0,1,0,1],'Hay respaldo en los puntos críticos.'],
+['Construir una central pública regional.',[3,0,0,-7,0,0,0],[0,1,4,-1,2,1,3],'La obra comienza. La mejora tarda dos años.']]],
+['Vender conocimiento','Un grupo de jóvenes quiere exportar software desde San Jacinto.',[
+['Ofrecer formación bilingüe y mentorías comerciales.',[1,0,0,-3,0,3,2],[1,0,0,0,1,1,3],'Los equipos presentan propuestas en otro idioma.'],
+['Crear un polo tecnológico universitario.',[2,0,1,-6,0,4,1],[1,0,0,-1,2,2,3],'El campus comparte laboratorios con estudiantes.'],
+['Simplificar el cobro de servicios al exterior.',[1,0,0,1,1,0,4],[0,0,0,0,1,0,1],'Llegan pagos de los primeros contratos.']]],
+['El río baja','La bajante limita la carga de los barcos. ¿Cómo mantenés los envíos?',[
+['Financiar el dragado con presupuesto nacional.',[2,0,1,-5,0,0,-1],null,'Se mantiene el acceso de los barcos medianos.'],
+['Permitir terminales alternativas con peaje.',[0,-2,0,1,1,0,-2],null,'La carga se desvía y el transporte se encarece.'],
+['Coordinar trenes y barcos de menor calado.',[1,-1,0,-2,1,0,-1],null,'Los lotes más chicos salen a tiempo.']]],
+['Veinte años después','La primera generación de San Jacinto llega al trabajo. ¿Qué país le dejás?',[
+['Reducir deuda con la recaudación extraordinaria.',[0,0,0,7,0,0,0],null,'El próximo gobierno hereda menos vencimientos.'],
+['Crear un fondo de formación para pymes exportadoras.',[1,0,0,1,1,3,2],null,'Las empresas abren cupos de capacitación.'],
+['Ampliar la educación gratuita y las becas.',[2,2,1,-2,0,5,0],null,'Más familias pueden sostener los estudios.']]])
+;['0210120210','1021202102','2102011021'].forEach((s,j)=>teams[j][2]+=s);
 const initialBudget={cash:12,debt:300,fx:30,rate:10,price:100};
 const funding=['Deuda','Emisión','Caja','Impuestos'];
 const round=n=>Math.round(n*100)/100+0;
@@ -52,17 +113,17 @@ function budget(prev,i,j,old,delay,mode){
  const revenue=100+(old[0]>=60?1:0);
  const interest=round(prev.debt*.04);
  const balance=round(revenue-88+fiscal-interest);
- const pay=i===8?[6,3,6][j]:i===9&&j===0?3:0;
+ const pay=i===8?[6,3,6][j]:(i===9||i===19)&&j===0?3:0;
  const need=Math.max(0,round(pay-balance)),save=Math.max(0,round(balance-pay));
  const draw=mode===2?Math.min(prev.cash,need):0;
  const tax=mode===3?need:0,print=mode===1?need:0;
  const loan=round(need-draw-tax-print);
  const cash=round(prev.cash+save-draw),debt=round(prev.debt-pay+loan);
- const fxFlow=[[-3,1,-2],[-3,-1,0],[0,0,0],[-1,0,-1],[-3,-2,-3],[-1,-1,0],[0,0,0],[2,3,0],[0,0,0],[5,4,4]][i][j];
+ const fxFlow=Math.max(-prev.fx, (i>=10?Math.trunc((old[6]-50)/10):0)+[[-3,1,-2],[-3,-1,0],[0,0,0],[-1,0,-1],[-3,-2,-3],[-1,-1,0],[0,0,0],[2,3,0],[0,0,0],[5,4,4],[-1,-1,0],[2,3,3],[0,0,-1],[-1,-2,-1],[0,0,-1],[-5,-4,-4],[-1,-2,-2],[1,1,2],[-2,-2,-2],[1,1,1]][i][j]);
  const fx=prev.fx+fxFlow;
  const slack=old[0]<55?2:0;
  const pressure=round(.8*Math.max(0,print-slack));
- const shock=[0,2,0,0,3,0,0,0,0,0][i];
+ const shock=[0,2,0,0,3,0,0,0,0,0][i]||0;
  const rate=round(2+.6*prev.rate+shock+pressure);
  const price=round(prev.price*(1+rate/100));
  const hit=Math.round(Math.max(0,rate-8)/3+tax*.55);
@@ -74,7 +135,13 @@ function simulate(path,plan=""){
  for(let i=0;i<path.length;i++){
  const choice=chapters[i][2][+path[i]], old=state;
  const delay=i>=2?chapters[i-2][2][+path[i-2]][2]:base.map(()=>0);
- const feedback=[old[4]>=60?1:0,old[0]<50?-1:0,old[3]<30?-2:0,old[0]>=60?1:0,old[2]<40?-1:0];
+ const feedback=[old[4]>=60?1:0,old[0]<50?-1:0,old[3]<30?-2:0,old[0]>=60?1:0,old[2]<40?-1:0,0,0];
+ if(i>=10){
+   const educated=log[i-3].state[5];
+   feedback[4]+=educated>=60?1:educated<40?-1:0;
+   feedback[6]+=old[4]>=65?1:old[4]<40?-1:0;
+   feedback[5]+=old[2]<40?-1:0;
+ }
  money=budget(money,i,+path[i],old,delay,+(plan[i]||0));
  feedback[1]-=money.hit;
  state=old.map((v,k)=>Math.max(0,Math.min(100,v+choice[1][k]+delay[k]+feedback[k])));

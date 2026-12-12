@@ -2,11 +2,11 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/)
 
-Versión piloto 0.4. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.5. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
-Abrir docs/index.html o servir docs como sitio estático. Ejecutar node test.cjs desde la raíz para recorrer las 59.049 partidas. Sin dependencias de ejecución. docs/app.js reconstruye la partida desde las firmas, la fase y la preferencia opcional de localStorage. Borrar partida elimina la clave presidente-v1. Cambiar la versión de la clave si cambia el orden de capítulos u opciones.
+Abrir docs/index.html o servir docs como sitio estático. Ejecutar node test.cjs desde la raíz para recorrer las 59.049 combinaciones iniciales y una muestra de 5.000 partidas de veinte años. Sin dependencias de ejecución. docs/app.js reconstruye la partida desde las firmas, la fase y la preferencia opcional de localStorage. Borrar partida elimina la clave presidente-v1. Cambiar la versión de la clave si cambia el orden de capítulos u opciones.
 
 ## Contrato editorial
 
@@ -33,3 +33,7 @@ Las partidas anteriores se reconstituyen cubriendo faltantes con deuda. La compa
 ## Versión 0.4
 
 Desde Simular 10 años se comparan tres perfiles ficticios con financiación común y se puede reproducir año por año. Los nombres de los políticos son referencias orientativas. Las medidas y sus resultados son invenciones del juego. La satisfacción se obtiene con el promedio redondeado de empleo, poder de compra, servicios, margen fiscal y productividad. Cada variable pesa 20 %. Los niveles bajos llegan a 39 y los altos empiezan en 60. No equivale a una encuesta de opinión ni a una proyección electoral.
+
+## Versión 0.5 · Veinte años
+
+El piloto actual recorre 20 años y 60 alternativas. En el comparador se puede elegir la curva de cualquiera de los siete indicadores, cambiar la financiación y recorrer las dos décadas. Educación representa acceso y aprendizaje. Exportaciones mide capacidad exportadora en una escala de 0 a 100. La satisfacción es el promedio redondeado de los siete índices. Las firmas guardadas se conservan y el índice se recalcula. La segunda década agrega efectos de educación sobre productividad y de capacidad exportadora sobre reservas. Los supuestos numéricos están disponibles en el simulador. Las versiones anteriores se describen arriba como historial.

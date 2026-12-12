@@ -4,11 +4,11 @@ let path='',pref=3,phase='cover',pick=-1;
 function unavailable(){document.querySelector('#status').textContent='Sin guardado disponible · No cierres esta pestaña'}
 try{
  let s=JSON.parse(localStorage.getItem(key));
- if(s&&typeof s.path==='string'&&/^[012]{0,10}$/.test(s.path)&&[0,1,2,3].includes(s.pref)){
+ if(s&&typeof s.path==='string'&&/^[012]{0,20}$/.test(s.path)&&[0,1,2,3].includes(s.pref)){
  blind=s.blind??true;path=s.path;pref=s.pref;plan=typeof s.plan==='string'&&/^[0-3]*$/.test(s.plan)&&s.plan.length===path.length?s.plan:'0'.repeat(path.length);phase=['decision','effect','result'].includes(s.phase)?s.phase:'decision';
  if(phase==='effect'&&!path)phase='decision';
- if(phase==='result'&&path.length<10)phase='decision';
- if(phase==='decision'&&path.length===10)phase='result';
+ if(phase==='result'&&path.length<20)phase='decision';
+ if(phase==='decision'&&path.length===20)phase='result';
  }
 }catch{unavailable()}
 function go(next){
@@ -34,12 +34,12 @@ function audit(i,step){
 }
 function report(sim){
  const results=teams.map(t=>matches(path,t));
- return `<small>Informe final · Año 10</small><h2>El país que dejás</h2>${gauge(happiness(sim.state),happiness(base))}${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<button class="run" onclick="compare()">Comparar los 3 perfiles →</button><div class="muted">Variación total desde el primer día, en puntos.</div><h3 class="line">¿Con quién coincidiste?</h3>
- ${teams.map((t,i)=>`<div class="row"><b>${t[0]}</b><b>${results[i]} de 10</b></div><div class="track"><i style="width:${10*results[i]}%"></i></div><div class="muted">${t[1]}</div>`).join('')}
- <p>${pref===3?'Omitiste la preferencia inicial.':'Al empezar elegiste '+teams[pref][0]+'. Coincidiste con ese gabinete en '+results[pref]+' de 10 decisiones.'} ¿Volverías a elegir lo mismo?</p>
+ return `<small>Informe final · Año 20</small><h2>El país que dejás</h2>${gauge(happiness(sim.state),happiness(base))}${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<button class="run" onclick="compare()">Comparar los 3 perfiles →</button><div class="muted">Variación total desde el primer día, en puntos.</div><h3 class="line">¿Con quién coincidiste?</h3>
+ ${teams.map((t,i)=>`<div class="row"><b>${t[0]}</b><b>${results[i]} de 20</b></div><div class="track"><i style="width:${5*results[i]}%"></i></div><div class="muted">${t[1]}</div>`).join('')}
+ <p>${pref===3?'Omitiste la preferencia inicial.':'Al empezar elegiste '+teams[pref][0]+'. Coincidiste con ese gabinete en '+results[pref]+' de 20 decisiones.'} ¿Volverías a elegir lo mismo?</p>
  <div class="muted">Cada gabinete sigue un guion ficticio. La coincidencia cuenta medidas idénticas, sin medir tu ideología ni sugerir un voto.</div>
  ${historyTable(sim)}<details><summary>Comparar con tu financiación</summary><div class="muted">Todos usan tu regla de financiación de cada año. Si no necesitaste fondos y otro gabinete sí, se usa deuda. Si se agota la caja, el resto se pide prestado.</div><div class="scroll"><table><tr><th>Índice</th><th>Vos</th>${teams.map(t=>'<th>'+t[0]+'</th>').join('')}</tr>${labels.map((l,k)=>'<tr><td>'+l+'</td><td>'+sim.state[k]+'</td>'+teams.map(t=>'<td>'+simulate(t[2],plan).state[k]+'</td>').join('')+'</tr>').join('')}</table></div>
- </details><details><summary>Tus diez firmas</summary>${sim.log.map((step,i)=>`<details><summary>${i+1}. ${chapters[i][0]} · ${teams.find(t=>t[2][i]===path[i])[0]}</summary>${teams.map(t=>'<div class="muted"><b>'+t[0]+(t[2][i]===path[i]?' · Tu elección':'')+'</b> — '+chapters[i][2][t[2][i]][0]+'</div>').join('')}${ledger(step.money)}${audit(i,step)}</details>`).join('')}
+ </details><details><summary>Tus veinte firmas</summary>${sim.log.map((step,i)=>`<details><summary>${i+1}. ${chapters[i][0]} · ${teams.find(t=>t[2][i]===path[i])[0]}</summary>${teams.map(t=>'<div class="muted"><b>'+t[0]+(t[2][i]===path[i]?' · Tu elección':'')+'</b> — '+chapters[i][2][t[2][i]][0]+'</div>').join('')}${ledger(step.money)}${audit(i,step)}</details>`).join('')}
  </details>${rubric}<details><summary>Supuestos del modelo</summary>Todos parten de ${base.join(', ')} en el orden de la tabla. Si la productividad llega a 60, al año siguiente el empleo suma 1. Con empleo inferior a 50, el poder de compra pierde 1. Con empleo desde 60, el margen fiscal suma 1. Si el margen baja de 30, los servicios pierden 2. Con servicios por debajo de 40, la productividad pierde 1. Los dos últimos capítulos solo asignan impactos inmediatos.</details>
  ${btn('Jugar otra vez','erase.showModal()')}`
 }
@@ -63,18 +63,18 @@ function render(){
 
  const sim=simulate(path,plan),i=path.length-(phase==='effect'?1:0),chapter=chapters[i];
  let html='';
- if(phase==='cover')html=`<section class="cover"><div class="tag">Libro interactivo &nbsp; / &nbsp; 10 años de gobierno</div><h1>PRESIDENTE</h1><div class="sub">Elegí tu propia Argentina</div>${btn('Empezar la partida',"go('setup')")}<button class="run" onclick="compare()">Simular 10 años →</button><img class="art" src="art.svg" alt="Ilustración del Congreso y el Obelisco frente al río al atardecer"></section>`;
- else if(phase==='setup')html=`<small>Prólogo · Líneas políticas</small><h2>Hoy te entregan las llaves.</h2><p>Durante diez años vas a resolver una crisis por año. Tres gabinetes recibirán los mismos problemas. Podés ver sus propuestas al decidir o descubrirlas al final.</p><div class="setupbox">${teams.map(t=>'<div class="ref"><b>'+t[0]+'</b>'+t[1]+'</div>').join('')}<div class="muted">${policyNote}</div></div>${mode()}<label for="pref">¿A qué gabinete le confiarías el país hoy?</label><select id="pref"><option value="3">Prefiero no responder</option>${teams.map((t,i)=>'<option value="'+i+'">'+t[0]+'</option>').join('')}</select><div class="muted">Opcional. Se guarda solo en este navegador y no cambia el juego. Podés borrar la partida cuando quieras.</div>${btn('Asumir la presidencia',"pref=+document.querySelector('select').value;go('decision')")}`;
+ if(phase==='cover')html=`<section class="cover"><div class="tag">Libro interactivo &nbsp; / &nbsp; 20 años de gobierno</div><h1>PRESIDENTE</h1><div class="sub">Elegí tu propia Argentina</div>${btn('Empezar la partida',"go('setup')")}<button class="run" onclick="compare()">Simular 20 años →</button><img class="art" src="art.svg" alt="Ilustración del Congreso y el Obelisco frente al río al atardecer"></section>`;
+ else if(phase==='setup')html=`<small>Prólogo · Líneas políticas</small><h2>Hoy te entregan las llaves.</h2><p>Durante veinte años vas a resolver una crisis por año. Tres gabinetes recibirán los mismos problemas. Podés ver sus propuestas al decidir o descubrirlas al final.</p><div class="setupbox">${teams.map(t=>'<div class="ref"><b>'+t[0]+'</b>'+t[1]+'</div>').join('')}<div class="muted">${policyNote}</div></div>${mode()}<label for="pref">¿A qué gabinete le confiarías el país hoy?</label><select id="pref"><option value="3">Prefiero no responder</option>${teams.map((t,i)=>'<option value="'+i+'">'+t[0]+'</option>').join('')}</select><div class="muted">Opcional. Se guarda solo en este navegador y no cambia el juego. Podés borrar la partida cuando quieras.</div>${btn('Asumir la presidencia',"pref=+document.querySelector('select').value;go('decision')")}`;
  else if(phase==='result')html=report(sim)+`<div class="muted">${policyNote}</div>${teams.map(t=>`<div class="ref"><b>${t[0]}</b>${t[1]}</div>`).join('')}`;
  else{
  const effect=phase==='effect',c=chapter[2][path[i]];
- html=`<small>Año ${i+1} de 10 · ${effect?'Acta de gobierno':'Decisión pendiente'}</small><h2>${chapter[0]}</h2>`;
- if(!effect)html+=`<p>${chapter[1]}</p>${mode()}${blind?"":"<div class=ref>Perfiles ficticios inspirados en corrientes políticas. Las medidas son inventadas.</div>"}${chapter[2].map((o,j)=>'<button class="option" aria-pressed="false" onclick="selectOption('+j+')"><b>'+'ABC'[j]+'</b><span>'+(blind?'':'<span class="party">'+tagFor(i,j)+'</span>')+o[0]+'</span></button>').join('')}<div hidden id="confirm">${btn('Firmar la medida','commit()')}</div><div class="muted">Al comenzar el año</div>${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}<details><summary>Los cinco indicadores</summary>${bars(sim.state,sim.log.at(-1)?.delta||base.map(()=>0))}</details>`;
+ html=`<small>Año ${i+1} de 20 · ${effect?'Acta de gobierno':'Decisión pendiente'}</small><h2>${chapter[0]}</h2>`;
+ if(!effect)html+=`<p>${chapter[1]}</p>${mode()}${blind?"":"<div class=ref>Perfiles ficticios inspirados en corrientes políticas. Las medidas son inventadas.</div>"}${chapter[2].map((o,j)=>'<button class="option" aria-pressed="false" onclick="selectOption('+j+')"><b>'+'ABC'[j]+'</b><span>'+(blind?'':'<span class="party">'+tagFor(i,j)+'</span>')+o[0]+'</span></button>').join('')}<div hidden id="confirm">${btn('Firmar la medida','commit()')}</div><div class="muted">Al comenzar el año</div>${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}<details><summary>Los siete indicadores</summary>${bars(sim.state,sim.log.at(-1)?.delta||base.map(()=>0))}</details>`;
  else html='<div class="intro">'+html+`<p>${c[3]}</p></div><section class="outcome">
  ${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}
  ${bars(sim.state,sim.log[i].delta)}
- ${i===9?btn('Ver informe final',"go('result')"):btn('Pasar al año '+(i+2),"go('decision')")}
- <details><summary>Tu medida y sus efectos</summary>${blind?'Firmaste':tagFor(i,path[i])} · ${c[0]}${i>=2?'<div>También influye «'+chapters[i-2][0]+'».</div>':''}${audit(i,sim.log[i])}</details>
+ ${i===19?btn('Ver informe final',"go('result')"):btn('Pasar al año '+(i+2),"go('decision')")}
+ <details><summary>Tu medida y sus efectos</summary>${blind?'Firmaste':tagFor(i,path[i])} · ${c[0]}${i>=2?'<div>Antecedente de hace dos años «'+chapters[i-2][0]+'».</div>':''}${audit(i,sim.log[i])}</details>
  <details><summary>${sim.money.balance<0?'Déficit':'Superávit'} · ${fmt(Math.abs(sim.money.balance))} billones de pesos</summary>${ledger(sim.money)}${method()}</details>${rubric}</section>`
  }
  const playing=['decision','effect','result'].includes(phase);
