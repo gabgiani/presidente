@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 305">
+<defs>
+<pattern id="w" width="12" height="14" patternUnits="userSpaceOnUse"><path fill="#8cb6c3" d="M2 2h5v8H2z"/></pattern>
+<pattern id="c" width="40" height="60" patternUnits="userSpaceOnUse"><path fill="#163950" d="M7 55V27a12 12 0 0 1 24 0v28z"/><path fill="#f8dda7" d="M1 3h4v53H1z"/></pattern>
+<g id="b"><path d="M0 0h60v150H0z" fill="#326785"/><path d="M0 0h46v150H0z" fill="url(#w)"/></g>
+<pattern id="wave" width="150" height="17" patternUnits="userSpaceOnUse"><path stroke="#94c4ca" stroke-width="3" d="M5 4h88m-40 9h90"/></pattern>
+</defs>
+<path fill="#acd6df" d="M0 0h1200v305H0z"/>
+<circle cx="605" cy="150" r="116" fill="#f6bc4c"/>
+<path fill="#f7f3e8" d="M0 62h96q40-56 96-6 35-17 57 8h92l-190 6H0zm806 14h90q20-31 59-16 42-62 109 0h136v16zM327 97h88q30-36 70 0z"/>
+<path fill="#719fae" d="M0 130l85-41 45 27 60-26 70 55 95-35 152 50 120-34 161 53 192-80 55 23 65-47 100 50v120H0z"/>
+<path fill="#437991" d="M0 180l178-49 173 49 140-25 180 45 235-73 166 36 128-50v120H0z"/>
+<use href="#b" x="62" y="127"/><use href="#b" x="116" y="155"/><use href="#b" x="282" y="125"/><use href="#b" x="352" y="165"/><use href="#b" x="722" y="169"/><use href="#b" x="800" y="113"/><use href="#b" x="892" y="155"/><use href="#b" x="1040" y="101"/><use href="#b" x="1110" y="143"/>
+<path fill="#123951" d="M0 180h60v34h95v-30h84v20h180v32H0zm680 15h98v12h178v-75h46v54h74v-22h124v90H680z"/>
+<path fill="#fff0cd" d="M212 219l9-158 8-24 9 24 10 158z"/><path fill="#c2875d" d="M229 37l9 24 10 158h-17z"/>
+<path fill="#164258" d="M591 95h18v19q36 12 39 55h-96q2-40 39-55z"/><path fill="#418184" d="M591 114q-16 15-17 51h24v-51z"/>
+<path stroke="#13354b" stroke-width="4" d="M600 65v40"/><path fill="#164258" d="M583 97l17-19 17 19z"/>
+<path fill="#d59062" d="M387 184h426v60H387zm163-24h100v42H550z"/><path fill="url(#c)" d="M400 180h400v60H400z"/>
+<path fill="#ffdda0" d="M380 180h440v7H380zm130 17 90-43 90 43z"/><path fill="#153b51" d="M534 192l66-30 66 30zm-14 6h160v43H520z"/>
+<path stroke="#f5cd92" stroke-width="10" d="M535 198v42m26-42v42m26-42v42m26-42v42m26-42v42m26-42v42"/>
+<path stroke="#12334a" fill="none" stroke-width="3" d="M343 49q10-4 17 6 8-10 18-6m-1-18q8-3 13 4 6-7 14-4m366 55q10-4 17 6 8-10 18-6"/>
+<path fill="#102e45" d="M0 236h1200v69H0z"/><path fill="url(#wave)" d="M0 252h1200v53H0z"/><path stroke="#f8bc58" stroke-width="4" d="M490 258h183m-120 9h175m-208 9h100m-41 12h93m-131 10h48"/>
+</svg>
