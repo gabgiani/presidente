@@ -34,7 +34,7 @@ function audit(i,step){
 }
 function report(sim){
  const results=teams.map(t=>matches(path,t));
- return `<small>Informe final · Año 20</small><h2>El país que dejás</h2>${gauge(happiness(sim.state),happiness(base))}${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<button class="run" onclick="compare()">Comparar los 3 perfiles →</button><div class="muted">Variación total desde el primer día, en puntos.</div><h3 class="line">¿Con quién coincidiste?</h3>
+ return `<small>Informe final · Año 20</small><h2>El país que dejás</h2>${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<button class="run" onclick="compare()">Comparar los 3 perfiles →</button><div class="muted">Variación total desde el primer día, en puntos.</div><h3 class="line">¿Con quién coincidiste?</h3>
  ${teams.map((t,i)=>`<div class="row"><b>${t[0]}</b><b>${results[i]} de 20</b></div><div class="track"><i style="width:${5*results[i]}%"></i></div><div class="muted">${t[1]}</div>`).join('')}
  <p>${pref===3?'Omitiste la preferencia inicial.':'Al empezar elegiste '+teams[pref][0]+'. Coincidiste con ese gabinete en '+results[pref]+' de 20 decisiones.'} ¿Volverías a elegir lo mismo?</p>
  <div class="muted">Cada gabinete sigue un guion ficticio. La coincidencia cuenta medidas idénticas, sin medir tu ideología ni sugerir un voto.</div>
@@ -71,7 +71,7 @@ function render(){
  const effect=phase==='effect',c=chapter[2][path[i]];
  html=`<small>Año ${i+1} de 20 · ${effect?'Acta de gobierno':'Decisión pendiente'}</small><h2>${chapter[0]}</h2>`;
  if(!effect)html+=`<p>${chapter[1]}</p>${mode()}${blind?"":"<div class=ref>Perfiles ficticios inspirados en corrientes políticas. Las medidas son inventadas.</div>"}${chapter[2].map((o,j)=>'<button class="option" aria-pressed="false" onclick="selectOption('+j+')"><b>'+'ABC'[j]+'</b><span>'+(blind?'':'<span class="party">'+tagFor(i,j)+'</span>')+o[0]+'</span></button>').join('')}<div hidden id="confirm">${btn('Firmar la medida','commit()')}</div><div class="muted">Al comenzar el año</div>${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}<details><summary>Los siete indicadores</summary>${bars(sim.state,sim.log.at(-1)?.delta||base.map(()=>0))}</details>`;
- else html='<div class="intro">'+html+`<p>${c[3]}</p></div><section class="outcome">
+ else html='<div class="intro">'+html+`<p>${c[3]}</p>${chat(i,path[i])}</div><section class="outcome">
  ${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}
  ${bars(sim.state,sim.log[i].delta)}
  ${i===19?btn('Ver informe final',"go('result')"):btn('Pasar al año '+(i+2),"go('decision')")}
