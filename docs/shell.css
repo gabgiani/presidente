@@ -150,3 +150,7 @@ body.view-cover .cover{display:flex;flex-direction:column;justify-content:center
 .criteria{align-items:center}.criteria b{font:bold 11px Arial;text-transform:uppercase;letter-spacing:1px;color:#135778}
 @media(max-height:760px){#decide .column .who svg:not(.sealed svg){width:40px;height:40px}#decide .column .option{gap:4px;padding:8px}#decide .column .quote{font-size:14px}#decide .basis{padding:6px 12px}#decide .basis h4{margin:0 0 3px}}
 .view-setup .mode{display:flex;width:max-content;margin:4px 0 10px}
+/* Cafecito: en el informe junto a «Jugar otra vez», y como enlace de texto en el pie. */
+.shell .game .next.end{display:flex;align-items:center;gap:12px}.next.end .primary{flex:1}
+.cafecito{display:flex;flex-direction:column;align-items:center;gap:2px;font:bold 12px Arial;color:#135778;text-decoration:none}.cafecito img{height:40px;width:auto}
+footer a{color:#135778;font-weight:bold;white-space:nowrap}
