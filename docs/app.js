@@ -94,7 +94,8 @@ function mode(){
 }
 function toggleBlind(value){
  blind=value;
- if(phase==='setup')return;
+ // En el prólogo no se vuelve a dibujar, para no perder la respuesta elegida: solo se marca el botón.
+ if(phase==='setup'){document.querySelectorAll('#app .mode button').forEach((b,k)=>b.setAttribute('aria-pressed',k===(value?0:1)));return}
  const open=decide.open,prev=pick;go(phase);if(open)openDecision(prev)
  document.querySelector((open?'#decide':'#app')+' .mode [aria-pressed=true]')?.focus({preventScroll:true})
 }
