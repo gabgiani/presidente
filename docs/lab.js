@@ -3,7 +3,7 @@ const tabs=['Historia','Argentina','Otros países','Combinación'];
 const link=(url,label)=>`<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`;
 const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const f=x=>x==null?'—':fmt(round(x));
-async function lab(n=0){
+async function lab(n=0){document.body.className='';
  halt();stopTour();page=n;
  // Entrar al laboratorio suma una entrada al historial; cambiar de pestaña la reemplaza.
  const inLab=location.hash.startsWith('#estudio-'),tab=document.activeElement?.closest?.('.labTabs');

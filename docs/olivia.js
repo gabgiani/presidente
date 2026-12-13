@@ -108,11 +108,14 @@ const moneyJokes={
  draw:[['¡Usamos los ahorros, para eso estaban!','Estaban. Qué verbo triste cuando va en pasado.'],['Menos mal que había caja.','Había. Para la próxima crisis traigan otra caja.']],
  tax:[['¡Cerramos las cuentas sin deberle a nadie!','Las cerraron con mi alcancía. Bueno, con la de mis papás.'],['Un impuestito más y listo.','«Impuestito». El diminutivo no vino con descuento.']]
 };
-function moneyChat(m,i){
+// Las dos frases sobre cómo se pagó el año, o nada si no hubo nada raro.
+function moneyLines(m,i){
  const key=m.forced?'forced':m.deval?'deval':m.back?'back':m.tax?'tax':m.print?'print':m.loan?'loan':m.draw?'draw':'';
- if(!key)return '';
- const [a,b]=moneyJokes[key][i%2];
- return bubble(tadeoFace,'Tadeo',a)+bubble(oliviaFace,'Olivia',b)
+ return key?moneyJokes[key][i%2]:null
+}
+function moneyChat(m,i){
+ const lines=moneyLines(m,i);
+ return lines?bubble(tadeoFace,'Tadeo',lines[0])+bubble(oliviaFace,'Olivia',lines[1]):''
 }
 // Cierre: mira el resultado y las cuentas, no el partido.
 function oliviaFinal(sim){

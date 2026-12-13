@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.13. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.14. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -158,3 +158,11 @@ Alquileres (derogar la ley), emergencia agropecuaria, vivienda con crédito subs
 La página muestra el problema, tres tarjetas grandes y, bajo la ciudad, un tablero de iconos con los ocho indicadores. Cada problema abre una ventana (docs/decision.js) con las tres propuestas lado a lado: asesor, medida, consejo y, sin desplegables, en qué se basa. En el teléfono se pasa de una a otra tocando las caras.
 
 Al tocar una propuesta se ve su efecto directo (este año y en dos años, o el cierre del año en las cuentas) y recién entonces aparece el botón de firmar. Esto cambia el juego: antes los efectos en los indicadores se conocían después de firmar. La ventana se puede cerrar para mirar la ciudad y reabrir desde las tarjetas.
+
+## Versión 0.14 · Todo en una pantalla
+
+El juego ocupa el alto de la ventana y la página no se desplaza, como el panel de un juego de gestión (docs/shell.js y docs/shell.css). Arriba quedan a la vista la satisfacción, el humor social, la caja, la deuda, las reservas y la inflación; la satisfacción abre los ocho índices.
+
+Después de firmar, Tadeo y Olivia entran desde los costados con globos de historieta, los dos diarios llegan girando y el resto se reparte en pestañas: Diarios, El país y Las cuentas. El informe final también usa pestañas. Las animaciones se apagan si el sistema pide menos movimiento.
+
+Límites: Evidencia y el comparador siguen siendo páginas largas. Las pestañas con mucho contenido se desplazan por dentro. En pantallas de menos de 540 px de alto vuelve el desplazamiento normal.

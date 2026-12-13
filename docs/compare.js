@@ -13,7 +13,7 @@ function bars(state,d){
 }
 const rubric='<details><summary>Cómo se calcula la satisfacción</summary>Promedio redondeado de los ocho índices del barrio. Seguridad pesa doble y los otros siete pesan lo mismo entre sí. La oferta educativa representa recursos y cobertura, sin estimar el aprendizaje. Exportaciones mide capacidad de vender al exterior, no dólares facturados. Baja de 0 a 39, media de 40 a 59 y alta desde 60. Es un indicador ficticio del juego. Las caras del mapa muestran el cambio anual y las de las barras muestran el nivel alcanzado.</details>';
 function halt(){clearInterval(play);play=null}
-function compare(y=20){if(history.state?.v!=='compare')history.pushState({v:'compare'},'',location.pathname+location.search);stopTour();halt();comparing=true;year=y;showComparison();scrollTo(0,0);land(true)}
+function compare(y=20){document.body.className='';if(history.state?.v!=='compare')history.pushState({v:'compare'},'',location.pathname+location.search);stopTour();halt();comparing=true;year=y;showComparison();scrollTo(0,0);land(true)}
 function scrub(y){halt();year=y;showComparison()}
 function autoplay(){
  if(play){halt();showComparison();return}

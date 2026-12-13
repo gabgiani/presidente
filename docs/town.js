@@ -131,13 +131,15 @@ function paint(){
  const mark=n=>n>0?'↑':n<0?'↓':'=';
  document.querySelector('#town').innerHTML=`
  <div class="row"><b>San Jacinto · ${cursor?'Año '+cursor:'Inicio'}</b><button onclick="tour()" ${closed()?'':'disabled'}>${timer?'Ⅱ Pausar':'▶ Repasar años'}</button></div>
- <div class="scene"><canvas width="1920" height="1050" aria-label="Barrio de San Jacinto"></canvas><div class="car"></div>
- ${pins.map(([x,y],j)=>`<button class="pin ${tone(d[j])} ${k===j?'chosen':''}" style="left:${x/9.6}%;top:${y/5.25}%" onclick="seek(${cursor},${j})" aria-label="${places[j]} ${sign(d[j])}"><svg viewBox="0 0 30 30"><circle cx="10" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M9 19 Q15 ${d[j]>0?27:d[j]<0?12:19} 21 19" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>${mark(d[j])}${Math.abs(d[j])}</button>`).join('')}</div>
+ <div class="stage"><div class="scene"><canvas width="1920" height="1050" aria-label="Barrio de San Jacinto"></canvas><div class="car"></div>
+ ${pins.map(([x,y],j)=>`<button class="pin ${tone(d[j])} ${k===j?'chosen':''}" style="left:${x/9.6}%;top:${y/5.25}%" onclick="seek(${cursor},${j})" aria-label="${places[j]} ${sign(d[j])}"><svg viewBox="0 0 30 30"><circle cx="10" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M9 19 Q15 ${d[j]>0?27:d[j]<0?12:19} 21 19" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>${mark(d[j])}${Math.abs(d[j])}</button>`).join('')}</div></div>
  <div class="years">${Array.from({length:closed()+1},(_,j)=>`<button class="${j===cursor?'now':''}" onclick="seek(${j})">${j||'Inicio'}</button>`).join('')}</div>
  ${dashboard(log.at(-1)?.money||initialBudget,cursor?log.at(-2)?.money||initialBudget:null)}
  <details id="resident"><summary>${places[k]} · ${neighbors[k]}</summary><div class="voice"><b>${neighbors[k]}</b> · ${labels[k]} ${state[k]}/100<br>${cursor?'«'+stories[k][1+Math.sign(d[k])]+'»':'Tocá cada lugar para conocer su indicador. Las caras muestran el cambio frente al año anterior.'}</div></details>
  ${cursor&&cursor!==closed()?'<div class="muted">Año '+cursor+' · '+chapters[log.at(-1).c][2][path[cursor-1]][0]+' '+macro[cursor-1][3][plan[cursor-1]][0]+'</div>':''}
  ${cursor!==closed()?'<button class="backnow" onclick="seek(closed())">Volver al presente →</button>':''}
  ${cursor!==closed()?gauge(happiness(state),happiness(base))+bars(state,d):''}`;
- drawTown(document.querySelector('canvas'),state,cursor)
+ const bar=document.querySelector('#hud');
+ if(bar)bar.innerHTML=hud(log.at(-1)?.money||initialBudget,state,log.at(-1)?.mood??startMood);
+ drawTown(document.querySelector('#town canvas'),state,cursor)
 }

@@ -11,9 +11,12 @@ const indicatorIcons=[
  '<path d="M12 3l8 3v6q-1 6-8 9-7-3-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'
 ];
 function icon(k){return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${indicatorIcons[k]}</svg>`}
-// Tablero bajo la ciudad: los ocho indicadores de un vistazo.
+// Los ocho indicadores de un vistazo.
+function tiles(state,d=[]){
+ return `<div class="tiles">${state.map((v,k)=>`<button class="tile ${v>=60?'good':v>=40?'mid':'bad'}" onclick="seek(closed(),${k})">${icon(k)}<span>${shortLabels[k]}</span><b>${v}${d[k]?`<em class="${d[k]<0?'neg':'pos'}">${d[k]<0?'▼':'▲'}${Math.abs(d[k])}</em>`:''}</b><i class="track"><i style="width:${v}%"></i></i></button>`).join('')}</div>`
+}
 function board(state,d,mood){
- return `<section class="board" aria-label="Cómo está el país">${gauge(happiness(state),happiness(state.map((v,k)=>v-(d[k]||0))))}<div class="tiles">${state.map((v,k)=>`<button class="tile ${v>=60?'good':v>=40?'mid':'bad'}" onclick="seek(closed(),${k})">${icon(k)}<span>${shortLabels[k]}</span><b>${v}${d[k]?`<em class="${d[k]<0?'neg':'pos'}">${d[k]<0?'▼':'▲'}${Math.abs(d[k])}</em>`:''}</b><i class="track"><i style="width:${v}%"></i></i></button>`).join('')}</div>${moodLine(mood)}</section>`
+ return `<section class="board" aria-label="Cómo está el país">${gauge(happiness(state),happiness(state.map((v,k)=>v-(d[k]||0))))}${tiles(state,d)}${moodLine(mood)}</section>`
 }
 // Lo que está en juego en este paso. desk: firma de las cuentas.
 function turn(){
@@ -50,13 +53,20 @@ function openDecision(j=-1){
  shownTurn=phase+plan.length;
  box.innerHTML=`<div class="decidehead"><div><small>${t.kicker}</small><h3 id="decidetitle" tabindex="-1" autofocus>${t.title}</h3><p>${t.scene}</p></div><button class="shut" onclick="decide.close()">✕ Mirar la ciudad</button></div>
  <p class="hint">Tocá una propuesta para ver qué pasaría. Podés probar las tres antes de firmar.</p>
- <div class="tabs">${t.options.map((o,k)=>`<button onclick="selectOption(${k})">${who(t,k)}</button>`).join('')}</div>
+ <div class="tabs">${t.options.map((o,k)=>`<button aria-pressed="false" onclick="peek(${k})">${who(t,k)}</button>`).join('')}</div>
  <div class="columns">${t.options.map((o,k)=>`<article class="column"><button class="option" aria-pressed="false" onclick="selectOption(${k})">${who(t,k)}<span class="deal">${o[0]}</span>${blind?'':`<span class="quote">«${(t.desk?deskCounsel:counsel)[adviserOf(t.c,k,t.desk)][t.c]}»</span>`}<span class="try">Ver qué pasaría</span></button>${blind?'':basis(t,k)}</article>`).join('')}</div>
- <div id="preview" aria-live="polite"></div>${mode()}${blind?'':'<p class="muted">Caricaturas y consejos inventados por el juego. Las fuentes muestran qué hizo, propuso o sostiene cada línea; no predicen qué haría la persona.</p>'}
+ <button class="back" onclick="openDecision()">← Ver las tres propuestas</button><div id="preview" aria-live="polite"></div>${mode()}${blind?'':'<p class="muted">Caricaturas y consejos inventados por el juego. Las fuentes muestran qué hizo, propuso o sostiene cada línea; no predicen qué haría la persona.</p>'}
  <div id="confirm" hidden></div>`;
+ box.classList.remove('seeing');pick=-1;
  if(!box.open)box.showModal();
  box.scrollTop=0;
  if(j>=0)selectOption(j)
+}
+// En el teléfono se mira una propuesta por vez: las caras cambian de propuesta sin elegirla.
+function peek(j){
+ const box=document.querySelector('#decide');
+ if(box.classList.contains('seeing'))return selectOption(j);
+ box.querySelectorAll('.column').forEach((c,k)=>c.classList.toggle('peeked',j===k))
 }
 // El respaldo va pegado a cada asesor, sin desplegables.
 function basis(t,j){
@@ -67,11 +77,12 @@ function selectOption(j){
  const t=turn(),box=document.querySelector('#decide');
  if(!box.open)return openDecision(j);
  pick=j;
+ box.classList.add('seeing');
  box.querySelectorAll('.column').forEach((c,k)=>{c.classList.toggle('active',j===k);c.querySelector('.option').setAttribute('aria-pressed',j===k)});
  box.querySelectorAll('.tabs button').forEach((b,k)=>b.setAttribute('aria-pressed',j===k));
  box.querySelector('#preview').innerHTML=`<h3>Si elegís: ${t.options[j][0]}</h3>${preview(t,j)}`;
  const bar=box.querySelector('#confirm');
  bar.hidden=false;
  bar.innerHTML=`<span>${blind?'Opción '+'ABC'[j]:'Propuesta de '+advisers[adviserOf(t.c,j,t.desk)][0]}<br><small>Podés tocar otra antes de firmar.</small></span>${btn(t.desk?'Firmar las cuentas':'Firmar la medida','commit()')}`;
- box.querySelector('#preview').scrollIntoView({block:'nearest',behavior:'smooth'})
+ box.scrollTop=0
 }
