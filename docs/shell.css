@@ -3,7 +3,7 @@ body.shell{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-directio
 body.shell header,body.shell footer{flex:none;width:min(1380px,96%)}
 body.shell header{padding:6px 0}
 body.shell footer{padding:2px 0;font-size:11px;border:0}body.shell footer button{padding:3px 8px}
-body.shell main{flex:1;min-height:0;width:min(1380px,96%);overflow:auto}
+body.shell main{flex:1;min-height:0;width:min(1380px,96%);overflow:hidden auto}
 body.shell .game{height:100%;margin:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(360px,1fr);grid-template-rows:minmax(0,1fr);gap:18px;padding:8px 0 4px}
 .shell .game aside,.shell .game .panel{display:flex;flex-direction:column;min-height:0;min-width:0;margin:0;padding:0;order:0}
 .shell .game aside{gap:8px}
@@ -102,7 +102,7 @@ body.view-cover .cover{display:flex;flex-direction:column;justify-content:center
  .hero svg{width:48px}.hero figcaption{font-size:11px}
  .shell .game h2{font-size:24px}.shell .game .why{display:none}
  .sheetpane .paper{min-height:0;padding:10px}
- .view-setup .panel{columns:1}.view-setup .panel .art{display:none}
+ .view-setup .panel{columns:auto;margin:4px 0}.view-setup .setupbox{break-before:auto}.view-setup .panel .art{display:none}
  #decide .tabs{margin-bottom:6px}
  .shell .game .ask{display:none}.shell .game.decision .panel p,.shell .game.macro .panel p{font-size:14px;margin-bottom:6px}
  .shell .game .card{padding:5px 9px;font-size:14px;grid-template-columns:50px 1fr 12px;gap:8px}.shell .game .card .who svg{width:36px;height:36px}.shell .game .cards{gap:6px}.shell .game .mode{margin:4px 0 0;font-size:12px}
@@ -154,3 +154,47 @@ body.view-cover .cover{display:flex;flex-direction:column;justify-content:center
 .shell .game .next.end{display:flex;align-items:center;gap:12px}.next.end .primary{flex:1}
 .cafecito{display:flex;flex-direction:column;align-items:center;gap:2px;font:bold 12px Arial;color:#135778;text-decoration:none}.cafecito img{height:40px;width:auto}
 footer a{color:#135778;font-weight:bold;white-space:nowrap}
+
+/* Evidencia y comparador en una pantalla: barra, pestañas y un panel que ocupa el resto. */
+.shell .lab,.shell .compare{height:100%;margin:0 auto;padding:6px 0 4px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.labbar,.labhead{display:flex;align-items:center;gap:14px;flex:none}.labbar .labTabs{flex:1;margin:0}.shell .lab .labTabs button{padding:7px}
+.labhead{justify-content:space-between;flex-wrap:wrap}.shell .lab h2,.shell .compare h2{font-size:clamp(22px,4vh,34px);margin:0}
+.labbar h2{flex:1}.shell .compare .labintro{margin:0}.shell .lab>.muted,.shell .lab>.units,.shell .compare>.units{flex:none;margin:0;font-size:12px}
+.shell .lab>.controls,.shell .lab .labhead .controls{flex:none;margin:0}.labhead label.controls{display:flex;align-items:center;gap:8px}
+.subtabs{display:flex;gap:4px;flex:none;border-bottom:2px solid #102f49}
+.subtabs button{flex:1;padding:6px 4px;font:bold 13px Arial;color:#4a616f;background:#e8eeec;border-radius:10px 10px 0 0}.subtabs button:hover{text-decoration:none;background:#deedf0}.subtabs button[aria-selected=true]{background:#102f49;color:#fff}
+.pane{flex:1;min-height:0;overflow:auto}.pane[hidden]{display:none}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.shell .pane .sheet{margin:0;padding:12px 14px;min-width:0}.shell .pane h3{margin:0 0 4px;font-size:20px}.shell .pane h4{margin:10px 0 4px}
+.shell .pane table{margin:4px 0}.shell .pane td,.shell .pane th{padding:3px 4px;font-size:13px;line-height:1.25}.shell .pane td small{display:inline;margin-left:4px}
+.shell .pane p{font-size:15px;margin:6px 0}.shell .pane .call{margin:8px 0;padding:9px 12px}
+.shell .pane .hist,.shell .pane .plot{display:block;width:100%;height:auto;max-height:calc(100vh - 440px);max-height:calc(100dvh - 440px);min-height:150px}
+.yeargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:3px;margin:8px 0}.yeargrid span{display:flex;justify-content:space-between;gap:6px;background:#eef3f1;border-radius:6px;padding:2px 8px;font-size:12px}.yeargrid i{font-style:normal;color:#50616a}
+.shell .pane .world{margin:0}.shell .pane .stack{margin:8px 0}.signs{margin:0;padding-left:20px;font-size:13px}.signs li{margin-bottom:4px}
+.shell .pane .moods .face{width:18px;height:18px;margin-right:4px;vertical-align:middle}.shell .pane .trio{margin:8px 0}
+@media(max-width:880px){
+ .cols,.three,.shell .pane .world{grid-template-columns:1fr}
+ .labbar{flex-wrap:wrap;gap:6px}.labbar .labTabs{flex:1 1 100%;grid-template-columns:repeat(4,1fr)}.shell .lab .labTabs button{font-size:12px;padding:6px 2px}
+ .labbar h2{flex:1 1 100%;order:3}.shell .compare>.units{display:none}
+ .subtabs button{font-size:11px;padding:6px 2px}.shell .pane .hist,.shell .pane .plot{max-height:none;min-height:0}
+}
+@media(max-height:540px){.shell .lab,.shell .compare{height:auto}}
+.shell .pane .sheet.twocol{columns:2;column-gap:28px;font-size:14px;line-height:1.45}.twocol .scroll{break-inside:avoid}.shell .pane .twocol .units{font-size:13px;line-height:1.45;margin:6px 0;padding:8px}.shell .pane .twocol details{margin:0 0 6px;font-size:13px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shell .pane .world .sheet{font-size:13px}.shell .pane .world td,.shell .pane .world th{padding:2px 3px;font-size:12px}.shell .pane .world .call{font-size:13px;margin:6px 0;padding:6px 10px}
+@media(max-width:880px){
+ .shell .pane .sheet.twocol{columns:1}.shell .compare .labbar h2{display:none}.shell .compare .labintro{margin-left:auto}.shell .compare .labintro button{font-size:12px;padding:4px;margin:0}.shell .compare .labbar{flex-wrap:nowrap}
+}
+
+.shell .lab>.controls label{display:flex;align-items:center;gap:6px}.shell .lab>.controls select{padding:5px}.shell .pane .world .sheet h3{font-size:17px}
+.shell .pane .twocol .units,.shell .pane .twocol details{font-size:12.5px;line-height:1.35}.shell .pane .twocol details{padding:6px 10px}
+.shell .lab .labhead .matchTabs button{padding:5px 11px}
+@media(min-width:881px){.shell .pane .cols .sheet .scroll+.call{font-size:13px}.shell .pane .world+p,.shell .pane .world~p{font-size:13px}}
+.shell .pane[data-pane=world]{font-size:12.5px;line-height:1.4}.shell .pane[data-pane=world] .call{font-size:12.5px}
+.shell .compare .pane .twocol .units,.shell .compare .pane .twocol details{font-size:11.5px;line-height:1.3}
+
+/* Teléfono: las tablas del informe entran a lo ancho; el recorrido es solo hacia abajo. */
+@media(max-width:880px){
+ .shell .game .scroll table{width:100%;font-size:11px}.shell .game .scroll td,.shell .game .scroll th{padding:4px 2px;overflow-wrap:break-word;hyphens:auto}
+}
+@media(max-width:360px){.tabbar{gap:2px}.tabbar button{min-width:0;padding-inline:0}.shell .game .tabbar button span{font-size:9px}}

@@ -18,6 +18,20 @@ function showTab(k){
  document.querySelectorAll('.game .tabbar button').forEach((b,j)=>b.setAttribute('aria-selected',j===k));
  document.querySelectorAll('.game .sheetpane').forEach((p,j)=>p.hidden=j!==k)
 }
+// Pestañas de Evidencia y del comparador. Recuerdan cuál estaba abierta al volver a dibujar.
+const paneAt={};
+function panes(key,list){
+ const at=Math.min(paneAt[key]||0,list.length-1);
+ return `<div class="subtabs" role="tablist">${list.map((t,k)=>`<button role="tab" aria-selected="${k===at}" onclick="showPane('${key}',${k})">${t[0]}</button>`).join('')}</div>${list.map((t,k)=>`<div class="pane" data-pane="${key}" role="tabpanel" aria-label="${t[0]}" ${k===at?'':'hidden'}>${t[1]}</div>`).join('')}`
+}
+function showPane(key,k){
+ paneAt[key]=k;
+ const list=document.querySelectorAll(`[data-pane="${key}"]`);
+ list.forEach((p,j)=>p.hidden=j!==k);
+ list[0].parentElement.querySelectorAll(':scope>.subtabs button').forEach((b,j)=>b.setAttribute('aria-selected',j===k))
+}
+// Las 40 firmas se leen de a cinco años.
+function byFive(key,render){return panes(key,[0,5,10,15].map(from=>[`Años ${from+1}–${from+5}`,render(from,from+5)]))}
 // Marcador: la plata, la satisfacción y el humor del año que se está mirando.
 function hud(m,state,mood){
  const chip=(title,value,note='')=>`<div class="chip${note}"><span>${title}</span><b>${value}</b></div>`;

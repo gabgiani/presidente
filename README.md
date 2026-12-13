@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.14. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.15. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -165,7 +165,7 @@ El juego ocupa el alto de la ventana y la página no se desplaza, como el panel 
 
 Después de firmar, Tadeo y Olivia entran desde los costados con globos de historieta, los dos diarios llegan girando y el resto se reparte en pestañas: Diarios, El país y Las cuentas. El informe final también usa pestañas. Las animaciones se apagan si el sistema pide menos movimiento.
 
-Límites: Evidencia y el comparador siguen siendo páginas largas. Las pestañas con mucho contenido se desplazan por dentro. En pantallas de menos de 540 px de alto vuelve el desplazamiento normal.
+Límites: Las pestañas con mucho contenido se desplazan por dentro. En pantallas de menos de 540 px de alto vuelve el desplazamiento normal.
 
 ## Versión 0.14 · Términos y filtro de Vera
 
@@ -177,3 +177,8 @@ Vera tiene un filtro: medida ya probada, que la caja pueda pagar y que se pueda 
 
 Se agregaron fuentes a las 46 medidas de Vera que no tenían. Muchas son análogas y cada una dice qué parte sigue siendo supuesto. Las que rigieron en Argentina figuran como «Se aplicó en Argentina», no como «Lo hizo».
 
+## Versión 0.15 · Evidencia y comparador en pestañas
+
+Las cuatro secciones de Evidencia y el comparador de 20 años también entran en una pantalla: cada una se reparte en pestañas que recuerdan cuál estaba abierta al cambiar un selector o el año. Las 40 firmas se leen de a cinco años. En el teléfono, y en las pestañas con mucho texto, el desplazamiento ocurre dentro del panel.
+
+En el teléfono todo se recorre hacia abajo: el prólogo, donde se elige cómo jugar, ya no abre una segunda columna fuera de pantalla, y las tablas y pestañas del informe final entran a lo ancho.
