@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.11. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.12. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -129,3 +129,26 @@ El informe final trae una tarjeta con el barrio como quedó, el puntaje y el ver
 Facebook y LinkedIn no aceptan texto: muestran el título y la imagen de la página enlazada, y la leen sin ejecutar código. Por eso cada resultado posible tiene una página estática en docs/r/, con el puntaje en el título y un botón para jugar. Son 202 páginas (puntaje de 0 a 100, con mejora sostenible o en riesgo) y diez imágenes, una por nivel y por veredicto. El enlace solo dice el puntaje y si la mejora es sostenible, nunca las decisiones.
 
 Las páginas se generan con `node share.cjs`, que toma la dirección del sitio de la etiqueta `og:url` de docs/index.html. Si el sitio se muda, hay que cambiar esa etiqueta, volver a generar las páginas y regenerar las imágenes: card.html dibuja la tarjeta de un nivel con `?t=0..4&ok=1|0&host=dirección` y se captura a 1200 × 630. Los niveles y sus nombres están en `tiers`.
+
+## Versión 0.12 · Los diarios y las fuentes
+
+### Diarios y humor social
+
+Cada año salen dos diarios ficticios (docs/diarios.js): El Trombón, opositor, y El Bombo, oficialista. Cada uno titula solo con lo que le conviene del mismo año. Olivia invita a leerlos y el informe final guarda las veinte tapas.
+
+El humor social (docs/model.js, `nextMood`) empieza en 50. Lo que mejora suma un punto y lo que empeora resta dos; una devaluación, la emisión forzada o una tasa mayor a 15 restan más, y cada año vuelve un cuarto del camino hacia 50. Con humor menor a 32, una firma que le quita trabajo o plata a la gente termina en paro (baja productividad y seguridad). Con humor menor a 18 hay protestas (baja seguridad). Son supuestos del juego: ninguno está calibrado con datos.
+
+### En qué se basa cada asesor
+
+docs/fuentes.js declara, para los tres asesores en los 40 capítulos y los 20 años, un nivel de respaldo, una explicación y un enlace: Lo hizo, Lo propuso, Lo dice su escuela, Lo hizo un gobierno afín, Lo hizo otro país, Lo respalda un estudio u organismo, o Supuesto del juego. node test.cjs exige enlace en todo lo que no sea supuesto. No comprueba que la página siga en línea ni que diga lo que la explicación resume: los enlaces se abrieron el 13/12/2026 y hay que volver a revisarlos.
+
+Límites conocidos:
+
+- Varias fuentes son notas de prensa o resúmenes, no la norma original (la plataforma 2023 de Milei, entre ellas).
+- El decreto del canje de 2005 y la ley chilena de balance estructural enlazan a copias de Justia.
+- Muchas fuentes respaldan una medida parecida y no idéntica; la explicación dice en qué difiere.
+- El pragmatismo es la línea con más supuestos.
+
+### Opciones reescritas según las fuentes
+
+Alquileres (derogar la ley), emergencia agropecuaria, vivienda con crédito subsidiado, renta del litio en obras, contratación flexible en lugar de inmigración, policía con más agentes, estabilidad fiscal para grandes inversiones y la medida contra la inflación del año 2. En cárceles, Kicillof y Vera intercambiaron su propuesta. Los textos, consejos y diálogos cambiaron juntos.

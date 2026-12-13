@@ -81,6 +81,21 @@ for(let i=0;i<5000;i++){
  assert(step.money.fx>=0&&step.money.cash>=0&&Number.isFinite(step.money.debt));
  }
 }
+// Humor social: acotado, y solo hay paro con humor bajo y una firma impopular.
+{let strikes=0,unrest=0,n=0;seed=91;
+for(let g=0;g<1500;g++){let p='',q='';for(let j=0;j<20;j++){p+=random(3);q+=random(3)}
+ const s=simulate(p,q);let mood=startMood;n++;
+ s.log.forEach((l,y)=>{
+  assert(l.mood>=0&&l.mood<=100&&Number.isInteger(l.mood));
+  assert.equal(l.strike,mood<sourMood&&unpopular(chapters[l.c][2][l.j],stance(y,+q[y])));
+  assert.equal(l.unrest,mood<angryMood);
+  assert.equal(l.mood,nextMood(mood,l.delta,l.money));
+  strikes+=l.strike;unrest+=l.unrest;mood=l.mood});
+ assert.equal(s.mood,mood)}
+assert(strikes/n>.5&&strikes/n<4,strikes/n);
+// Las malas noticias pesan el doble: un punto perdido no se compensa con uno ganado.
+assert(nextMood(50,[1,-1,0,0,0,0,0,0],initialBudget)<50);
+console.log('Humor social verificado',(strikes/n).toFixed(2)+' paros y '+(unrest/n).toFixed(2)+' años de protesta por partida')}
 // Con capítulos de sobra, un problema casi nunca llega con su indicador alto.
 assert(calm/turns<.005,calm/turns);
 // El próximo capítulo se conoce antes de firmarlo y no cambia al firmar.
@@ -137,3 +152,18 @@ for(let s=0;s<=100;s++)for(const ok of [true,false]){
 assert.equal(fs.readdirSync('docs/r').length,212);
 assert(!shareText(64,true).includes('undefined'));
 console.log('Compartir verificado');`)
+// Fuentes: cada asesor, en cada capítulo y cada año, declara su nivel de respaldo, y solo «Supuesto del juego» puede ir sin enlace.
+eval(require('fs').readFileSync('docs/model.js','utf8')+require('fs').readFileSync('docs/fuentes.js','utf8')+`
+for(const desk of [false,true])for(let t=0;t<3;t++){
+ const table=(desk?groundsDesk:groundsStreet)[t];
+ assert(Object.keys(table).every(k=>+k>=0&&+k<(desk?20:40)));
+ for(let i=0;i<(desk?20:40);i++){
+  const g=ground(t,i,desk);
+  assert(levels[g.level]&&g.why.length>20);
+  if(g.level!=='S')assert(g.source&&g.source[0]&&new URL(g.source[1]).protocol==='https:',t+' '+i);
+  assert(!g.source||!g.source[1].includes('github.com'));
+ }
+}
+assert(Object.values(sources).every(s=>s.length===2&&s[1].startsWith('https://')));
+assert(schoolShelf.flat().every(k=>sources[k]));
+console.log('Fuentes verificadas');`)

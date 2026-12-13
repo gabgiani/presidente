@@ -19,7 +19,7 @@ const chapters=[
 ['Enviar equipos itinerantes y abrir una línea de urgencias.',[1,1,3,-4,0],[0,0,1,-1,0],'Las rondas llegan a cada pueblo dos veces por semana.'],
 ['Crear un hospital regional con transporte gratuito.',[4,0,1,-8,0],[1,1,6,-3,0],'Comienza la obra y se contratan choferes.']]],
 ['La cosecha perdida','La sequía dejó a cientos de productores al borde del remate. Quedan seis semanas para la próxima siembra.',[
-['Comprar semillas y garantizar un precio mínimo.',[5,1,0,-7,0],[0,-2,0,-1,0],'Se conserva el empleo rural. El Estado garantiza las compras.'],
+['Declarar la emergencia: aporte directo, alivio de impuestos y crédito blando.',[5,1,0,-7,0],[0,-2,0,-1,0],'Se conserva el empleo rural. El Estado acompaña con dinero y plazos.'],
 ['Suspender retenciones por una campaña.',[1,0,0,-4,2],[0,0,0,3,1],'Los exportadores retienen más capital para volver a sembrar.'],
 ['Cofinanciar riego con cooperativas de pequeños productores.',[-2,0,0,-5,0],[3,1,0,1,5],'Algunos campos quedan sin sembrar mientras se instala el riego.']]],
 ['Aulas sin docentes','Una de cada tres vacantes técnicas sigue abierta. En cuatro escuelas faltan profesores de taller. ¿Cómo acercás las aulas al trabajo?',[
@@ -27,8 +27,8 @@ const chapters=[
 ['Crear cargos docentes y equipar las escuelas públicas.',[2,0,3,-7,0],[1,0,2,-2,5],'Llegan tornos nuevos. Se comprometen salarios futuros.'],
 ['Descontar impuestos a empresas que formen técnicos.',[1,0,0,-4,1],[2,0,-1,1,4],'Las empresas abren cursos cerca de los parques industriales.']]],
 ['Alquiler en aumento','El alquiler de un dos ambientes se lleva la mitad de un sueldo. Hay terrenos vacíos junto a las estaciones.',[
-['Permitir edificios más altos y agilizar permisos.',[2,-1,0,1,0],[0,4,-3,0,1],'Arrancan obras. La red de agua tendrá que atender más viviendas.'],
-['Construir viviendas públicas con alquiler social.',[4,3,0,-8,0],[0,2,2,-2,0],'El primer lote se adjudica a familias de bajos ingresos.'],
+['Derogar la ley de alquileres y dejar que dueño e inquilino acuerden.',[1,-2,0,1,0],[0,4,0,0,0],'Aparecen más avisos. Los contratos nuevos son cortos y suben rápido.'],
+['Construir viviendas públicas y dar créditos hipotecarios subsidiados.',[4,3,0,-8,0],[0,2,2,-2,0,1],'Salen los primeros créditos y empiezan las obras.'],
 ['Ceder terrenos a cooperativas con aportes de los socios.',[2,-2,0,-3,0],[0,3,2,0,0],'Se arman cooperativas. La cuota inicial deja afuera a algunos vecinos.']]],
 ['Robots en el puerto','La terminal puede automatizar la descarga y duplicar su capacidad. Seiscientos puestos están en juego.',[
 ['Negociar retiros y capacitación antes de automatizar.',[-2,0,0,-4,2],[3,1,0,1,4],'La reconversión empieza con cursos de mantenimiento.'],
@@ -41,7 +41,7 @@ const chapters=[
 ['El presupuesto del litio','Un hallazgo de litio deja un ingreso extraordinario. El dinero alcanza para una sola iniciativa.',[
 ['Reducir deuda y reservar fondos para futuras crisis.',[0,0,0,8,0],null,'La segunda década comienza con una reserva de emergencia.'],
 ['Financiar laboratorios y proveedores locales por concurso.',[2,0,1,1,5],null,'Los primeros contratos conectan universidades y talleres.'],
-['Distribuir el ingreso entre las provincias para salud y salarios.',[2,5,4,-2,0],null,'Las provincias amplían guardias y pagan un bono.']]]
+['Repartir el ingreso con las provincias para obras en hospitales y escuelas.',[4,2,4,-2,0],null,'Las provincias abren obras en hospitales y escuelas.']]]
 ];
 const teams=[['Liberalismo libertario','Referencia política · Javier Milei. Favorece la iniciativa privada, la apertura comercial y el equilibrio fiscal.','0210120120'],['Peronismo kirchnerista','Referencia política · Axel Kicillof. Favorece la inversión pública, la protección industrial y la intervención estatal.','1022011202'],['Pragmatismo','Sin referente partidario. Combina medidas públicas y privadas según el problema y sus costos.','2101202011']];
 // Primera década. Últimas columnas de cada opción: educación y exportaciones, hoy y en dos años.
@@ -117,7 +117,7 @@ chapters.push(
 ['Faltan manos','Con tanto empleo, las empresas ya no consiguen soldadores, enfermeras ni choferes. Los pedidos se demoran. ¿Cómo cubrís los puestos?',[
  ['Impulsar paritarias al alza y centros estatales de oficios.',[1,4,0,-5,0,2,0,0],[0,1,0,-1,2,1,0,0],'Suben los sueldos. Los primeros egresados llegan en dos años.'],
  ['Financiar cursos cortos diseñados con las empresas.',[1,1,0,-3,1,2,0,0],[1,1,0,0,3,1,1,0],'Los cursos se llenan. Algunas vacantes siguen abiertas.'],
- ['Abrir la inmigración laboral y dejar que los sueldos se acomoden.',[2,-1,0,1,3,0,1,-1],[1,1,0,1,1,0,1,0],'Llegan trabajadores de países vecinos. Los alquileres se tensan.']]],
+ ['Flexibilizar la contratación y dejar que los sueldos se acomoden.',[2,-2,0,1,3,0,1,0],[1,1,0,1,1,0,1,0],'Se contrata más rápido. Algunos puestos quedan con menos protección.']]],
 ['La góndola','El kilo de pan y el litro de leche subieron más que los sueldos. En los almacenes del barrio se volvió a fiar. ¿Cómo bajás el precio de la comida?',[
  ['Abrir la importación de alimentos y quitar trabas a nuevos supermercados.',[-2,5,0,0,1,0,-1,0],[-1,1,0,0,1,0,0,0],'Llegan marcas más baratas. Los productores locales pierden ventas.'],
  ['Acordar precios máximos para una canasta y controlar las góndolas.',[0,5,0,-3,-1,0,0,0],[0,-3,0,-1,-1,0,0,0],'Los precios se frenan. Algunos productos empiezan a faltar.'],
@@ -163,7 +163,7 @@ chapters.push(
  ['Dejar la obra y la venta en manos privadas, sin condiciones.',[1,0,0,2,2,0,5,0],[1,-1,0,2,1,0,4,0],'Llegan las inversiones. El gas se vende al mejor postor.'],
  ['Construirlo con una empresa estatal y reservar gas barato para los hogares.',[4,2,1,-8,0,0,2,0],[1,2,1,-1,1,0,3,0],'La obra da empleo. El Tesoro paga cada tramo.']]],
 ['La comisaría','Un comisario fue detenido por cobrarle a una banda. Los vecinos ya no denuncian. ¿Cómo recuperás a la policía?',[
- ['Reformar la fuerza con control civil y formación en derechos.',[1,0,1,-5,0,1,0,2],[0,0,1,0,0,0,0,5],'Se abre una auditoría externa. Parte de la fuerza resiste los cambios.'],
+ ['Sumar agentes, móviles y formación, con control civil.',[1,0,1,-5,0,1,0,2],[0,0,1,0,0,0,0,5],'Llegan patrulleros y cursos. Los controles tardan en notarse.'],
  ['Subir los sueldos y crear una oficina de asuntos internos.',[1,0,0,-4,0,0,0,4],[0,0,0,0,0,0,0,3],'Mejoran los sueldos. Los primeros sumarios llegan a la Justicia.'],
  ['Dar más facultades y respaldo legal a los agentes en la calle.',[0,0,0,-2,0,0,0,5],[0,0,-1,0,0,0,0,-1],'Aumentan las detenciones. También las denuncias por abusos.']]],
 ['Cárceles llenas','El penal aloja al doble de su capacidad. Hubo un motín y desde adentro se ordenan extorsiones. ¿Qué hacés?',[
@@ -184,13 +184,13 @@ chapters.push(
  ['Convertir parte del gasto en clubes, plazas y programas para jóvenes.',[2,0,2,-4,0,2,0,-1],[0,0,1,0,0,1,0,3],'Abren centros juveniles. La presencia policial disminuye de a poco.']]],
 ['Llega una multinacional','Una automotriz quiere instalar una planta en San Jacinto por la productividad de sus talleres. A cambio pide beneficios impositivos. ¿Qué le ofrecés?',[
  ['Dar beneficios que crecen con el empleo y las exportaciones.',[3,0,0,-2,2,0,1,0],[1,0,0,1,2,0,3,0],'La empresa acepta metas anuales.'],
- ['Garantizar estabilidad fiscal por treinta años, sin condiciones.',[4,0,0,-1,3,0,3,0],[1,0,0,-1,1,0,2,0],'La planta se anuncia con bombos. Sus insumos llegan del exterior.'],
+ ['Garantizar treinta años de estabilidad fiscal a las grandes inversiones.',[4,0,0,-1,3,0,3,0],[1,0,0,-1,1,0,2,0],'La planta se anuncia con bombos. Sus insumos llegan del exterior.'],
  ['Exigir proveedores locales y una participación estatal.',[2,0,0,-4,1,0,0,0],[3,0,0,0,1,0,1,0],'La negociación se alarga. Los talleres locales esperan contratos.']]],
 ['Sobra recaudación','Por primera vez en años, el Tesoro recauda más de lo que gasta. Todos tienen una idea para ese dinero. ¿Cuál elegís?',[
  ['Lanzar un plan de obras y recomponer salarios públicos.',[4,3,2,-8,0,0,0,0],[0,0,1,-2,1,0,0,0],'Hay obras en cada barrio. El gasto nuevo queda fijo.'],
  ['Guardar la mitad en un fondo para años malos e invertir el resto.',[1,0,1,-3,0,0,0,0],[0,0,1,2,1,0,0,0],'El fondo anticíclico recibe su primer aporte.'],
  ['Bajar impuestos a la producción y al consumo.',[2,3,0,-5,2,0,1,0],[1,0,0,0,1,0,1,0],'Bajan los precios en el mostrador. El excedente desaparece.']]]);
-['12021012021012021012', '20110220110220110220', '01202101202101202101'].forEach((s,j)=>teams[j][2]+=s);
+['12021012021012021012', '20110220110220210220', '01202101202101102101'].forEach((s,j)=>teams[j][2]+=s);
 // La agenda. El libro tiene más capítulos que años: cada año llega el que más pide el país.
 // topics[capítulo] = [indicador, tipo]. Tipo 1 es un problema y llega cuando ese indicador está flojo. Tipo −1 es una oportunidad y llega cuando está alto.
 const topics=[[0,1],[1,1],[2,1],[2,1],[0,1],[5,1],[1,1],[4,-1],[3,1],[3,-1],[5,1],[6,-1],[7,1],[4,1],[0,1],[6,1],[2,1],[5,-1],[7,1],[5,-1],[0,1],[0,-1],[1,1],[1,1],[1,-1],[2,1],[2,1],[4,1],[4,1],[5,1],[5,-1],[6,1],[6,-1],[7,1],[7,1],[7,1],[2,-1],[7,-1],[4,-1],[3,-1]];
@@ -248,7 +248,7 @@ const macro=[
 ['Los precios se despiertan','La energía se encareció y los comercios remarcan cada semana. La inflación amenaza con pasar el 10 %.',null,[
  ['Acordar precios máximos con las empresas.',{hold:2,i:{6:-1}},'Las listas de precios se congelan. Los aumentos quedan esperando.'],
  ['Coordinar salarios y precios con metas anuales.',{p:-1,i:{1:-1}},'Gremios y empresas firman una pauta que nadie festeja.'],
- ['Subir la tasa de interés del Banco Central.',{p:-2,f:-1,i:{0:-1,4:-1}},'El crédito se encarece y los precios aflojan.']]],
+ ['Dejar de emitir y secar los pesos de la plaza.',{p:-2,f:-1,i:{0:-1,4:-1}},'El crédito se encarece y los precios aflojan.']]],
 ['Paritarias estatales','Docentes, médicos y policías piden recuperar lo que perdieron contra los precios.',null,[
  ['Congelar los salarios públicos por un año.',{f:3,i:{1:-2,2:-1}},'El Tesoro ahorra. Hay paros en hospitales y escuelas.'],
  ['Otorgar un aumento por encima de la inflación.',{f:-4,i:{1:3,2:1,0:1}},'Los sueldos estatales vuelven a ganarle a los precios.'],
@@ -362,11 +362,23 @@ function budget(prev,i,c,j,old,delay,k=-1,scenario,back=0,late=0){
  const hit=Math.round(Math.max(0,rate-8)/3+tax*.55);
  return {cash,debt,fx,rate,price,fxFlow,interest,cost,need,save,draw,tax,print,loan,pay,revenue,growth,flight,fiscal,street,desk,balance,shock,pressure,hit,mode,forced,held,back,swap,deval,anchor,k,c}
 }
+// Humor social, de 0 a 100. Empieza en 50 y cada año suma los puntos que subieron los indicadores y resta el doble de los que bajaron:
+// los medios amplifican lo malo. Una devaluación resta 3 más, una emisión forzada 2 y una inflación sobre 15 %, 1.
+// Cada año el humor recupera una parte (moodDrift) de la distancia que lo separa de 50.
+// Con el humor por debajo de sourMood, una firma impopular (que le quite empleo o poder de compra a la gente ese año) termina en paro:
+// productividad y seguridad pierden 1. Por debajo de angryMood hay protestas en la calle se firme lo que se firme: seguridad pierde 1.
+const startMood=50,sourMood=32,angryMood=18,moodGood=1,moodBad=2,moodDrift=.25;
+function nextMood(mood,delta,money){
+ const good=delta.reduce((a,d)=>a+Math.max(0,d),0),bad=delta.reduce((a,d)=>a+Math.min(0,d),0);
+ const turn=Math.round(good*moodGood+bad*moodBad+(startMood-mood)*moodDrift)-(money.deval?3:0)-(money.forced>0?2:0)-(money.rate>15?1:0);
+ return Math.max(0,Math.min(100,mood+turn))
+}
+const unpopular=(choice,s)=>choice[1][0]<0||choice[1][1]<0||(s.i?.[0]||0)<0||(s.i?.[1]||0)<0;
 // path: las firmas de la calle año por año, o un gabinete (una entrada de teams), que firma cada capítulo según su guion.
 // Devuelve además agenda (capítulo de cada año, incluido el próximo), why (por qué llegó cada uno) y path (lo firmado).
 function simulate(path,plan="",scenario=null){
  const script=typeof path==='string'?null:path[2],years=script?20:path.length,none=base.map(()=>0);
- let money=initialBudget,state=base.slice(),log=[],agenda=[],why=[],signed='',last=-1;
+ let money=initialBudget,state=base.slice(),log=[],agenda=[],why=[],signed='',last=-1,mood=startMood;
  const used=new Set(),draw=i=>{const c=upcoming(i,state,used,last);agenda.push(c);why.push(reason(i,c,state,last));used.add(c);return c};
  for(let i=0;i<years;i++){
  const c=draw(i),j=+(script?script[c]:path[i]),choice=chapters[c][2][j],old=state,ago=log[i-2];
@@ -379,6 +391,10 @@ function simulate(path,plan="",scenario=null){
  const back=(ago&&repressed[ago.c]?.[ago.j]||0)+(then.hold||0);
  money=budget(money,i,c,j,old,delay,k,scenario,back,then.f2||0);
  feedback[1]-=money.hit;
+ // La calle de mal humor no perdona: paro ante una firma impopular.
+ const strike=mood<sourMood&&unpopular(choice,s),unrest=mood<angryMood;
+ if(strike){feedback[4]-=1;feedback[7]-=1}
+ if(unrest)feedback[7]-=1;
  // Las cuentas entran al barrio: los puntos de la postura y, en margen fiscal, el impacto fiscal de postura, evento y diferido.
  const desk=old.map((v,n)=>(s.i?.[n]||0)+(n===3?money.desk:0));
  // Rendimientos decrecientes en todos los índices: sobre 50, cada mejora rinde en proporción al margen que queda hasta 100.
@@ -387,11 +403,13 @@ function simulate(path,plan="",scenario=null){
  return scenario?.weights&&n!==3?Math.round(m*scenario.weights[i][m>0?"up":"down"][n]):m});
  direct.forEach((n,k)=>{if(n>0)feedback[k]+=Math.round(n*Math.min(1,(100-old[k])/50))-n});
  state=old.map((v,k)=>Math.max(0,Math.min(100,v+direct[k]+feedback[k])));
- log.push({money,state,delay,desk,feedback,delta:state.map((v,k)=>v-old[k]),c,j});
+ const delta=state.map((v,k)=>v-old[k]),before=mood;
+ mood=nextMood(mood,delta,money);
+ log.push({money,state,delay,desk,feedback,delta,c,j,mood,strike,unrest,turn:mood-before});
  signed+=j;last=topics[c][0];
  }
  if(years<20)draw(years);
- return {state,log,money,agenda,why,path:signed}
+ return {state,log,money,agenda,why,path:signed,mood}
 }
 // Coincidencias con un gabinete: en la calle, en las cuentas y en total.
 // En la calle la coincidencia se mide capítulo por capítulo: sim es una partida simulada y t[2], el guion del gabinete por capítulo.

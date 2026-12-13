@@ -1,7 +1,7 @@
 // Ranking público. La base guarda solo un apodo generado y las decisiones; el puntaje se calcula acá con el modelo.
 // Sin url y key el ranking queda oculto. La key es la publicable (anon) de Supabase, nunca la service_role.
 const rankingConfig={url:'',key:''};
-const rankingRules=3; // Subir si cambian las decisiones, para no mezclar partidas de juegos distintos.
+const rankingRules=4; // Subir si cambian las decisiones, para no mezclar partidas de juegos distintos.
 const animals=['Carpincho','Hornero','Yaguareté','Ñandú','Guanaco','Zorro','Puma','Pingüino','Flamenco','Tatú','Mulita','Cóndor','Carancho','Coatí','Peludo','Chajá','Huemul','Tero','Lobito','Benteveo'];
 const traits=['Prudente','Audaz','Paciente','Curioso','Sereno','Tenaz','Frugal','Optimista','Puntual','Ahorrador','Inquieto','Diplomático','Madrugador','Metódico','Soñador','Discreto','Veloz','Memorioso','Porfiado','Sensato'];
 const rankingOn=()=>!!(rankingConfig.url&&rankingConfig.key);
