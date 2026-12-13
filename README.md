@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.9. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.11. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -84,3 +84,48 @@ Límites conocidos. Los vectores de cada opción y los guiones de los tres perfi
 ## Versión 0.9 · Seguridad
 
 Seguridad es el octavo índice, empieza en 50 y pesa doble en la satisfacción. Los años 13 y 19 pasan a ser decisiones sobre delincuencia, en lugar de La escuela rural y El río baja. En cada una, las tres opciones suman la misma mejora total de seguridad y difieren en plazo y costo. Son supuestos editoriales. La clave de guardado cambia a presidente-v2, así que las partidas anteriores no se retoman. La pestaña Historia muestra la serie elegida por etapa de gobierno y deja el panel de secundaria para las series de aprendizaje.
+
+## Versión 0.10 · La calle y las cuentas
+
+Cada año tiene dos firmas. La calle conserva los veinte capítulos de `chapters`. Las cuentas suman veinte dilemas macro en `macro`, dentro de docs/model.js, cada uno con título, escena, un evento que ocurre se firme lo que se firme y tres posturas. Los tres gabinetes proponen posturas distintas cada año y su guion de cuentas es el cuarto elemento de cada entrada de `teams`. La coincidencia final se cuenta sobre 40 firmas. La partida guarda `path` para la calle y `plan` para las cuentas; en la fase `macro`, `path` lleva una firma más. La clave de guardado pasa a presidente-v3 y `rankingRules` a 2.
+
+Los dilemas macro y los consejos de los asesores son un borrador editorial. Están para reescribirse. Los efectos de cada postura se describen con campos opcionales, documentados sobre `macro`: `f` y `f2` para el impacto fiscal de hoy y de dentro de dos años, `i` para los índices, `r` para las reservas, `p` para la inflación, `hold` para la inflación postergada, `d` y `pay` para la deuda y `fin` para cubrir el faltante con emisión o con impuestos. Los dos últimos años no admiten `f2` ni `hold`.
+
+Reglas que conectan las dos firmas. Son supuestos de diseño, sin calibración.
+
+1. La calle entra a las cuentas. El costo fiscal de la medida llega al presupuesto del año, y la recaudación suma un billón por cada 5 puntos de empleo sobre el inicial.
+2. Las cuentas entran a la calle. Cada postura mueve índices y, por su impacto fiscal, el margen fiscal.
+3. El crédito se encarece con la deuda. La tasa es 4 % con la deuda heredada y sube un punto cada 30 billones, con piso de 3 %. Reemplaza al 4 % fijo.
+4. Las reservas importan. Con inflación sobre 10 % se pierden mil millones por cada 5 puntos. Si el año empieza con menos de 15, hay devaluación y la inflación suma 3 puntos. Con 45 o más, resta 1.
+5. Sin otra indicación, el faltante se cubre con caja y después con deuda. La elección entre cuatro vías de financiación desaparece: emitir o cobrar impuestos son posturas de algunos dilemas.
+6. La mejora sostenible exige además que las reservas no estén en zona crítica.
+
+Asesores. docs/asesores.js define tres asesores, uno por gabinete, con una frase por año para la calle y otra para las cuentas. Milei y Kicillof aparecen como caricaturas y Vera es un personaje original, porque el pragmatismo no tiene referente partidario. Los consejos los inventó el juego según cada escuela y no son declaraciones de las personas reales. Con el modo ciego activo no se muestran.
+
+El comparador y el laboratorio dejan de ofrecer un selector de financiación: cada gabinete sigue su guion en la calle y en las cuentas, y la combinación mixta de results.json elige las dos firmas de cada año. Ejecutar `node analysis.cjs` tarda unos segundos. Con el borrador actual, los guiones completos terminan en 62, 52 y 57 de satisfacción para el libertario, el kirchnerista y el pragmático; solo el primero queda sostenible. La calle kirchnerista cuesta 112 billones en veinte años contra un margen de crédito de 60, y eso pesa más que cualquier postura de cuentas.
+
+## Versión 0.11 · La agenda la arma el país
+
+El libro tiene 40 capítulos de la calle para 20 años. Ya no vienen en orden fijo: cada año llega el capítulo que más piden los indicadores. La regla está en docs/model.js y es determinista, así que una partida se reproduce solo con sus firmas.
+
+1. `topics` asigna a cada capítulo un indicador y un tipo. Un problema llega cuando su indicador está flojo. Una oportunidad llega cuando está alto.
+2. `urgency` mide cuánto pide cada capítulo: los puntos que le faltan al indicador para llegar a 55 si es un problema, o los que tiene por encima de 58 si es una oportunidad. Un problema con el indicador en 60 o más queda al final de la fila.
+3. `upcoming` elige el más urgente entre los capítulos que no salieron. Ningún capítulo se repite. El indicador del año anterior descansa un año aunque siga sin resolverse, y solo vuelve enseguida si no queda otro tema. Los empates se resuelven por orden del libro.
+4. `fixed` conserva tres hitos iguales para todos: el capítulo inicial, el litio del año 10 y el cierre.
+5. `reason` explica por qué llegó cada capítulo. La pantalla lo muestra como «Por qué llega ahora».
+
+`simulate` devuelve además `agenda`, `why` y `path`, y cada entrada de `log` lleva su capítulo `c` y la opción `j`. Si en lugar de las firmas recibe un gabinete, lo hace firmar cada capítulo según su guion. El guion de la calle de cada gabinete (`teams[j][2]`) se lee por capítulo; el de las cuentas sigue por año. Las reservas, los pagos de deuda y los golpes de precios propios de un capítulo viajan con el capítulo (`flows`, `supply`, `repressed`). Los dilemas de las cuentas siguen con año fijo.
+
+Consecuencias. Dos partidas distintas ya no enfrentan los mismos veinte problemas, y cada gabinete enfrenta los que le traen sus propios resultados. La coincidencia se mide capítulo por capítulo. `rankingRules` pasa a 3 y las partidas guardadas con la versión anterior cambian de recorrido. En la prueba de sensibilidad, la combinación mixta se expresa por capítulo y, ante uno que no enfrentó, sigue el guion pragmático.
+
+Medición sobre partidas al azar, incluida en `node test.cjs`. Con el orden fijo, el 30 % de los problemas llegaba con su indicador en 60 o más y pasaba en todas las partidas; un problema de inseguridad llegaba con seguridad en 55 o más casi la mitad de las veces. Con la agenda, menos del 0,1 % de los problemas llega con el indicador alto.
+
+Los veinte capítulos nuevos (del 21 al 40) y los consejos de sus asesores son un borrador editorial. Los comentarios de Tadeo y Olivia de esos capítulos también son borrador: Tadeo mira cada medida con ojo de comerciante y Olivia pregunta lo incómodo. Con decisiones al azar, varios aparecen poco: son reserva para partidas en las que un indicador queda desatendido.
+
+### Compartir el resultado
+
+El informe final trae una tarjeta con el barrio como quedó, el puntaje y el veredicto, y botones para X, Facebook, LinkedIn y WhatsApp, además de copiar el enlace, descargar la imagen y abrir el menú de compartir del dispositivo. Todo está en docs/share.js.
+
+Facebook y LinkedIn no aceptan texto: muestran el título y la imagen de la página enlazada, y la leen sin ejecutar código. Por eso cada resultado posible tiene una página estática en docs/r/, con el puntaje en el título y un botón para jugar. Son 202 páginas (puntaje de 0 a 100, con mejora sostenible o en riesgo) y diez imágenes, una por nivel y por veredicto. El enlace solo dice el puntaje y si la mejora es sostenible, nunca las decisiones.
+
+Las páginas se generan con `node share.cjs`, que toma la dirección del sitio de la etiqueta `og:url` de docs/index.html. Si el sitio se muda, hay que cambiar esa etiqueta, volver a generar las páginas y regenerar las imágenes: card.html dibuja la tarjeta de un nivel con `?t=0..4&ok=1|0&host=dirección` y se captura a 1200 × 630. Los niveles y sus nombres están en `tiers`.

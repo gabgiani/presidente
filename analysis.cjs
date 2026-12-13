@@ -23,43 +23,44 @@ function compute(){
    if(a.n&&b.n)diffs.push(a.p-b.p)
  }
  const historical={obs,stats:stats(obs),range:[.05,.95].map(q=>Math.round(100*quant(diffs,q))),n:diffs.length};
- const paths=new Set();
- while(paths.size<20000)paths.add(Array.from({length:20},()=>Math.floor(rng()*3)).join(''));
+ // Cada partida son 40 dígitos: las 20 firmas de la calle, año por año, seguidas de las 20 de las cuentas.
+ // El capítulo que llega cada año depende de los indicadores, así que la misma firma puede responder a problemas distintos según el recorrido.
+ const code=()=>Array.from({length:40},()=>Math.floor(rng()*3)).join('');
+ const plays=new Set();
+ while(plays.size<20000)plays.add(code());
  function grade(s){
    const gains=s.state.map((v,i)=>v-base[i]);
    return {floor:Math.min(...gains),avg:happiness(s.state),debt:s.money.debt,low:Math.min(...s.log.map(l=>Math.min(...l.state)))}
  }
  const modes=[];
  for(const gap of [0,5.3]){
- const candidates=[];
  const rank=(a,b)=>b.minimum-a.minimum||b.avg-a.avg||a.debt-b.debt;
  const pool=new Map();
- function evaluate(p){
-   if(pool.has(p))return;
-   const x=grade(simulate(p,'2'.repeat(20),{gap}));
-   pool.set(p,{p,minimum:x.floor,avg:x.avg,debt:x.debt,low:x.low});
+ function evaluate(c){
+   if(pool.has(c))return;
+   const x=grade(simulate(c.slice(0,20),c.slice(20),{gap}));
+   pool.set(c,{c,minimum:x.floor,avg:x.avg,debt:x.debt,low:x.low});
  }
  const eligible=()=>[...pool.values()].filter(x=>x.debt<=360&&x.low>=25).sort(rank);
- for(const p of paths){
-   evaluate(p);const scores=funding.map((f,i)=>grade(simulate(p,String(i).repeat(20),{gap})));
-   if(scores.some(x=>x.debt>360||x.low<25))continue;
-   candidates.push({p,minimum:Math.min(...scores.map(x=>x.floor)),avg:scores.reduce((s,x)=>s+x.avg,0)/4,debt:Math.max(...scores.map(x=>x.debt))});
- }
- candidates.sort((a,b)=>b.minimum-a.minimum||b.avg-a.avg||a.debt-b.debt);
+ for(const c of plays)evaluate(c);
  for(let pass=0;pass<10;pass++){
-   for(const {p} of eligible().slice(0,30))for(let i=0;i<20;i++)for(let j=0;j<3;j++)evaluate(p.slice(0,i)+j+p.slice(i+1));
+   for(const {c} of eligible().slice(0,30))for(let i=0;i<40;i++)for(let j=0;j<3;j++)evaluate(c.slice(0,i)+j+c.slice(i+1));
  }
- const best=eligible()[0];assert(best);
- const policies=[...teams.map(t=>t[2]),best.p];
+ const top=eligible()[0];assert(top);
+ const best={p:top.c.slice(0,20),q:top.c.slice(20),minimum:top.minimum,avg:top.avg,debt:top.debt,low:top.low};
+ // Con otros supuestos cambian los indicadores y, con ellos, la agenda. Por eso cada política se expresa por capítulo:
+ // los gabinetes siguen su guion y la mixta repite lo que firmó en su recorrido; ante un capítulo que no enfrentó, sigue el guion pragmático.
+ const run=simulate(best.p,best.q,{gap});
+ best.s=chapters.map((_,c)=>{const i=run.agenda.indexOf(c);return i>=0&&i<20?best.p[i]:teams[2][2][c]}).join('');
+ const policies=[...teams.map(t=>[t,t[3]]),[[0,0,best.s],best.q]];
  seed=20261212;
  const runs=policies.map(()=>[]);
  for(let r=0;r<1000;r++){
    const up=base.map(()=>.5+rng()),down=base.map(()=>.5+rng());const weights=Array.from({length:20},()=>({up,down}));
-   const plan='2'.repeat(20);
-   policies.forEach((p,j)=>runs[j].push(grade(simulate(p,plan,{gap,weights}))))
+   policies.forEach(([p,q],j)=>runs[j].push(grade(simulate(p,q,{gap,weights}))))
  }
  const risk=runs.map(rows=>({all:rows.filter(x=>x.floor>0).length/10,safe:rows.filter(x=>x.floor>0&&x.debt<=360&&x.low>=25).length/10,band:[.05,.5,.95].map(q=>quant(rows.map(x=>x.avg),q))}));
- modes.push({gap,best,count:eligible().length,total:pool.size,risk,robust:candidates[0]})
+ modes.push({gap,best,count:eligible().length,total:pool.size,risk})
  }
  const result={historical,modes};
  console.log(historical.stats,historical.range,obs.length,JSON.stringify(modes));

@@ -1,0 +1,217 @@
+// Asesores. Milei y Kicillof aparecen como caricaturas; Vera es un personaje original, porque el pragmatismo no tiene referente partidario.
+// Los consejos los inventó el juego según cada escuela económica. No son declaraciones de las personas reales.
+// BORRADOR EDITORIAL: una frase por asesor para cada capítulo de la calle y para cada año de las cuentas. Cada asesor defiende la opción de su gabinete.
+const advisers=[
+ ['Milei','Asesor libertario · Caricatura','<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="flex:none"><circle cx="32" cy="32" r="31" fill="#ece3f4"/><path d="M10 64Q13 47 32 47T54 64Z" fill="#1c1c22"/><path d="M26 47l6 9 6-9z" fill="#fff"/><circle cx="32" cy="33" r="15" fill="#f0c3a0"/><path d="M12 38Q5 22 15 14Q14 5 24 7Q31 0 39 6Q49 3 50 14Q60 21 52 38L48 30Q47 22 42 19L38 24L34 19L30 25L26 19L22 24L19 20Q17 25 16 31Z" fill="#3b2a22"/><path d="M17 28v13q2 3 4 2V30zM47 28v13q-2 3-4 2V30z" fill="#3b2a22"/><path d="M21 29h7M36 29h7" stroke="#3b2a22" stroke-width="2.4" stroke-linecap="round"/><g fill="#2b6ea8"><circle cx="25" cy="33" r="1.9"/><circle cx="39" cy="33" r="1.9"/></g><path d="M25 40q7 6 14 0" fill="none" stroke="#112f48" stroke-width="1.8" stroke-linecap="round"/></svg>'],
+ ['Kicillof','Asesor kirchnerista · Caricatura','<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="flex:none"><circle cx="32" cy="32" r="31" fill="#dcebf7"/><path d="M10 64Q13 47 32 47T54 64Z" fill="#7fb2dc"/><path d="M26 47l6 9 6-9z" fill="#eab894"/><path d="M24 47l8 10 8-10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="33" r="15" fill="#eab894"/><path d="M17 31Q12 15 26 12Q31 5 40 9Q50 12 48 25L47 31Q46 22 41 19Q31 24 22 18Q18 24 17 31Z" fill="#2a2320"/><path d="M17 29v10q1 3 3 3V30zM47 29v10q-1 3-3 3V30z" fill="#2a2320"/><path d="M21 28q4-2 8 0M35 28q4-2 8 0" fill="none" stroke="#2a2320" stroke-width="2.2" stroke-linecap="round"/><g fill="#4a3220"><circle cx="25" cy="33" r="1.9"/><circle cx="39" cy="33" r="1.9"/></g><path d="M25 40q7 6 14 0" fill="none" stroke="#112f48" stroke-width="1.8" stroke-linecap="round"/></svg>'],
+ ['Vera','Asesora de carrera · Personaje original','<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="flex:none"><circle cx="32" cy="32" r="31" fill="#f3e6cf"/><path d="M10 64Q13 47 32 47T54 64Z" fill="#9d541c"/><path d="M27 47l5 8 5-8z" fill="#fff"/><circle cx="32" cy="9" r="6" fill="#5b5f66"/><circle cx="32" cy="33" r="15" fill="#d9a57c"/><path d="M16 34Q14 14 32 13T48 34Q44 24 32 22T16 34Z" fill="#5b5f66"/><g fill="#112f48"><circle cx="25" cy="33" r="1.8"/><circle cx="39" cy="33" r="1.8"/></g><path d="M22 29h6M36 29h6" stroke="#5b5f66" stroke-width="1.8" stroke-linecap="round"/><path d="M26 40q6 4 12 0" fill="none" stroke="#112f48" stroke-width="1.8" stroke-linecap="round"/><g fill="#e0a12b"><circle cx="17" cy="38" r="1.6"/><circle cx="47" cy="38" r="1.6"/></g></svg>']
+];
+// La calle: counsel[asesor][capítulo], en el orden de chapters.
+const counsel=[[
+ 'Abrí la importación. Si la heladera de afuera es mejor y más barata, gana el que la compra.',
+ 'Tarifa libre. El precio es una señal: si lo pisás, nadie invierte en un caño.',
+ 'Que lo construya un privado y lo pague quien lo cruza, no quien nunca va a pasar por ahí.',
+ 'Pagá por paciente atendido. Las clínicas ya existen: no hace falta inaugurar nada.',
+ 'Sacales las retenciones. Con su propia plata, el productor vuelve a sembrar solo.',
+ 'Bajale impuestos a la empresa que enseña. Nadie sabe mejor qué técnico hace falta.',
+ 'Dejá construir. Con más oferta bajan los alquileres, sin un peso del Estado.',
+ 'Autorizá la inversión. Un puerto que carga el doble crea más trabajo del que pierde.',
+ 'Las deudas se pagan. Primero el bono; las obras, cuando haya con qué.',
+ 'Bajá deuda. El mejor plan de obras es dejar de pagar intereses.',
+ 'Dale la plata a la familia y que elija. Compitiendo, los tutores mejoran.',
+ 'Aceptá el certificado de afuera. Menos trámite, y el barco sale ya.',
+ 'Juicio rápido y pena firme. El que las hace, las paga.',
+ 'Licitalo. El privado pone el capital y cobra según la demanda.',
+ 'Bajá las cargas. Si contratar es barato, los profesionales se quedan.',
+ 'Liberá los precios y dejá que cada fábrica se reconvierta. Sostener lo que no se vende es tirar plata.',
+ 'Que generen los privados. Es mejor la luz cara que la luz que no hay.',
+ 'Sacá las trabas para cobrar del exterior. Con eso alcanza.',
+ 'Fuerzas federales, con todo. Sin orden no hay puerto ni comercio.',
+ 'Entregá menos deuda. Es la mejor herencia.'
+],[
+ 'Protegé la fábrica. Un arancel por dos años cuesta menos que 3.500 familias sin trabajo.',
+ 'Congelá las tarifas. Nadie debería elegir entre comer y calefaccionarse.',
+ 'Puente público y gratuito. La obra da trabajo acá y nadie paga por cruzar su propio río.',
+ 'Hospital regional. La salud no puede depender del último colectivo.',
+ 'Comprá las semillas y garantizá el precio. El productor chico que se funde no vuelve.',
+ 'Más cargos y tornos nuevos en la escuela pública. Formar técnicos es tarea del Estado.',
+ 'Vivienda pública con alquiler social. El mercado no le construye a quien no puede pagar.',
+ 'Repartí las horas y cuidá los puestos. La tecnología tiene que servirle a quien trabaja.',
+ 'Que el esfuerzo lo hagan las grandes rentas. Las obras no se frenan.',
+ 'Repartilo entre las provincias. La renta del litio se tiene que notar en guardias y salarios.',
+ 'Una hora más en todas las escuelas. Lo universal no deja a nadie afuera.',
+ 'Laboratorio público. Si certifica el Estado, también exportan las pymes chicas.',
+ 'Clubes, escuela abierta y primer empleo. La seguridad empieza antes del delito.',
+ 'Trenes del Estado. Una red estratégica no se entrega.',
+ 'Becas y carreras de investigación. La ciencia propia retiene a los jóvenes.',
+ 'Sostené los salarios y comprá el excedente. En la mala, el Estado no se borra.',
+ 'Central pública. La energía es un derecho y una palanca para producir.',
+ 'Polo tecnológico en la universidad pública. El conocimiento se construye entre todos.',
+ 'Policía provincial y Estado presente en el barrio. Donde el Estado se retira, entra la banda.',
+ 'Más educación gratuita y más becas. Es la inversión que más rinde.'
+],[
+ 'Prestales con condiciones: la máquina nueva tiene que estar instalada antes de la segunda cuota.',
+ 'Cubrí el consumo básico y cobrá el resto a su costo. Protege a quien lo necesita sin regalar gas.',
+ 'Un carril ya y el otro por etapas. Los camiones vuelven esta semana y la caja aguanta.',
+ 'Equipos itinerantes. Llegan en un mes; un hospital tarda años.',
+ 'Riego con las cooperativas. Cuesta este año y sirve para la próxima sequía.',
+ 'Prácticas pagas en las fábricas. Se aprende haciendo y se cobra desde el primer día.',
+ 'Terrenos para cooperativas. El Estado pone el suelo y los socios, la obra.',
+ 'Primero retiros y capacitación; después, los robots. La transición se negocia.',
+ 'Reprogramá la mitad y recortá gasto administrativo. Ni incumplir ni paralizar.',
+ 'Laboratorios por concurso. Que el litio deje algo más que un pozo.',
+ 'Poné el apoyo donde está el rezago. Con la misma plata, más resultado.',
+ 'Que el costo lo compartan empresas y provincia. El que se beneficia, pone.',
+ 'Patrullaje con datos: cámaras y mapa del delito. Agentes donde pasan los robos.',
+ 'Arreglá los tramos críticos junto con los productores. Rápido y barato.',
+ 'Residencias pagas con empleo local. La primera experiencia es la que retiene.',
+ 'Salgamos a buscar otros compradores. Cuesta poco y ataca la causa.',
+ 'Baterías en escuelas y parques industriales. Respaldo ya, donde más duele el corte.',
+ 'Inglés y mentorías comerciales. Saben programar; les falta vender.',
+ 'Seguí la plata. Sin lavado, la banda se queda sin negocio.',
+ 'Un fondo para que las pymes aprendan a exportar. Deja capacidad, no solo saldo.'
+]];
+// Las cuentas: deskCounsel[asesor][año].
+const deskCounsel=[[
+ 'Déficit cero desde el primer día. No se puede gastar lo que no hay.',
+ 'Subí la tasa. La inflación es un fenómeno monetario: se cura secando pesos.',
+ 'Congelá. El Estado no puede dar aumentos con plata que no tiene.',
+ 'Dejalo flotar. El precio del dólar lo pone el mercado, no un funcionario.',
+ 'Recortá transferencias. Que cada provincia se haga cargo de su gasto.',
+ 'Tomá el préstamo. Dólares baratos y un programa que ordena las cuentas.',
+ 'Capitalización. Que cada uno ahorre para su propia jubilación.',
+ 'Achicá el gasto y pagá capital. Menos deuda es menos tasa.',
+ 'Un solo dólar. Los tipos de cambio múltiples son un impuesto disfrazado.',
+ 'Déficit cero por ley. Así ningún gobierno gasta de más.',
+ 'Que ajusten. Rescatar al que gastó mal premia al que gasta mal.',
+ 'Que quiebre. Cubrí al ahorrista chico; al banquero, no.',
+ 'Bajá impuestos. Cada peso que no cobrás es un peso que alguien invierte.',
+ 'Sacá los subsidios. Un precio mentiroso es consumo de más e inversión de menos.',
+ 'Abrí la cuenta de capital. El capital va adonde lo dejan entrar y salir.',
+ 'Austeridad. En la tormenta no se rifa el ancla.',
+ 'Vendela. El Estado no tiene por qué manejar usinas.',
+ 'Pagá en término. El crédito se construye cumpliendo.',
+ 'Dolarizá. Sin peso no hay emisión, y sin emisión no hay inflación.',
+ 'Cancelá deuda. Que el que viene herede menos vencimientos.'
+],[
+ 'Presupuesto expansivo. La demanda mueve la economía y el Banco Central puede acompañar.',
+ 'Acordá precios. La inflación también es puja distributiva: sentá a las empresas.',
+ 'Aumento sobre la inflación. El salario es consumo, y el consumo es trabajo.',
+ 'Cuidá las reservas con controles. Los dólares son para producir, no para atesorar.',
+ 'Aporte de las grandes fortunas. Que la sequía la pague quien más tiene.',
+ 'Rechazalo. Las condiciones del Fondo siempre terminan en ajuste.',
+ 'Moratoria. Quien trabajó toda la vida tiene derecho a jubilarse.',
+ 'Financiate en pesos con los bancos de acá. Así dependés menos de afuera.',
+ 'Dólar diferencial para exportar. Entran divisas sin devaluarle el sueldo a todos.',
+ 'Que el gasto acompañe a la recaudación. Los años buenos son para invertir.',
+ 'La Nación se hace cargo. Nadie puede quedarse sin cobrar el sueldo.',
+ 'Estatizalo. Los depósitos de la gente no pueden caerse con el banco.',
+ 'Subí las retenciones. La renta extraordinaria del campo puede aportar más.',
+ 'Mantené los subsidios. Las tarifas bajas son salario indirecto.',
+ 'Poné un encaje. El capital golondrina llega rápido y se va más rápido.',
+ 'Plan de obras. En la recesión, el Estado tiene que gastar más, no menos.',
+ 'Capitalizala. La energía es estratégica y tiene que ser pública.',
+ 'Reestructurá con quita. La deuda se paga, pero no con el hambre de la gente.',
+ 'Control de precios y de cambios. Hay que desarmar la especulación.',
+ 'Un bono de fin de año. Que el esfuerzo de estos años llegue al bolsillo.'
+],[
+ 'Recorte chico y un bono a tasa fija. Ordenar sin frenar de golpe.',
+ 'Metas anuales acordadas. Bajar la inflación de a poco cuesta menos empleo.',
+ 'Empatá la inflación. No recupera lo perdido, pero no rompe la caja.',
+ 'Vendé reservas y calmá el mercado. Para esto se juntan.',
+ 'Adelantá impuestos de los grandes contribuyentes. Cubre el bache sin deuda nueva.',
+ 'Pedí menos y sin condiciones. Dólares sí, tutela no.',
+ 'Atá los haberes a los precios y subí la edad de a poco. Sostenible y previsible.',
+ 'Canjeá a más plazo. Pagás un poco más y ganás tiempo.',
+ 'Minidevaluaciones anunciadas. Corregís el atraso sin un salto.',
+ 'Fondo anticíclico. Ahorrá en los años buenos para gastar en los malos.',
+ 'Rescate con metas. Ayuda hoy a cambio de cuentas ordenadas mañana.',
+ 'Préstamo con garantías. El banco sigue y el Estado puede recuperar la plata.',
+ 'Simplificá y cobrale al que evade. Más contribuyentes, no más alícuota.',
+ 'Segmentá. Subsidio para quien lo necesita y tarifa plena para el resto.',
+ 'Comprá los dólares y absorbé los pesos. Reservas arriba, sin inundar la plaza.',
+ 'Estímulo chico con deuda. Amortigua sin comprometer las cuentas.',
+ 'Socio privado minoritario con metas. Capital fresco y control público.',
+ 'Canje voluntario. Más plazo y sin pelea con los acreedores.',
+ 'Banco Central independiente con metas. Reglas claras en lugar de atajos.',
+ 'Dejá un fondo en dólares. Un colchón vale más que un bono.'
+]];
+// Agenda ampliada (BORRADOR EDITORIAL): consejos de los capítulos 21 a 40, en el orden de chapters.
+[
+[
+ 'Bajá las cargas. Nadie contrata en blanco si el Estado se queda con la mitad.',
+ 'Abrí la puerta. Si falta gente, que venga gente: el mercado acomoda los sueldos.',
+ 'Competencia. Abrí la importación y los precios bajan solos.',
+ 'Atá los haberes a la inflación y dejá que cada uno ahorre. Nada de bonos sin fondos.',
+ 'Dejalos comprar. La plata es de ellos, no tuya.',
+ 'Concesión con metas. El que invierte cobra, y el caño llega.',
+ 'Cortá el subsidio y liberá los recorridos. Donde hay pasajeros, aparece quien los lleve.',
+ 'Eliminá las habilitaciones. El que quiere trabajar no tiene que pedir permiso.',
+ 'Arancel cero a las máquinas. Que cada pyme compre la mejor, venga de donde venga.',
+ 'Vales educativos. Que la plata siga al alumno y las escuelas compitan por enseñar mejor.',
+ 'Arancel para el que puede y beca para el que no. Lo gratis lo paga el que nunca pisó un aula.',
+ 'Retenciones cero. Es un impuesto a producir: sacalo y vas a ver salir los camiones.',
+ 'Que lo hagan privados. Vos cobrá impuestos y no pongas un peso.',
+ 'Respaldá al agente. El que las hace las paga, y el policía no puede dudar.',
+ 'Más cárceles, y que las gestione un privado. El preso tiene que estar preso.',
+ 'Penas duras al reducidor. Sin comprador no hay ladrón.',
+ 'Que pague quien tiene cobertura. Lo que anda bien no tiene por qué fundirse.',
+ 'Misión cumplida: achicá el operativo y devolvele la plata al contribuyente.',
+ 'Reglas fijas por treinta años y ni una condición. El capital va a donde lo tratan bien.',
+ 'Devolvé lo que sobra. Si recaudás de más, es que cobrás de más.'
+],
+[
+ 'Inspección y subsidio. El trabajo en negro no es un costo: es un abuso.',
+ 'Que la escasez la cobren los trabajadores. Paritarias y escuelas de oficios.',
+ 'Precios acordados y control. La mesa de los argentinos no se negocia.',
+ 'Bono y moratoria. Los jubilados no pueden esperar al equilibrio fiscal.',
+ 'Cuotas para lo nacional. Que el consumo se convierta en trabajo argentino.',
+ 'Obra pública y tarifa social. El agua es un derecho, no un negocio.',
+ 'Empresa estatal y boleto barato. Sin colectivo no hay trabajo ni escuela.',
+ 'Acompañá con crédito y oficinas. Al emprendedor le falta capital, no desregulación.',
+ 'Crédito barato y compre nacional. Cada torno argentino es trabajo argentino.',
+ 'Becas y escuelas. El pibe que deja el aula es un fracaso del Estado, no de la familia.',
+ 'Más universidades públicas. El hijo del obrero con título es la mejor política económica.',
+ 'Retenciones y plazos. La renta de la tierra tiene que llegar a la mesa de todos.',
+ 'Empresa estatal y gas barato para los hogares. Los recursos son del pueblo.',
+ 'Control civil. Una policía sin control es parte del problema.',
+ 'Reinserción y penas alternativas. La cárcel superpoblada es una escuela del delito.',
+ 'Formalizá las ferias. Al que le das trabajo no lo empujás al delito.',
+ 'Ampliá y atendé a todos. La salud no pide documento ni domicilio.',
+ 'Ahora la prevención. La seguridad que dura se construye con clubes y escuelas.',
+ 'Que compre acá y que el Estado sea socio. Sin eso es un galpón de ensamblado.',
+ 'Invertí. El superávit en un país con necesidades es plata mal guardada.'
+],
+[
+ 'Régimen puente. Que blanquear sea fácil hoy y completo mañana.',
+ 'Cursos cortos con las empresas. Formá a los que ya están acá.',
+ 'Devolvé el IVA a quien más lo necesita. Ayuda directa, sin pisar precios.',
+ 'Subí la mínima y que lo paguen los privilegios. Casi no le cuesta al Tesoro.',
+ 'Ahorro y vivienda. Un boom que no deja nada es una oportunidad perdida.',
+ 'Cooperativas con apoyo técnico. Los vecinos ya saben dónde falta el caño.',
+ 'Subsidiá al pasajero, no a la empresa. La misma plata, mejor apuntada.',
+ 'Ventanilla única digital. Las mismas reglas, sin la cola.',
+ 'Leasing con garantía. La pyme elige la máquina y el Estado solo avala.',
+ 'Tutores y oficio. Un motivo concreto para quedarse hasta el final.',
+ 'Sedes y virtualidad. Más bancos sin esperar cinco años de obra.',
+ 'Bajá de a poco y con condiciones. Premiá al que vende más.',
+ 'Asociación público-privada. Riesgo compartido, renta compartida.',
+ 'Buen sueldo y asuntos internos. Zanahoria y auditoría.',
+ 'Más plazas, con trabajo y aula. Que salgan mejor de lo que entraron.',
+ 'Registro y bloqueo. Si lo robado no sirve, nadie lo roba.',
+ 'Convenios entre provincias. Que cada una pague por los suyos.',
+ 'No desarmes lo que funciona. Medí, y cerrá solo lo que no rinde.',
+ 'Beneficios contra resultados. Más empleo, más alivio.',
+ 'Mitad al fondo, mitad a obras. Los años buenos pagan los malos.'
+]
+].forEach((a,t)=>counsel[t].push(...a));
+// Qué asesor defiende la opción j: del capítulo i en la calle (desk = false) o del año i en las cuentas (desk = true).
+function adviserOf(i,j,desk){return teams.findIndex(t=>t[desk?3:2][i]===String(j))}
+function advice(i,j,desk){
+ const t=adviserOf(i,j,desk),a=advisers[t];
+ return `<span class="advice">${a[2]}<span><b>${a[0]}</b> · ${a[1]}<br>«${(desk?deskCounsel:counsel)[t][i]}»</span></span>`
+}
+// Presentación de los tres asesores en el prólogo y en el informe.
+function cabinet(){
+ return advisers.map((a,t)=>`<div class="adviser">${a[2]}<div><b>${a[0]} · ${teams[t][0]}</b>${a[1]}. ${teams[t][1].replace(/^(Referencia política · [^.]+|Sin referente partidario)\. /,'')}</div></div>`).join('')
+}

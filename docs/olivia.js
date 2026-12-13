@@ -1,5 +1,5 @@
 // Olivia: personaje original del juego. Comenta el costo de cada firma, sea cual sea la corriente política.
-// remarks[año][opción A, B, C], en el mismo orden que chapters de model.js.
+// remarks[capítulo][opción A, B, C], en el mismo orden que chapters de model.js.
 const remarks=[
  ['Heladeras más baratas. Ahora falta que el del turno noche tenga qué poner adentro.','La fábrica respira. La heladera sale tan cara que habrá que comprarla en familia. En varias familias.','El Estado presta para modernizar. ¿Y si la máquina nueva tampoco vende?'],
  ['¡Calentito para todos! Los caños opinan distinto, pero nadie los invitó.','Pagás lo básico barato y lo demás caro. Mi abuela ya está midiendo qué es «básico».','Prometen reinvertir. Yo también prometo ordenar mi cuarto.'],
@@ -46,23 +46,70 @@ const cheers=[
  ['¡Más policías de acá y el Estado en la cuadra!','¡Llegan refuerzos! Se les acabó la fiesta.','¡Caen los jefes, no solo el que reparte!'],
  ['El próximo gobierno arranca más liviano.','¡Más pymes aprendiendo a exportar!','¡Más chicos pueden terminar de estudiar!']
 ];
+// Agenda ampliada (BORRADOR EDITORIAL): capítulos 21 a 40. Tadeo mira cada medida con ojo de comerciante; Olivia pregunta lo incómodo.
+cheers.push(
+ ['¡Los kioscos se anotan! De a poquito, como se junta la plata.','¡Contratar sale más barato! Eso es negocio.','¡Recibo de sueldo para todos! Con recibo te fían en cualquier lado.'],
+ ['¡Aumento de sueldo! Más plata en el bolsillo es más venta en el mostrador.','¡Cursos llenos! El que aprende un oficio, cobra.','¡Llegan soldadores y enfermeras! Más gente, más clientes.'],
+ ['¡Galletitas más baratas! Vendo el doble.','¡El pan no sube más! Así la gente entra al negocio sin miedo.','¡Te devuelven plata en la tarjeta! Y esa plata vuelve al mostrador.'],
+ ['¡Sube la mínima y casi no cuesta! Eso es comprar bien.','¡Bono para los abuelos! Los abuelos son los mejores clientes.','¡Las jubilaciones ya no pierden contra los precios!'],
+ ['¡Cuotas para lo hecho acá! Las fábricas suman turnos.','¡Todos compran! Es el mejor día de mi vida.','¡Ahorro y ladrillos! El que guarda siempre tiene.'],
+ ['¡Llega el agua a la canilla! Y alguien por fin cobra por llevarla.','¡Los vecinos tienden su propia red! Mano de obra gratis.','¡Zanjas, caños y trabajo para las cuadrillas!'],
+ ['¡La ayuda va directo a tu tarjeta! Las empresas van a pelear por llevarte.','¡Combis y líneas nuevas! Donde hay clientes, hay negocio.','¡Volvió el colectivo de noche! Y el boleto, regalado.'],
+ ['¡Crédito para emprender! Con plata prestada cualquiera arranca.','¡Todo el trámite desde la compu! Sin cerrar el negocio para ir a hacer la cola.','¡Abrís tu negocio en un día! Por fin.'],
+ ['¡Tornos nuevos y sin arancel! Producís el doble.','¡Máquinas hechas acá y en cuotas baratas!','¡Las pymes estrenan equipos sin poner toda la plata junta!'],
+ ['¡Tutor y título con oficio! Salís de la escuela sabiendo ganarte la vida.','¡Beca para todos los chicos! Cobrar por estudiar: negocio redondo.','¡Cada familia elige su escuela! Como cuando elegís dónde comprar.'],
+ ['¡Dos universidades nuevas! Más egresados, más sueldos.','¡La universidad ahora cobra! Con plata se compran bancos.','¡Clases en tu pueblo! Sin pagar pasaje ni pensión.'],
+ ['¡Los camiones salen al puerto! Vender es lo que hay que hacer.','¡Empieza a salir la cosecha! Descuento para el que vende más: así se hace.','¡Entra plata al Tesoro! La caja es la caja.'],
+ ['¡Estado y empresas, socios! A medias en el riesgo y en la ganancia.','¡Llegan inversiones enormes y no ponemos un peso!','¡Gas barato para las casas! Y trabajo en la obra.'],
+ ['¡Una policía que rinde cuentas! Como cualquier negocio serio.','¡Mejor sueldo para los policías! Al que le pagás bien, trabaja bien.','¡Más detenidos! Así se puede abrir tranquilo.'],
+ ['¡Pabellones nuevos, y los construye otro!','¡Menos hacinamiento, y sale más barato!','¡Talleres adentro del penal! Producen y aprenden.'],
+ ['¡Un celular robado ya no sirve! Mercadería que no se vende, no se roba.','¡Los puesteros ahora tienen trabajo en blanco!','¡Cayeron los que vendían lo robado! Competencia desleal, eso era.'],
+ ['¡Más camas y turnos para todos!','¡El hospital factura! Por fin alguien hace números.','¡Cada provincia paga lo suyo! Cuentas claras.'],
+ ['¡Bajan los impuestos! Música para mis oídos.','¡Las rondas siguen! Lo que funciona no se toca.','¡Clubes y plazas nuevas para los pibes!'],
+ ['¡Más empleo, más premio! Pagar contra entrega, como corresponde.','¡Una fábrica gigante! Miles de sueldos para gastar en el barrio.','¡Trabajo para los talleres de acá! Que compren local.'],
+ ['¡Obras en todos los barrios y aumento de sueldos!','¡Un chanchito para los años malos! Así se maneja una caja.','¡Bajan los impuestos! Todo más barato en el mostrador.']
+);
+remarks.push(
+ ['Un puente para blanquear de a poco. Acá los puentes provisorios suelen durar treinta años.','Contratar sale más barato. La caja de los jubilados pregunta quién paga la diferencia.','Inspectores para todos. Algunos talleres bajaron la persiana justo ese día, qué casualidad.'],
+ ['Suben los sueldos hoy. Los soldadores nuevos llegan en dos años; los pedidos, que esperen sentados.','Cursos de tres meses. Para soldar alcanza; para enfermera, yo esperaría un poquito más.','Viene gente a trabajar. Mi alquiler ya se enteró y subió por las dudas.'],
+ ['Bajó la leche importada. El tambero de acá la mira desde la tranquera.','Precio congelado. El producto también: no aparece por ningún lado.','Le devuelven el IVA al que menos tiene. El Tesoro lo anotó en la columna de «ya veremos».'],
+ ['Lo pagan las jubilaciones de privilegio. Sus dueños ya llamaron a un abogado, que también es de privilegio.','Bono y moratoria. Los abuelos festejan; la calculadora del Tesoro pidió licencia.','Cada uno ahorra para su vejez. Mi abuelo pregunta con qué iba a ahorrar si no le alcanzaba.'],
+ ['Cuotas solo para lo nacional. El precio se enteró de la demanda y también se estiró.','Compran lo que quieren. Los dólares se van de viaje con las compras.','Premio por ahorrar. Fui a contarle a mi alcancía y sigue vacía.'],
+ ['Agua todo el día. La boleta también llega todo el mes.','Los vecinos ponen los caños. Lo que entra, bien; lo que sale, lo charlamos después.','Obra pública con tarifa social. Si el presupuesto se seca, el caño también.'],
+ ['Subsidio según ingresos. Ahora hay que hacer un trámite para demostrar que sos pobre.','Hay más colectivos. El boleto cuesta el doble, así que viajo la mitad.','Boleto barato y servicio nocturno. El déficit viaja gratis y no se baja nunca.'],
+ ['Una oficina nueva para ayudarte con los catorce trámites. Con esta ya son quince.','Ventanilla única digital. «El sistema está caído» ahora también es único.','Sin habilitación previa. El control llega después; ojalá antes que el incendio.'],
+ ['Máquinas importadas sin arancel. El que fabricaba tornos acá ahora los mira por catálogo.','Crédito barato para comprar nacional. La máquina llega cuando el torno viejo ya se jubiló.','Alquilás la máquina con aval del Estado. Si la pyme no paga, adiviná quién es el garante.'],
+ ['Un tutor que me sigue a todos lados. Ya no se puede ni faltar tranquila.','Me pagan por ir a la escuela. No pienso discutirlo; que lo discuta el Tesoro.','La plata sigue al alumno. La escuela que se queda sin alumnos se queda sin plata, sin techo y sin tiza.'],
+ ['Dos universidades más. La primera clase es dentro de cinco años; vayan anotándose.','Paga el que puede. Hay gente estudiando para demostrar que no puede.','Clases a distancia. A distancia del profesor, del laboratorio y, a veces, del wifi.'],
+ ['Retenciones cero. El campo vende; el Tesoro busca monedas en el sillón.','Premio al que vende más. La silobolsa lo va a pensar hasta la próxima campaña.','Más retenciones y plazos. El campo responde con un paro, que no paga retenciones.'],
+ ['Riesgo compartido. Todavía discuten quién comparte qué; el gas sigue abajo.','El gas va al mejor postor. Espero que el mejor postor a veces seamos nosotros.','El gas es del pueblo. Cada tramo del caño, por lo visto, también lo paga el pueblo.'],
+ ['Auditoría externa. Media comisaría se enfermó el mismo día.','Mejor sueldo y asuntos internos. Zanahoria y lupa: a ver cuál llega primero.','Más poder para la policía. ¿Incluye al comisario que cobraba?'],
+ ['Una cárcel que cobra por preso. Qué incentivo raro para que haya menos.','Penas alternativas. Los vecinos piden que la alternativa quede en otro barrio.','Salen con un oficio. Ojalá afuera los contrate alguien.'],
+ ['Registro de celulares. El mío ya está; faltan los otros cuarenta millones.','La feria ahora tiene registro. El celular robado todavía no se enteró.','Operativo en la feria. El puesto se mudó a tres cuadras y ya tiene clientes.'],
+ ['Atiende gratis a tres provincias. Las otras veinte ya están sacando pasaje.','Cobra a las obras sociales. El que no tiene ninguna lo piensa dos veces antes de toser.','Dos provincias firmaron. La tercera dice que la factura «está en revisión».'],
+ ['Menos impuestos y menos patrulleros. Los ladrones también festejan la rebaja.','Mantener lo que funciona. Qué idea aburrida; debe ser por eso que casi nunca se hace.','Clubes en lugar de patrulleros. Lindo plan; avísenle al que todavía no se anotó en el club.'],
+ ['Beneficios contra resultados. A mí con la mesada no me funcionó, pero suerte.','Treinta años sin cambiar una regla. Acá no duramos ni treinta días.','Exigimos de todo. La empresa pidió el teléfono del país de al lado.'],
+ ['Gastaron el excedente en gasto fijo. El excedente era de este año; el gasto, de todos.','Guardar para los años malos. Apuesto a que alguien lo rompe en un año bueno.','Sobraba plata y bajaron impuestos. Ya no sobra: problema resuelto.']
+);
 const tadeoFace='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="flex:none"><circle cx="32" cy="32" r="31" fill="#f6e3b4"/><path d="M12 64Q14 46 32 46T52 64Z" fill="#327c99"/><circle cx="32" cy="31" r="17" fill="#c98d62"/><path d="M15 26Q17 9 32 10T49 26Z" fill="#2f7a55"/><path d="M40 23h18v5H42Z" fill="#2f7a55"/><g fill="#112f48"><circle cx="25" cy="32" r="2"/><circle cx="39" cy="32" r="2"/></g><path d="M23 39Q32 49 41 39Z" fill="#fff" stroke="#112f48" stroke-width="1.6"/></svg>';
 function bubble(face,name,text){
  return '<div style="display:flex;gap:14px;align-items:center;background:#fffdf6;border:1px solid #c2c8c4;border-radius:12px;padding:14px;margin:12px 0">'+face+'<div><b>'+name+'</b><br>'+text+'</div></div>'
 }
-function chat(i,j){return bubble(tadeoFace,'Tadeo',cheers[i][j])+bubble(oliviaFace,'Olivia',remarks[i][j])}
+// i: capítulo.
+function chat(i,j){return cheers[i]&&remarks[i]?bubble(tadeoFace,'Tadeo',cheers[i][j])+bubble(oliviaFace,'Olivia',remarks[i][j]):''}
 function oliviaSays(text){return bubble(oliviaFace,'Olivia',text)}
 // Chistes sobre las cuentas del año. Hay uno por cada forma de financiar, para que ninguna quede sin su ironía.
 const moneyJokes={
  forced:[['¡No importa! Si no prestan, imprimimos.','El banco aprendió a decir que no. La impresora todavía no. Los precios, menos.'],['¿Cómo que no hay más crédito? ¡Si siempre pagamos… a veces!','Llegamos al límite de la tarjeta. Ahora pagamos con billetes recién horneados, y se nota en el almacén.']],
- back:[['¿Por qué sube todo, si este año no tocamos las tarifas?','Es la factura del invierno congelado. Llegó tarde, pero llegó.'],['¡Yo creía que eso ya estaba pagado!','Estaba postergado, que es como pagado pero al revés.']],
+ deval:[['¿Por qué sube todo de golpe?','Porque el Banco Central se quedó sin dólares y el peso se enteró.'],['¡El dólar pegó un salto!','No saltó: lo soltaron. Ya no había con qué sostenerlo.']],
+ back:[['¿Por qué sube todo, si este año no tocamos esos precios?','Es la factura de lo que se congeló hace dos años. Llegó tarde, pero llegó.'],['¡Yo creía que eso ya estaba pagado!','Estaba postergado, que es como pagado pero al revés.']],
  loan:[['¡Nos prestaron! Problema resuelto.','Problema mudado. Ahora vive en el año que viene, y cobra intereses.'],['Con el préstamo alcanza para todo.','Para todo menos para devolverlo. Detalles.']],
  print:[['¡Con la emisión alcanzó la plata!','Sí. Lástima que a la plata ya no le alcanza para nada.'],['Billetes nuevos, ¡qué lindo olor a tinta!','El kiosquero también los olió. Ya remarcó.']],
  draw:[['¡Usamos los ahorros, para eso estaban!','Estaban. Qué verbo triste cuando va en pasado.'],['Menos mal que había caja.','Había. Para la próxima crisis traigan otra caja.']],
  tax:[['¡Cerramos las cuentas sin deberle a nadie!','Las cerraron con mi alcancía. Bueno, con la de mis papás.'],['Un impuestito más y listo.','«Impuestito». El diminutivo no vino con descuento.']]
 };
 function moneyChat(m,i){
- const key=m.forced?'forced':m.back?'back':m.tax?'tax':m.print?'print':m.loan?'loan':m.draw?'draw':'';
+ const key=m.forced?'forced':m.deval?'deval':m.back?'back':m.tax?'tax':m.print?'print':m.loan?'loan':m.draw?'draw':'';
  if(!key)return '';
  const [a,b]=moneyJokes[key][i%2];
  return bubble(tadeoFace,'Tadeo',a)+bubble(oliviaFace,'Olivia',b)

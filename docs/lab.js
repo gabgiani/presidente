@@ -1,21 +1,25 @@
-let bench,database,study,seriesKey='BM',stress=1,financeRule=2,page=0;
+let bench,database,study,seriesKey='BM',stress=1,page=0;
 const tabs=['Historia','Argentina','Otros países','Combinación'];
 const link=(url,label)=>`<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`;
 const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const f=x=>x==null?'—':fmt(round(x));
 async function lab(n=0){
- halt();stopTour();page=n;history.replaceState(null,"","#estudio-"+n);
+ halt();stopTour();page=n;
+ // Entrar al laboratorio suma una entrada al historial; cambiar de pestaña la reemplaza.
+ const inLab=location.hash.startsWith('#estudio-'),tab=document.activeElement?.closest?.('.labTabs');
+ history[inLab?'replaceState':'pushState'](inLab?history.state:{v:'lab'},'','#estudio-'+n);
  if(!database){
  app.innerHTML='<div class="panel">Abriendo datos…</div>';
  try{
- const [db,st,b]=await Promise.all(['argentina','results','match'].map(key=>fetch(key+'.json?v=09').then(a=>a.json())));
+ const [db,st,b]=await Promise.all(['argentina','results','match'].map(key=>fetch(key+'.json?v=11').then(a=>a.json())));
  database=db;study=st;bench=b;
- }catch{app.innerHTML='<div class="panel">No se pudieron cargar los datos. <button onclick="lab(page)">Reintentar</button> <button onclick="render()">Volver</button></div>';return}
+ }catch{app.innerHTML='<div class="panel">No se pudieron cargar los datos. <button onclick="lab(page)">Reintentar</button> <button onclick="leave()">Volver</button></div>';return}
  }
- drawLab();scrollTo(0,0)
+ drawLab();scrollTo(0,0);
+ if(tab)document.querySelector('.labTabs .now')?.focus();else land(true)
 }
 function drawLab(){
- app.innerHTML=`<section class="lab"><div class="row"><button class="return" onclick="render()">← Volver al juego</button><a href="https://github.com/gabgiani/presidente" target="_blank" rel="noopener">Datos y código ↗</a></div>
+ app.innerHTML=`<section class="lab"><div class="row"><button class="return" onclick="leave()">← Volver al juego</button></div>
  <div class="labTabs">${tabs.map((t,i)=>`<button class="${i===page?'now':''}" onclick="lab(${i})">${t}</button>`).join('')}</div>
  ${[historyView,argView,worldView,mixView][page]()}</section>`
 }
@@ -121,7 +125,7 @@ function worldView(){
  <details open><summary>Cómo se mide la cercanía</summary>Años base 1983–2023 con los datos requeridos. Márgenes exploratorios de ±2 puntos en saldo, ±30 en deuda, ±50 en inflación, ±3 en crecimiento y, si se incluye, ±3 en desempleo. Dividimos cada diferencia por su margen y calculamos la raíz de la suma de sus cuadrados. Menor distancia indica más cercanía. Distancia del caso elegido · ${f(selected.distance)}. No se filtra por ideología. Los márgenes son decisiones editoriales.</details>`:
  `<div class="call">${worldMode?'Milei asumió en diciembre de 2023, Cameron en mayo de 2010 y Lacalle Pou en marzo de 2020. Se comparan cortes anuales, no 24 meses exactos de mandato. Reino Unido salía de la crisis financiera y Uruguay atravesó la pandemia.':'El Reino Unido de estos años no corresponde a la coalición de Cameron. En Uruguay hubo cambio de gobierno en 2025. Elegí «Mismo plazo» para comparar las transiciones originales.'}</div>`}
  </section></div>
- <div class="muted">FMI · Gobierno general para saldo y deuda. Inflación media anual. Incluye estimaciones y revisiones. La cercanía inicial no demuestra el efecto de una política. ${link('https://www.imf.org/external/datamapper/datasets/WEO','Fuente')} · ${link('match.json','Datos')} · ${link('https://github.com/gabgiani/presidente/blob/main/match.py','Cálculo')}</div>
+ <div class="muted">FMI · Gobierno general para saldo y deuda. Inflación media anual. Incluye estimaciones y revisiones. La cercanía inicial no demuestra el efecto de una política. ${link('https://www.imf.org/external/datamapper/datasets/WEO','Fuente')} · ${link('match.json','Datos')}</div>
  <details><summary>Contexto original de las tres reformas</summary>${oldWorld()}</details>`
 }
 function oldWorld(){
@@ -133,34 +137,32 @@ function oldWorld(){
  ${link('https://www.imf.org/external/datamapper/datasets/WEO','FMI · WEO, datos y estimaciones')} · ${link('argentina.json','Datos de las tablas')}`
 }
 function mixView(){
- const m=study.modes[stress],paths=[...teams.map(t=>t[2]),m.best.p],names=[...profiles,'Mixta'];
- const sims=paths.map(p=>simulate(p,String(financeRule).repeat(20),m));
- const mix=sims[3],low=Math.min(...mix.state.map((v,k)=>v-base[k])),origin=[...m.best.p].map((n,i)=>teams.findIndex(t=>t[2][i]===n));
+ const m=study.modes[stress],plays=[...teams.map(t=>[t,t[3]]),[m.best.p,m.best.q]],names=[...profiles,'Mixta'];
+ const sims=plays.map(([p,q])=>simulate(p,q,m));
+ const mix=sims[3],low=Math.min(...mix.state.map((v,k)=>v-base[k])),origin=[...m.best.p].map((n,i)=>teams.findIndex(t=>t[2][mix.agenda[i]]===n)),desk=[...m.best.q].map((n,i)=>teams.findIndex(t=>t[3][i]===n));
  return `<h2>¿Pueden mejorar los ocho?</h2><div class="units">Experimento del juego · 20 años · Las pruebas históricas se consultan por separado. Las medidas de cada perfil son hipotéticas.</div>
  <div class="split"><section class="sheet"><div class="controls">
- <label>Situación inicial<select onchange="stress=+this.value;drawLab()"><option value="1" ${stress?'selected':''}>Presión fiscal alta</option><option value="0" ${!stress?'selected':''}>Presupuesto equilibrado</option></select></label>
- <label>Cómo financiar<select onchange="financeRule=+this.value;drawLab()">${funding.map((s,i)=>`<option value="${i}" ${financeRule===i?'selected':''}>${i===2?'Caja y luego deuda':s}</option>`).join('')}</select></label></div>
- <div class="units">${stress?'Faltan 5,3 billones adicionales por año durante tres años. Es un supuesto de estrés, sin equivalencia con el déficit real.':'Sin faltante adicional al inicio.'} Se aplica la misma regla a los cuatro perfiles.</div>
+ <label>Situación inicial<select onchange="stress=+this.value;drawLab()"><option value="1" ${stress?'selected':''}>Presión fiscal alta</option><option value="0" ${!stress?'selected':''}>Presupuesto equilibrado</option></select></label></div>
+ <div class="units">${stress?'Faltan 5,3 billones adicionales por año durante tres años. Es un supuesto de estrés, sin equivalencia con el déficit real.':'Sin faltante adicional al inicio.'} Los tres perfiles siguen su guion en la calle y en las cuentas; la mixta elige las dos firmas de cada año. A cada recorrido le llegan los problemas que piden sus propios indicadores.</div>
  <div class="call"><b>Mixta · ${mix.state.filter((v,i)=>v>base[i]).length} de ${labels.length} mejoran al cierre</b><br>Menor cambio frente al inicio · ${sign(low)} pts en ${labels[mix.state.findIndex((v,i)=>v-base[i]===low)].toLowerCase()}.</div>
- ${table(['Año 20',...names],[[ 'Promedio',...sims.map(s=>'<b>'+happiness(s.state)+'</b>')],...labels.map((l,k)=>[l+'<br><small>Inicio '+base[k]+'</small>',...sims.map(s=>'<b class="'+(s.state[k]>base[k]?'pos':s.state[k]<base[k]?'neg':'')+'">'+s.state[k]+'</b>')],),['Deuda',...sims.map(s=>f(s.money.debt))],['Caja',...sims.map(s=>f(s.money.cash))],['Inflación',...sims.map(s=>f(s.money.rate)+' %')]])}
+ ${table(['Año 20',...names],[[ 'Promedio',...sims.map(s=>'<b>'+happiness(s.state)+'</b>')],...labels.map((l,k)=>[l+'<br><small>Inicio '+base[k]+'</small>',...sims.map(s=>'<b class="'+(s.state[k]>base[k]?'pos':s.state[k]<base[k]?'neg':'')+'">'+s.state[k]+'</b>')],),['Deuda',...sims.map(s=>f(s.money.debt))],['Caja',...sims.map(s=>f(s.money.cash))],['Inflación',...sims.map(s=>f(s.money.rate)+' %')],['Reservas',...sims.map(s=>f(s.money.fx))]])}
  <div class="units">Verde · sube frente al inicio. Rojo · baja. Deuda y caja en billones de pesos constantes. La oferta educativa no mide lo aprendido.</div>
  <details><summary>Trayectoria de la combinación</summary>${table(['Año','Promedio','Menor índice','Deuda'],mix.log.map((l,i)=>[i+1,happiness(l.state),Math.min(...l.state),f(l.money.debt)]))}</details>
- <details><summary>Prueba de sensibilidad · caja y luego deuda</summary>
+ <details><summary>Prueba de sensibilidad</summary>
  ${table(['Perfil','Mejoran los 8¹','Promedio P5–P95'],m.risk.map((r,j)=>[names[j],f(r.safe)+' %',r.band[0]+'–'+r.band[2]]))}
- ¹ Frecuencia entre 1.000 variantes de los supuestos, con límites de riesgo. Se mantiene la regla de caja seguida de deuda aunque cambies el selector. No es una probabilidad de éxito real.</details></section>
- <section class="sheet"><small>Recorrido mixto · 20 decisiones</small><h3>Proteger el punto más débil</h3>
- <div class="palette">${profiles.map((p,j)=>`<span style="color:${colors[j]}">${p} · ${origin.filter(x=>x===j).length}</span>`).join('')}</div>
+ ¹ Frecuencia entre 1.000 variantes de los supuestos, con límites de riesgo. No es una probabilidad de éxito real.</details></section>
+ <section class="sheet"><small>Recorrido mixto · 40 firmas</small><h3>Proteger el punto más débil</h3>
+ <div class="palette">${profiles.map((p,j)=>`<span style="color:${colors[j]}">${p} · ${origin.filter(x=>x===j).length} en la calle y ${desk.filter(x=>x===j).length} en las cuentas</span>`).join('')}</div>
  <div class="stack">${origin.map((j,i)=>`<button aria-label="Año ${i+1} · ${profiles[j]}" style="background:${colors[j]}" onclick="document.querySelector('#step').value=${i};stepMix(${i})">${i+1}</button>`).join('')}</div>
- <select id="step" aria-label="Medida de la combinación" onchange="stepMix(+this.value)">${chapters.map((c,i)=>`<option value="${i}">${i+1} · ${c[0]}</option>`).join('')}</select>
+ <select id="step" aria-label="Medida de la combinación" onchange="stepMix(+this.value)">${mix.agenda.slice(0,20).map((c,i)=>`<option value="${i}">${i+1} · ${chapters[c][0]}</option>`).join('')}</select>
  <div class="call" id="what">${mixStep(0)}</div>
- <details><summary>Ver las 20 medidas</summary><ol>${origin.map((j,i)=>'<li><b>'+profiles[j]+'</b> · '+chapters[i][2][m.best.p[i]][0]+'</li>').join('')}</ol></details>
- <details open><summary>Qué optimizamos</summary>Se eligió el recorrido que más eleva el indicador que menos mejora al final. Con caja y luego deuda, ningún índice puede bajar de 25 durante la partida y la deuda final no puede superar 360. De ${m.total.toLocaleString('es-AR')} combinaciones examinadas, ${m.count.toLocaleString('es-AR')} cumplen esos límites. Desempate por promedio y menor deuda. No se garantiza el óptimo global.</details>
- <details><summary>Qué pasa si cambia la financiación</summary>El selector recalcula el mismo recorrido sin volver a optimizarlo. Al exigir que funcionen las cuatro reglas, el mejor mínimo hallado en la muestra inicial de 20.000 fue ${sign(m.robust.minimum)} puntos. No encontramos una mejora universal en esa muestra.</details>
- <details><summary>Cómo reproducirlo</summary>Selección inicial de 20.000 caminos y diez rondas de cambios de una medida en los 30 mejores elegibles. Luego 1.000 pruebas con multiplicadores uniformes de 0,5 a 1,5 por indicador y signo sobre efectos directos y diferidos netos, redondeados. Se mantienen las reglas fiscales y el contexto. Todos reciben los mismos cambios. Un valor alto en empleo u oferta no equivale a una tasa observada. La combinación se seleccionó en el propio juego y tiene ventaja frente a guiones fijos. ${link('https://github.com/gabgiani/presidente/blob/main/analysis.cjs','Código y semillas')}</details>
+ <details><summary>Ver las 40 firmas</summary><ol>${origin.map((j,i)=>'<li><b>'+profiles[j]+'</b> · <i>'+chapters[mix.agenda[i]][0]+'.</i> '+chapters[mix.agenda[i]][2][m.best.p[i]][0]+'<br><b>'+profiles[desk[i]]+'</b> · '+macro[i][3][m.best.q[i]][0]+'</li>').join('')}</ol></details>
+ <details open><summary>Qué optimizamos</summary>Se eligieron las dos firmas de cada año que más elevan el indicador que menos mejora al final. Ningún índice puede bajar de 25 durante la partida y la deuda final no puede superar 360. De ${m.total.toLocaleString('es-AR')} combinaciones examinadas, ${m.count.toLocaleString('es-AR')} cumplen esos límites. Desempate por promedio y menor deuda. No se garantiza el óptimo global.</details>
+ <details><summary>Cómo reproducirlo</summary>Selección inicial de 20.000 partidas al azar y diez rondas de cambios de una firma, de la calle o de las cuentas, en los 30 mejores elegibles. Luego 1.000 pruebas con multiplicadores uniformes de 0,5 a 1,5 por indicador y signo sobre efectos directos y diferidos netos, redondeados. Se mantienen las reglas fiscales y el contexto. Todos reciben los mismos cambios. Como los supuestos cambian los indicadores, también puede cambiar qué problemas llegan: ante un capítulo que no enfrentó en su recorrido, la mixta sigue el guion pragmático. Un valor alto en empleo u oferta no equivale a una tasa observada. La combinación se seleccionó en el propio juego y tiene ventaja frente a guiones fijos.</details>
  </section></div>`
 }
 function mixStep(i){
- const n=study.modes[stress].best.p[i],j=teams.findIndex(t=>t[2][i]===n);
- return '<b>'+profiles[j]+'</b> · '+chapters[i][2][n][0]
+ const b=study.modes[stress].best,c=simulate(b.p,b.q,study.modes[stress]).agenda[i],n=b.p[i],q=b.q[i],j=teams.findIndex(t=>t[2][c]===n),k=teams.findIndex(t=>t[3][i]===q);
+ return '<b>La calle · '+profiles[j]+'</b> · <i>'+chapters[c][0]+'.</i> '+chapters[c][2][n][0]+'<br><b>Las cuentas · '+profiles[k]+'</b> · '+macro[i][3][q][0]
 }
 function stepMix(i){document.querySelector('#what').innerHTML=mixStep(i)}

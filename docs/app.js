@@ -1,95 +1,156 @@
-const key='presidente-v2',app=document.querySelector('main');
-let blind=true,plan='',fund=-1;
+const key='presidente-v3',app=document.querySelector('main');
+// path: firmas de la calle. plan: firmas de las cuentas. En la fase macro, path lleva una firma más que plan.
+let blind=true,plan='';
 let path='',pref=3,phase='cover',pick=-1;
+let front='',ready=false; // front: portada a la vista con una partida en curso. ready: ya se dibujó la primera pantalla.
 function unavailable(){document.querySelector('#status').textContent='Sin guardado disponible · No cierres esta pestaña'}
 try{
  let s=JSON.parse(localStorage.getItem(key));
- if(s&&typeof s.path==='string'&&/^[012]{0,20}$/.test(s.path)&&[0,1,2,3].includes(s.pref)){
- blind=s.blind??true;path=s.path;pref=s.pref;plan=typeof s.plan==='string'&&/^[0-3]*$/.test(s.plan)&&s.plan.length===path.length?s.plan:'0'.repeat(path.length);phase=['decision','effect','result'].includes(s.phase)?s.phase:'decision';
- if(phase==='effect'&&!path)phase='decision';
- if(phase==='result'&&path.length<20)phase='decision';
- if(phase==='decision'&&path.length===20)phase='result';
+ const ok=s&&[s.path,s.plan].every(x=>typeof x==='string'&&/^[012]{0,20}$/.test(x))&&[0,1,2,3].includes(s.pref),gap=ok?s.path.length-s.plan.length:-1;
+ if(gap===0||gap===1){
+ blind=s.blind??true;path=s.path;plan=s.plan;pref=s.pref;
+ phase=gap?'macro':['decision','effect','result'].includes(s.phase)?s.phase:'decision';
+ if(phase==='effect'&&!plan)phase='decision';
+ if(phase==='result'&&plan.length<20)phase='decision';
+ if(phase==='decision'&&plan.length===20)phase='result';
  }
 }catch{unavailable()}
 function go(next){
- phase=next;pick=-1;fund=-1;
+ const was=phase;
+ phase=next;pick=-1;front='';
  if(next!=='setup')try{localStorage.setItem(key,JSON.stringify({path,pref,phase,blind,plan}))}catch{unavailable()}
- render()
+ // El historial guarda lugares (portada, prólogo, partida), no turnos: «atrás» nunca deshace una firma.
+ if(next==='setup')history.pushState({v:'setup'},'');
+ else if(was==='setup')history.replaceState({v:'game'},'');
+ render(true)
+}
+function resume(){front='';history.pushState({v:'game'},'');render(true)}
+// Vuelve desde el comparador o el laboratorio a la pantalla anterior.
+function leave(){['compare','lab'].includes(history.state?.v)?history.back():render(true)}
+// Tras cambiar de pantalla, el título recibe el nivel 1 y el foco, para no recorrer el encabezado en cada año.
+function land(focus){
+ const h=app.querySelector('h1,h2');
+ if(!h)return;
+ if(h.tagName==='H2')h.setAttribute('aria-level',1);
+ if(focus){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
 function resetGame(){
  try{localStorage.removeItem(key)}catch{unavailable();return}
- blind=true;erase.close();path='';plan='';pref=3;phase='cover';render()
+ blind=true;erase.close();path='';plan='';pref=3;phase='cover';front='';history.replaceState({v:'cover'},'');render(true)
+}
+// Capítulos de la partida, año por año, incluido el que está en pantalla. La agenda se arma con los indicadores de cada año.
+function book(){return simulate(path.slice(0,plan.length),plan).agenda}
+// Por qué llegó este capítulo y no otro.
+function whyLine(w){
+ if(!w)return '';
+ const l=labels[w.n],rest=w.rest>=0?labels[w.rest]+' está más abajo, pero fue el tema del año pasado y descansa un año.':w.top?'':'Es lo más urgente que queda en la agenda.';
+ return '<div class="why"><b>Por qué llega ahora</b> · '+(w.kind>0?`${l} está en ${w.v}/100${w.top?', hoy tu indicador más bajo':''}. ${rest}`:`${l} está en ${w.v}/100${w.top?', hoy tu indicador más alto':''}. Cuando un indicador sube, llegan las oportunidades.`)+'</div>'
 }
 function btn(title,action){return '<button class="primary" onclick="'+action+'">'+title+' <span>→</span></button>'}
 function sign(n){return n>0?'+'+n:n}
 function metrics(state,d=[]){return '<div class="metrics">'+labels.map((l,k)=>`<div class="metric">${l}<strong>${state[k]} <sup class="${d[k]<0?'neg':'pos'}">${d[k]?sign(d[k]):''}</sup></strong><div class="track"><i style="width:${state[k]}%"></i></div></div>`).join('')+'</div>'}
 function selectOption(i){
  pick=i;document.querySelectorAll('.option').forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-pressed',i===j)});
- fund=-1;offer();document.querySelector('#confirm').scrollIntoView({block:'nearest'})
+ const area=document.querySelector('#confirm'),cost=phase==='decision'?chapters[book().at(-1)][2][i][1][3]:0;
+ area.hidden=false;
+ // La calle avisa cuánto pesa en el presupuesto. Las cuentas muestran cómo cierra el año con esa postura.
+ area.innerHTML=phase==='macro'?closing(i):`<div class="units">Esta medida ${amount(cost)}${cost?' billones al Tesoro':''} este año. Entra a las cuentas, que firmás a continuación.</div>${btn('Firmar la medida','commit()')}`;
+ area.scrollIntoView({block:'nearest'})
 }
 // Cuenta avances anónimos. No envía las opciones elegidas.
 function track(name){if(name)window.goatcounter?.count?.({path:name,title:name,event:true})}
-function commit(){if(pick>=0&&phase==='decision'){if(fund<0&&simulate(path+pick,plan).money.need)return;plan+=Math.max(fund,0);path+=pick;track({1:'primera-firma',10:'llego-al-10',20:'termino'}[path.length]);go('effect')}}
+// Dos firmas por año: primero la calle, después las cuentas. El año se cierra con la segunda.
+function commit(){
+ if(pick<0)return;
+ if(phase==='decision'){path+=pick;go('macro')}
+ else if(phase==='macro'){plan+=pick;track({1:'primera-firma',10:'llego-al-10',20:'termino'}[plan.length]);go('effect')}
+}
 function audit(i,step){
- const c=chapters[i][2][path[i]];
- return `<details><summary>Desglose del año ${i+1}</summary><div class="scroll"><table><tr><th>Índice</th><th>Firma</th><th>Previo</th><th>Contexto</th><th>Neto</th></tr>${labels.map((l,k)=>'<tr><td>'+l+'</td>'+[c[1],step.delay,step.feedback,step.delta].map(a=>'<td>'+sign(a[k])+'</td>').join('')+'</tr>').join('')}</table></div><div class="muted">Previo incluye efectos de hace dos años. El contexto incluye los índices previos, el costo de inflación e impuestos extra y el rendimiento decreciente de las mejoras por encima de 50. El neto respeta los límites de 0 y 100.</div></details>`
+ const c=chapters[step.c][2][step.j];
+ return `<details><summary>Desglose del año ${i+1}</summary><div class="scroll"><table><tr><th>Índice</th><th>Calle</th><th>Cuentas</th><th>Previo</th><th>Contexto</th><th>Neto</th></tr>${labels.map((l,k)=>'<tr><td>'+l+'</td>'+[c[1],step.desk,step.delay,step.feedback,step.delta].map(a=>'<td>'+sign(a[k])+'</td>').join('')+'</tr>').join('')}</table></div><div class="muted">Calle y cuentas son tus dos firmas del año. En margen fiscal, cuentas incluye el problema macro del año. Previo son los efectos de la medida de hace dos años. El contexto incluye los índices previos, el costo de inflación e impuestos extra y el rendimiento decreciente de las mejoras por encima de 50. El neto respeta los límites de 0 y 100.</div></details>`
 }
 function report(sim){
- const results=teams.map(t=>matches(path,t));
- return `<small>Informe final · Año 20</small><h2>El país que dejás</h2>${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${stability(sim.money)}${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<button class="run" onclick="compare()">Comparar los 3 perfiles →</button><div class="muted">Variación total desde el primer día, en puntos.</div><h3 class="line">¿Con quién coincidiste?</h3>
- ${teams.map((t,i)=>`<div class="row"><b>${t[0]}</b><b>${results[i]} de 20</b></div><div class="track"><i style="width:${5*results[i]}%"></i></div><div class="muted">${t[1]}</div>`).join('')}
- <p>${pref===3?'Omitiste la preferencia inicial.':'Al empezar elegiste '+teams[pref][0]+'. Coincidiste con ese gabinete en '+results[pref]+' de 20 decisiones.'} ¿Volverías a elegir lo mismo?</p>
+ const results=teams.map(t=>matches(sim,t)+deskMatches(plan,t));
+ // En la calle cada gabinete tiene una medida por capítulo; en las cuentas, una por año.
+ const strip=(code,col)=>[...code].map((x,i)=>{const n=col===2?sim.agenda[i]:i,t=teams.findIndex(t=>t[col][n]===x);return `<i style="background:${colors[t]}" title="Año ${i+1} · ${(col===2?chapters:macro)[n][0]} · ${teams[t][0]}"></i>`}).join('');
+ return `<small>Informe final · Año 20</small><h2>El país que dejás</h2>${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${stability(sim.money)}${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<button class="run" onclick="compare()">Comparar los 3 perfiles →</button><div class="muted">Variación total desde el primer día, en puntos.</div>${shareBox()}<h3 class="line">¿Con quién coincidiste?</h3>
+ <div class="muted">La calle</div><div class="strip" role="img" aria-label="Tus veinte firmas de la calle, año por año, con el color del gabinete que proponía cada una">${strip(path,2)}</div><div class="muted">Las cuentas</div><div class="strip" role="img" aria-label="Tus veinte firmas de las cuentas, año por año, con el color del gabinete que proponía cada una">${strip(plan,3)}</div><div class="muted">Tus cuarenta firmas en orden, del año 1 al 20. Cada color es el gabinete que proponía esa medida.</div>
+ ${teams.map((t,i)=>`<div class="row"><b><i class="dot" style="background:${colors[i]}"></i>${t[0]}</b><b>${results[i]} de 40</b></div><div class="track"><i style="width:${2.5*results[i]}%;background:${colors[i]}"></i></div><div class="muted">${matches(sim,t)} en la calle y ${deskMatches(plan,t)} en las cuentas. ${t[1]}</div>`).join('')}
+ <p>${pref===3?'Omitiste la preferencia inicial.':'Al empezar elegiste '+teams[pref][0]+'. Coincidiste con ese gabinete en '+results[pref]+' de 40 decisiones.'} ¿Volverías a elegir lo mismo?</p>
  <div class="muted">Cada gabinete sigue un guion ficticio. La coincidencia cuenta medidas idénticas, sin medir tu ideología ni sugerir un voto.</div>
- ${historyTable(sim)}<details><summary>Comparar con tu financiación</summary><div class="muted">Todos usan tu regla de financiación de cada año. Si no necesitaste fondos y otro gabinete sí, se usa deuda. Si se agota la caja, el resto se pide prestado.</div><div class="scroll"><table><tr><th>Índice</th><th>Vos</th>${teams.map(t=>'<th>'+t[0]+'</th>').join('')}</tr>${labels.map((l,k)=>'<tr><td>'+l+'</td><td>'+sim.state[k]+'</td>'+teams.map(t=>'<td>'+simulate(t[2],plan).state[k]+'</td>').join('')+'</tr>').join('')}</table></div>
- </details><details><summary>Tus veinte firmas</summary>${sim.log.map((step,i)=>`<details><summary>${i+1}. ${chapters[i][0]} · ${teams.find(t=>t[2][i]===path[i])[0]}</summary>${teams.map(t=>'<div class="muted"><b>'+t[0]+(t[2][i]===path[i]?' · Tu elección':'')+'</b> — '+chapters[i][2][t[2][i]][0]+'</div>').join('')}${ledger(step.money)}${audit(i,step)}</details>`).join('')}
- </details>${rubric}<details><summary>Supuestos del modelo</summary>Todos parten de ${base.join(', ')} en el orden de la tabla. Si la productividad llega a 60, al año siguiente el empleo suma 1. Con empleo inferior a 50, el poder de compra pierde 1. Con empleo desde 60, el margen fiscal suma 1. Si el margen baja de 30, los servicios pierden 2. Con servicios por debajo de 40, la productividad pierde 1. Los dos últimos capítulos solo asignan impactos inmediatos. Con empleo inferior a 50 o servicios por debajo de 40, la seguridad pierde 1 por cada condición; con oferta educativa desde 60 suma 1. Seguridad pesa doble en la satisfacción. Por encima de 50, cada mejora rinde en proporción al margen que queda hasta 100. La deuda tiene un límite de ${debtLimit}: pasado ese punto, el faltante se emite y sube la inflación. Las mismas reglas valen para cualquier recorrido.</details>
+ ${rankingBox()}${historyTable(sim)}<details><summary>Comparar con los tres gabinetes</summary><div class="muted">Cada gabinete sigue su propio guion, en la calle y en las cuentas, y enfrenta los problemas que le traen sus propios resultados.</div><div class="scroll"><table><tr><th>Índice</th><th>Vos</th>${teams.map(t=>'<th>'+t[0]+'</th>').join('')}</tr>${labels.map((l,k)=>'<tr><td>'+l+'</td><td>'+sim.state[k]+'</td>'+automatic().map(a=>'<td>'+a.state[k]+'</td>').join('')+'</tr>').join('')}</table></div>
+ </details><details><summary>Tus cuarenta firmas</summary>${sim.log.map((step,i)=>`<details><summary>${i+1}. ${chapters[step.c][0]} · ${macro[i][0]}</summary><div class="muted"><b>La calle</b></div>${teams.map(t=>'<div class="muted"><b>'+t[0]+(t[2][step.c]===path[i]?' · Tu elección':'')+'</b> — '+chapters[step.c][2][t[2][step.c]][0]+'</div>').join('')}<div class="muted"><b>Las cuentas</b></div>${teams.map(t=>'<div class="muted"><b>'+t[0]+(t[3][i]===plan[i]?' · Tu elección':'')+'</b> — '+macro[i][3][t[3][i]][0]+'</div>').join('')}${ledger(step.money)}${audit(i,step)}</details>`).join('')}
+ </details>${rubric}<details><summary>Supuestos del modelo</summary>Todos parten de ${base.join(', ')} en el orden de la tabla. Cada año tiene dos firmas y las dos mueven los índices. El problema de la calle no viene en orden fijo: entre los capítulos que todavía no salieron, llega el del indicador más flojo, o una oportunidad si un indicador está alto. Ningún capítulo se repite y el mismo indicador no es tema dos años seguidos. El primer año, el décimo y el último son iguales para todos. Si la productividad llega a 60, al año siguiente el empleo suma 1. Con empleo inferior a 50, el poder de compra pierde 1. Con empleo desde 60, el margen fiscal suma 1. Si el margen baja de 30, los servicios pierden 2. Con servicios por debajo de 40, la productividad pierde 1. Los efectos a dos años de las medidas firmadas en los dos últimos años quedan fuera del período. Con empleo inferior a 50 o servicios por debajo de 40, la seguridad pierde 1 por cada condición; con oferta educativa desde 60 suma 1. Seguridad pesa doble en la satisfacción. Por encima de 50, cada mejora rinde en proporción al margen que queda hasta 100. La deuda tiene un límite de ${debtLimit}: pasado ese punto, el faltante se emite y sube la inflación. La tasa de la deuda sube con la deuda. Con reservas por debajo de ${lowReserves} hay devaluación. Las mismas reglas valen para cualquier recorrido.</details>
  ${btn('Jugar otra vez','erase.showModal()')}`
 }
 
-const policyNote='Gabinetes ficticios. Los referentes orientan la comparación. Las medidas y sus efectos son hipótesis del juego.';
-function tagFor(i,j){
- const t=teams.find(t=>t[2][i]===String(j));
+const policyNote='Gabinetes ficticios. Milei y Kicillof aparecen como caricaturas y Vera es un personaje original. Los consejos los inventó el juego según cada escuela económica: no son declaraciones de las personas reales. Las medidas y sus efectos son hipótesis del juego.';
+// i: capítulo en la calle (col 2) o año en las cuentas (col 3).
+function tagFor(i,j,col=2){
+ const t=teams.find(t=>t[col][i]===String(j));
  return t[0]+([' · Milei',' · Kicillof',' · Sin partido'][teams.indexOf(t)])
 }
 function mode(){
- return '<label class="mode"><input type="checkbox" '+(blind?'checked':'')+' onchange="toggleBlind(this.checked)">Modo ciego · Ocultar las líneas políticas</label>'
+ return '<label class="mode"><input type="checkbox" '+(blind?'checked':'')+' onchange="toggleBlind(this.checked)">Modo ciego · Decidir sin escuchar a los asesores</label>'
+}
+// Las tres opciones de una firma. i: capítulo en la calle, año en las cuentas. Con los asesores a la vista, cada uno defiende la opción de su escuela.
+function choices(i,list,desk){
+ return (blind?'':'<div class="ref">Cada asesor defiende lo que haría su escuela. Son caricaturas con consejos inventados por el juego.</div>')+list.map((o,j)=>'<button class="option" aria-pressed="false" onclick="selectOption('+j+')"><b>'+'ABC'[j]+'</b><span>'+o[0]+(blind?'':advice(i,j,desk))+'</span></button>').join('')+'<div hidden id="confirm"></div>'
 }
 function toggleBlind(value){
  blind=value;
  if(phase==='setup')return;
- const prev=pick,f=fund;go(phase);if(prev>=0){selectOption(prev);fund=f;offer()}
+ const prev=pick;go(phase);if(prev>=0)selectOption(prev)
+ document.querySelector('.mode input')?.focus({preventScroll:true})
 }
-function render(){
+function render(moved){
  if(location.hash.startsWith('#estudio-'))history.replaceState(null,'',location.pathname+location.search);
  halt();comparing=false;
- stopTour();cursor=path.length;focusPlace=-1;
+ stopTour();cursor=closed();focusPlace=-1;
 
- const sim=simulate(path,plan),i=path.length-(phase==='effect'?1:0),chapter=chapters[i];
+ const started=!['cover','setup'].includes(phase),view=front||phase;
+ // sim: años cerrados con sus dos firmas. i: año en pantalla.
+ const sim=simulate(path.slice(0,plan.length),plan),i=plan.length-(phase==='effect'?1:0),chapter=chapters[sim.agenda[i]];
+ const before=sim.log.at(view==='effect'?-2:-1)?.state||base,start=`<div class="muted">Al comenzar el año</div>${gauge(happiness(before),happiness(sim.log.at(-2)?.state||base))}<details><summary>Los ocho indicadores</summary>${bars(before,sim.log.at(-1)?.delta||base.map(()=>0))}</details>`;
  let html='';
- if(phase==='cover')html=`<section class="cover"><div class="tag">Libro interactivo &nbsp; / &nbsp; 20 años de gobierno</div><h1>PRESIDENTE</h1><div class="sub">Elegí tu propia Argentina</div>${btn('Empezar la partida',"go('setup')")}<button class="run" onclick="compare()">Simular 20 años →</button><div class="labintro"><button onclick="lab(0)">Historia desde 1983 ↗</button><button onclick="lab(3)">Probar la combinación ↗</button></div><img class="art" src="art.svg" alt="Ilustración del Congreso y el Obelisco frente al río al atardecer"></section>`;
- else if(phase==='setup')html=`<small>Prólogo · Líneas políticas</small><h2>Hoy te entregan las llaves.</h2><img class="art" src="llaves.svg" alt="Una mano entrega las llaves de la casa de gobierno mientras Tadeo y Olivia miran" style="height:auto"><p>Durante veinte años vas a resolver una crisis por año. Tres gabinetes recibirán los mismos problemas. Podés ver sus propuestas al decidir o descubrirlas al final.</p><div class="setupbox">${teams.map(t=>'<div class="ref"><b>'+t[0]+'</b>'+t[1]+'</div>').join('')}<div class="muted">${policyNote}</div></div>${mode()}<label for="pref">¿A qué gabinete le confiarías el país hoy?</label><select id="pref"><option value="3">Prefiero no responder</option>${teams.map((t,i)=>'<option value="'+i+'">'+t[0]+'</option>').join('')}</select><div class="muted">Opcional. Se guarda solo en este navegador y no cambia el juego. Podés borrar la partida cuando quieras.</div>${btn('Asumir la presidencia',"pref=+document.querySelector('select').value;go('decision')")}`;
- else if(phase==='result')html=report(sim)+`<div class="muted">${policyNote}</div>${teams.map(t=>`<div class="ref"><b>${t[0]}</b>${t[1]}</div>`).join('')}`;
- else{
- const effect=phase==='effect',c=chapter[2][path[i]];
- html=`<small>Año ${i+1} de 20 · ${effect?'Acta de gobierno':'Decisión pendiente'}</small><h2>${chapter[0]}</h2>`;
- if(!effect)html+=`<p>${chapter[1]}</p>${mode()}${blind?"":"<div class=ref>Perfiles ficticios inspirados en corrientes políticas. Las medidas son inventadas.</div>"}${chapter[2].map((o,j)=>'<button class="option" aria-pressed="false" onclick="selectOption('+j+')"><b>'+'ABC'[j]+'</b><span>'+(blind?'':'<span class="party">'+tagFor(i,j)+'</span>')+o[0]+'</span></button>').join('')}<div hidden id="confirm">${btn('Firmar la medida','commit()')}</div><div class="muted">Al comenzar el año</div>${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}<details><summary>Los ocho indicadores</summary>${bars(sim.state,sim.log.at(-1)?.delta||base.map(()=>0))}</details>`;
- else html='<div class="intro">'+html+`<p>${c[3]}</p>${chat(i,path[i])}${moneyChat(sim.log[i].money,i)}</div><section class="outcome">
+ if(view==='cover')html=`<section class="cover"><div class="tag">Libro interactivo &nbsp; / &nbsp; 20 años de gobierno</div><h1>PRESIDENTE</h1><div class="sub">Elegí tu propia Argentina</div><p class="lead">Veinte años y dos firmas por año: una para el problema de la calle y otra para las cuentas. Escuchá a tus asesores o decidí a ciegas, y descubrí al final con qué gabinete coincidiste.</p>${started?btn(phase==='result'?'Ver mi informe final':'Continuar la partida · Año '+(plan.length+(phase==='effect'?0:1)),'resume()'):btn('Empezar la partida',"go('setup')")}<div class="labintro"><button onclick="lab(0)">Historia desde 1983 ↗</button><button onclick="lab(3)">Probar la combinación ↗</button></div><img class="art" src="art.svg" alt="Ilustración del Congreso y el Obelisco frente al río al atardecer"></section>`;
+ else if(view==='setup')html=`<small>Prólogo · Tus asesores</small><h2>Hoy te entregan las llaves.</h2><img class="art" src="llaves.svg" alt="Una mano entrega las llaves de la casa de gobierno mientras Tadeo y Olivia miran" style="height:auto"><p>Durante veinte años vas a firmar dos veces por año. La primera firma resuelve un problema de la calle. La segunda, uno de las cuentas. Los problemas de la calle no vienen en orden fijo: cada año llega el que más pide el país según tus indicadores. Lo que gastás en la calle llega a las cuentas, y lo que pasa con las cuentas vuelve a la calle.</p><p>Tres asesores te van a decir qué haría su escuela. Podés escucharlos antes de firmar o decidir a ciegas y descubrirlo al final.</p><div class="setupbox">${cabinet()}<div class="muted">${policyNote}</div></div>${mode()}<label for="pref">¿A qué gabinete le confiarías el país hoy?</label><select id="pref"><option value="3">Prefiero no responder</option>${teams.map((t,i)=>'<option value="'+i+'">'+t[0]+'</option>').join('')}</select><div class="muted">Opcional. Se guarda solo en este navegador y no cambia el juego. Podés borrar la partida cuando quieras.</div>${btn('Asumir la presidencia',"pref=+document.querySelector('select').value;go('decision')")}`;
+ else if(view==='result')html=report(sim)+`<div class="muted">${policyNote}</div>${cabinet()}`;
+ else if(view==='decision')html=`<small>Año ${i+1} de 20 · La calle · Primera firma</small><h2>${chapter[0]}</h2><p>${chapter[1]}</p>${whyLine(sim.why[i])}${mode()}${choices(sim.agenda[i],chapter[2])}${start}`;
+ else if(view==='macro'){
+ // Segunda firma: el problema de las cuentas, con lo que dejó la calle ya sumado.
+ const m=macro[i];
+ html=`<small>Año ${i+1} de 20 · Las cuentas · Segunda firma</small><h2>${m[0]}</h2><p>${m[1]}</p>${bridge(i,simulate(path,plan).money)}${mode()}${choices(i,m[3],true)}${start}`
+ }else{
+ const c=chapter[2][path[i]],d=macro[i][3][plan[i]],step=sim.log[i];
+ html=`<div class="intro"><small>Año ${i+1} de 20 · Acta de gobierno</small><h2>${chapter[0]}</h2><p>${c[3]}</p>${chat(step.c,path[i])}<small class="second">Las cuentas · ${macro[i][0]}</small><p>${d[2]}</p>${moneyChat(step.money,i)}</div><section class="outcome">
  ${gauge(happiness(sim.state),happiness(sim.log.at(-2)?.state||base))}${stability(sim.money)}
- ${bars(sim.state,sim.log[i].delta)}
- ${i===19?btn('Ver informe final',"go('result')"):btn('Pasar al año '+(i+2),"go('decision')")}
- <details><summary>Tu medida y sus efectos</summary>${blind?'Firmaste':tagFor(i,path[i])} · ${c[0]}${i>=2?'<div>Antecedente de hace dos años «'+chapters[i-2][0]+'».</div>':''}${audit(i,sim.log[i])}</details>
- <details><summary>${sim.money.balance<0?'Déficit':'Superávit'} · ${fmt(Math.abs(sim.money.balance))} billones de pesos</summary>${ledger(sim.money)}${method()}</details>${rubric}</section>`
+ ${bars(sim.state,step.delta)}
+ <details><summary>Tus dos firmas y sus efectos</summary><div><b>La calle</b> · ${blind?'':tagFor(step.c,path[i])+' · '}${c[0]}</div><div><b>Las cuentas</b> · ${blind?'':tagFor(i,plan[i],3)+' · '}${d[0]}</div>${i>=2?'<div>Antecedente de hace dos años «'+chapters[sim.agenda[i-2]][0]+'» y «'+macro[i-2][0]+'».</div>':''}${audit(i,step)}</details>
+ <details><summary>${sim.money.balance<0?'Déficit':'Superávit'} · ${fmt(Math.abs(sim.money.balance))} billones de pesos</summary>${ledger(sim.money)}${method()}</details>${rubric}</section><div class="next">${i===19?btn('Ver informe final',"go('result')"):btn('Pasar al año '+(i+2),"go('decision')")}</div>`
  }
- const playing=['decision','effect','result'].includes(phase);
+ const playing=['decision','macro','effect','result'].includes(view);
  const panel='<section class="panel">'+html+'</section>';
- app.innerHTML=playing?`<div class="game ${phase}"><aside><div id="town"></div></aside>${panel}</div>`:phase==='cover'?html:panel;
+ app.innerHTML=playing?`<div class="game ${view}"><aside><div id="town"></div></aside>${panel}</div>`:view==='cover'?html:panel;
  if(playing)paint();
- scrollTo(0,0)
+ if(view==='result')paintCard();
+ scrollTo(0,0);land(moved)
 }
 
 function route(){
  const match=location.hash.match(/^#estudio-([0-3])$/)
- if(match)lab(+match[1]);else render()
+ if(match)return lab(+match[1]);
+ const v=history.state?.v,started=!['cover','setup'].includes(phase);
+ if(v==='compare')return compare(year);
+ // Con la partida empezada, volver a la portada o al prólogo muestra la portada con «Continuar».
+ if(started)front=v==='cover'||v==='setup'?'cover':'';
+ else{front='';phase=v==='setup'?'setup':'cover'}
+ render(ready)
 }
-window.addEventListener('hashchange',route);
-route()
+// popstate y hashchange pueden llegar juntos: se atienden una sola vez.
+let queued=false;
+function navigate(){if(!queued){queued=true;setTimeout(()=>{queued=false;route()})}}
+window.addEventListener('hashchange',navigate);
+window.addEventListener('popstate',navigate);
+if(!location.hash)history.replaceState({v:phase==='cover'?'cover':'game'},'');
+route();ready=true

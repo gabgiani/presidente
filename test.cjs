@@ -1,21 +1,27 @@
 const assert=require('node:assert/strict');
 eval(require('fs').readFileSync('docs/model.js','utf8')+`
-for(let i=0;i<20;i++)assert.equal(new Set(teams.map(t=>t[2][i])).size,3);
-for(let t of teams)assert.equal(matches(t[2],t),20);
+// Los tres gabinetes proponen opciones distintas en cada capítulo de la calle y en cada año de las cuentas.
+for(const [col,n] of [[2,chapters.length],[3,20]]){for(const t of teams)assert.equal(t[col].length,n);for(let i=0;i<n;i++)assert.equal(new Set(teams.map(t=>t[col][i])).size,3)}
+for(let t of teams){assert.equal(matches(simulate(t,t[3]),t),20);assert.equal(deskMatches(t[3],t),20)}
+assert.equal(macro.length,20);
+for(const m of macro){assert.equal(m[3].length,3);for(const [text,fx,after] of m[3]){assert(text&&after);for(const k of Object.keys(fx))assert(['f','f2','i','r','p','hold','d','pay','fin'].includes(k),k)}}
+// Los efectos que vuelven a los dos años no caben en los dos últimos.
+for(const m of macro.slice(18))for(const [,fx] of m[3])assert(!fx.f2&&!fx.hold);
 assert.deepEqual(simulate('000').log[2].delay,[3,0,0,1,3,1,1,0]);
 for(let n=0;n<3**10;n++){
  const p=n.toString(3).padStart(10,'0'),s=simulate(p);
- assert.equal(teams.reduce((a,t)=>a+matches(p,t),0),10);
+ assert.equal(teams.reduce((a,t)=>a+matches(s,t),0),10);
  assert.deepEqual(s.state,simulate(p).state);
  for(const step of s.log)assert(step.state.every(x=>Number.isFinite(x)&&x>=0&&x<=100));
 }
 console.log('59049 recorridos verificados');`)
 eval(require('fs').readFileSync('docs/model.js','utf8')+`
-for(const p of ['0000000000','1111111111','2222222222',...teams.map(t=>t[2])]){
- for(const plan of ['0000000000','1111111111','2222222222','3333333333','0123012301']){
+for(const p of ['00000000000000000000','11111111111111111111','22222222222222222222',...automatic().map(s=>s.path)]){
+ for(const plan of ['','00000000000000000000','11111111111111111111','22222222222222222222','01201201201201201201',...teams.map(t=>t[3])]){
  let prev=initialBudget;
- for(const {money:m} of simulate(p.padEnd(20,p[0]),plan.repeat(2)).log){
- assert.equal(round(prev.debt+m.loan-m.pay),m.debt);
+ for(const {money:m} of simulate(p,plan).log){
+ assert.equal(round(prev.debt+m.loan-m.pay+m.swap),m.debt);
+ assert(m.debt<=debtLimit||m.debt<=prev.debt);
  assert.equal(round(m.balance+m.tax+m.print+m.loan+m.draw-m.pay-m.save),0);
  assert.equal(round(prev.cash-m.draw+m.save),m.cash);
  assert.equal(prev.fx+m.fxFlow,m.fx);
@@ -24,44 +30,68 @@ for(const p of ['0000000000','1111111111','2222222222',...teams.map(t=>t[2])]){
  }
  }
 }
-const a=simulate('00','00').money,b=simulate('00','01').money;
-assert(a.debt>b.debt&&b.rate>a.rate&&a.fx===b.fx);
+// Año 1: el presupuesto expansivo con emisión deja más inflación y menos deuda que el déficit cero con deuda.
+const zero=teams[0][3][0],print=teams[1][3][0],a=simulate('2',zero).money,b=simulate('2',print).money;
+assert(b.print>0&&b.rate>a.rate&&b.debt<=a.debt&&a.fx===b.fx);
+// Sin segunda firma solo corre el evento del año.
+assert.equal(simulate('0').money.k,-1);
+// La tasa sube con la deuda y las reservas críticas devalúan.
+assert(creditRate(360)>creditRate(300)&&creditRate(300)===4&&creditRate(0)===3);
+assert.equal(budget({...initialBudget,fx:lowReserves-1},0,0,0,base,base.map(()=>0)).deval,3);
 console.log('Cuentas conciliadas',a.debt,b.debt,a.rate,b.rate)`)
 eval(require('fs').readFileSync('docs/model.js','utf8')+`
 assert.equal(happiness(base),51);
-for(let r=0;r<4;r++)for(const [j,s] of automatic(r).entries()){
-assert.deepEqual(s,simulate(teams[j][2],String(r).repeat(20)));
+for(const [j,s] of automatic().entries()){const r='G';
+// Un gabinete que sigue su guion firma lo mismo que una partida con esas firmas.
+assert.deepEqual(s,simulate(s.path,teams[j][3]));
 assert.equal(s.log.length,20);
 const scores=s.log.map(a=>happiness(a.state));
 console.log(r,j,scores.join(','));
 assert(scores.every(v=>v>=0&&v<=100));
 }`)
 eval(require('fs').readFileSync('docs/model.js','utf8')+`
-assert.equal(chapters.length,20);
-for (const c of chapters)for(const [,impact,delay] of c[2]){
- assert.equal(impact.length,8);
+assert.equal(chapters.length,40);
+assert.equal(topics.length,chapters.length);assert.equal(flows.length,chapters.length);
+for (const c of chapters){assert.equal(c[2].length,3);for(const [text,impact,delay,after] of c[2]){
+ assert(text&&after);assert.equal(impact.length,8);
  if(delay)assert.equal(delay.length,8);
-}
+}}
+for(const [n,kind] of topics)assert(n>=0&&n<8&&Math.abs(kind)===1);
+for(const row of flows)assert.equal(row.length,3);
+// La agenda: hitos en su año, ningún capítulo repetido, ningún indicador dos años seguidos y ningún problema con su indicador alto mientras quede otra cosa.
+let calm=0,turns=0;
 let seed=537;
 function random(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n}
 for(let i=0;i<5000;i++){
  let path='',plan='';
- for(let j=0;j<20;j++){path+=random(3);plan+=random(4)}
+ for(let j=0;j<20;j++){path+=random(3);plan+=random(3)}
  const s=simulate(path,plan);
  assert.deepEqual(s.log.slice(0,10),simulate(path.slice(0,10),plan.slice(0,10)).log);
- assert.equal(teams.reduce((a,t)=>a+matches(path,t),0),20);
+ assert.equal(teams.reduce((a,t)=>a+matches(s,t)+deskMatches(plan,t),0),40);
+ assert.equal(s.path,path);assert.equal(s.agenda.length,20);assert.equal(new Set(s.agenda).size,20);
+ for(const [y,c] of Object.entries(fixed))assert.equal(s.agenda[y],c);
+ s.agenda.forEach((c,y)=>{const w=s.why[y];
+  if(y&&fixed[y]===undefined&&fixed[y-1]===undefined)assert.notEqual(topics[c][0],topics[s.agenda[y-1]][0]);
+  if(!w)return;turns++;
+  assert.equal(w.v,(y?s.log[y-1].state:base)[w.n]);
+  if(w.kind>0&&w.v>=60)calm++;
+ });
  for(const step of s.log){
  assert(step.state.every(x=>Number.isFinite(x)&&x>=0&&x<=100));
  assert(step.money.fx>=0&&step.money.cash>=0&&Number.isFinite(step.money.debt));
  }
 }
-console.log('5000 partidas de 20 años y continuidad verificadas')`)
+// Con capítulos de sobra, un problema casi nunca llega con su indicador alto.
+assert(calm/turns<.005,calm/turns);
+// El próximo capítulo se conoce antes de firmarlo y no cambia al firmar.
+for(const p of ['','0','021','1202120']){const a=simulate(p,p).agenda;assert.equal(a.length,p.length+1);assert.deepEqual(simulate(p+'1',p+'1').agenda.slice(0,p.length+1),a)}
+console.log('5000 partidas de 20 años, continuidad y agenda verificadas',(100*calm/turns).toFixed(2)+'% de problemas con indicador alto')`)
 eval(require('fs').readFileSync('docs/model.js','utf8')+`
 const archive=require('./docs/argentina.json'),analysis=require('./docs/results.json');
 assert.equal(Object.keys(archive.series).length,34);
 assert.equal(Object.values(archive.series).reduce((n,s)=>n+Object.keys(s.data).length,0),885);
 for(const m of analysis.modes){
- const s=simulate(m.best.p,'2'.repeat(20),m);
+ const s=simulate(m.best.p,m.best.q,m);
  assert.equal(Math.min(...s.state.map((v,i)=>v-base[i])),m.best.minimum);
  assert.equal(s.money.debt,m.best.debt);
  assert.equal(happiness(s.state),m.best.avg);
@@ -86,3 +116,24 @@ for(const n of [4,5]){
 assert.deepEqual(pairs.windows.GBR.map(r=>r[0]),[-10,-9.3,-7.4]);
 assert.deepEqual(pairs.calendar.ARG,pairs.windows.ARG);
 console.log('Comparación internacional verificada')
+// Ranking: descarta filas inválidas y ordena sostenibles primero, sin confiar en puntajes enviados.
+eval(require('fs').readFileSync('docs/model.js','utf8')+require('fs').readFileSync('docs/ranking.js','utf8').replace(/if\(rankingOn\(\)\)document.*\n/,'')+`
+const debt='0'.repeat(20),rows=automatic().map((s,i)=>({id:i+1,name:i,path:s.path,plan:debt}));
+const out=rankRows([...rows,{id:9,name:1,path:'<b>',plan:debt},{id:10,name:99999,path:rows[0].path,plan:debt}]);
+assert.equal(out.length,3);
+for(let i=1;i<out.length;i++)assert(out[i-1].ok>out[i].ok||out[i-1].ok===out[i].ok&&out[i-1].score>=out[i].score);
+assert.equal(new Set(Array.from({length:40000},(_,n)=>nickname(n))).size,40000);
+assert(!rankingOn());
+console.log('Ranking verificado');`)
+// Compartir: cada resultado posible tiene su página con el puntaje en el título y la imagen de su nivel.
+eval(require('fs').readFileSync('docs/share.js','utf8')+`
+const fs=require('fs');
+assert.deepEqual([100,68,67,63,62,57,56,51,50,0].map(tierOf),[0,0,1,1,2,2,3,3,4,4]);
+for(let s=0;s<=100;s++)for(const ok of [true,false]){
+ const html=fs.readFileSync('docs/'+sharePage(s,ok),'utf8');
+ assert(html.includes('con '+s+'/100')&&html.includes('/'+tierImage(s,ok))&&html.includes(verdict(ok)));
+ assert(fs.existsSync('docs/'+tierImage(s,ok)));
+}
+assert.equal(fs.readdirSync('docs/r').length,212);
+assert(!shareText(64,true).includes('undefined'));
+console.log('Compartir verificado');`)
