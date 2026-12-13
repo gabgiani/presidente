@@ -166,3 +166,14 @@ El juego ocupa el alto de la ventana y la página no se desplaza, como el panel 
 Después de firmar, Tadeo y Olivia entran desde los costados con globos de historieta, los dos diarios llegan girando y el resto se reparte en pestañas: Diarios, El país y Las cuentas. El informe final también usa pestañas. Las animaciones se apagan si el sistema pide menos movimiento.
 
 Límites: Evidencia y el comparador siguen siendo páginas largas. Las pestañas con mucho contenido se desplazan por dentro. En pantallas de menos de 540 px de alto vuelve el desplazamiento normal.
+
+## Versión 0.14 · Términos y filtro de Vera
+
+Antes de jugar se muestra una pantalla de términos (docs/terms.js) con una caricatura de Carlos Menem. Se acepta una vez por navegador.
+
+En modo ciego las propuestas son proyectos sellados A, B y C, y el modo se elige con un selector.
+
+Vera tiene un filtro: medida ya probada, que la caja pueda pagar y que se pueda revertir. «Probado» sale de las fuentes; «Se paga» significa que no es la más cara de las tres; «Reversible» es un juicio editorial (docs/decision.js). De sus 60 medidas, 47 pasan las tres; 6 fallan en caja y 7 en reversibilidad. No se cambiaron medidas ni efectos.
+
+Se agregaron fuentes a las 46 medidas de Vera que no tenían. Muchas son análogas y cada una dice qué parte sigue siendo supuesto. Las que rigieron en Argentina figuran como «Se aplicó en Argentina», no como «Lo hizo».
+

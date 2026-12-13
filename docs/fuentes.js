@@ -8,6 +8,7 @@ const levels={
  A:['Lo hizo un gobierno afín','De su misma corriente, sin que el asesor lo decidiera.'],
  O:['Lo hizo otro país','Experiencia comparada.'],
  R:['Lo respalda un estudio u organismo','Evidencia o recomendación externa.'],
+ T:['Se aplicó en Argentina','Una política que rigió en el país. No es mérito ni culpa del asesor.'],
  S:['Supuesto del juego','Sin respaldo verificado. Es una hipótesis nuestra.']
 };
 const AR='https://www.argentina.gob.ar/normativa/nacional/',BO='https://www.boletinoficial.gob.ar/detalleAviso/primera/',GBA='https://www.gba.gob.ar/',IL='https://servicios.infoleg.gob.ar/infolegInternet/';
@@ -202,11 +203,11 @@ const groundsStreet=[{
  10:['R','Las tutorías muestran buenos resultados en estudios experimentales.','tutorias'],
  12:['R','Patrullar los puntos calientes reduce el delito según una revisión de estudios.','puntos'],
  20:['O','El monotributo de Uruguay acompañó una baja de la informalidad.','monotax'],
- 26:['H','Argentina ya aplica una tarifa social en la tarjeta SUBE.','sube'],
- 31:['H','Argentina probó una baja gradual de retenciones en 2016; el premio por vender más es supuesto del juego.','gradual'],
+ 26:['T','Argentina ya aplica una tarifa social en la tarjeta SUBE.','sube'],
+ 31:['T','Argentina probó una baja gradual de retenciones en 2016; el premio por vender más es supuesto del juego.','gradual'],
  32:['O','Noruega combina empresas y participación estatal en el petróleo.','noruega'],
- 35:['H','Argentina ya bloquea celulares robados por su código. Las autopartes son otra historia.','imei'],
- 36:['H','Desde 2000 los hospitales pueden cobrar a obras sociales y prepagas; los convenios entre provincias son supuesto del juego.','obrassoc']
+ 35:['T','Argentina ya bloquea celulares robados por su código. Las autopartes son otra historia.','imei'],
+ 36:['T','Desde 2000 los hospitales pueden cobrar a obras sociales y prepagas; los convenios entre provincias son supuesto del juego.','obrassoc']
 }];
 const groundsDesk=[{
  0:['H','Su gobierno llevó las cuentas a superávit en 2024.','superavit'],
@@ -252,7 +253,7 @@ const groundsDesk=[{
  19:['S','No encontramos un antecedente verificado de este bono de cierre.']
 },{
  9:['O','Chile guarda parte de los años buenos en un fondo.','chile'],
- 13:['H','Argentina segmentó los subsidios según ingresos en 2022.','segmenta'],
+ 13:['T','Argentina segmentó los subsidios según ingresos en 2022.','segmenta'],
  8:['O','Colombia usó minidevaluaciones durante décadas.','minidev']
 }];
 // Autores y textos que cada línea reivindica o que la describen. Sirven para leer las ideas, no para probar una medida puntual.
@@ -273,3 +274,54 @@ function groundLine(j,i,desk){
 function grounding(i,desk){
  return `<details class="grounds"><summary>¿En qué se basa cada asesor?</summary><div class="muted">Los consejos son inventados. Las fuentes muestran qué hizo, propuso o sostiene cada línea, y no predicen qué haría la persona.</div>${[0,1,2].map(j=>groundLine(j,i,desk)).join('')}</details>`
 }
+
+// Vera: medidas con antecedente, buscadas el 13/12/2026 para su filtro. Clave: C = capítulo de la calle, M = año de las cuentas.
+const veraFound={
+C0:['T','El BICE lanzó en 2023 líneas para que las pymes compren bienes de capital y modernicen plantas. Exigirlo a cambio es supuesto.','Ámbito: nuevas líneas del BICE, 2023','https://www.ambito.com/c5744418'],
+C2:['O','En Luisiana, tras Katrina, repararon un tramo del puente, después el otro y licitaron el reemplazo. Licitar por etapas es supuesto.','Puentes de la I-10 en Luisiana','https://www.constructionequipmentguide.com/two-way-traffic-returns-to-pontchartrains-twin-spans/6214'],
+C3:['O','Australia lleva médicos en avión a zonas remotas y atiende consultas telefónicas las 24 horas.','Royal Flying Doctor Service','https://www.flyingdoctor.org.au/wa/what-we-do/'],
+C4:['O','Chile bonifica obras de riego a organizaciones de pequeños regantes (Ley 18.450). Que sean cooperativas es supuesto.','Chile: ley de fomento al riego','https://www.cepal.org/sites/default/files/events/files/presentacion_cnr.pdf'],
+C7:['O','En el puerto de Los Ángeles la empresa y el sindicato pactaron reconversión antes de automatizar. Los retiros son supuesto.','Acuerdo portuario APMT-ILWU','https://www.freightwaves.com/news/apmt-ilwu-strike-la-retraining-deal'],
+C8:['T','En 2019 se reprogramaron pagos de deuda de corto plazo (decreto 596). La mitad y el recorte administrativo son supuestos.','Decreto 596/2019','https://www.boletinoficial.gob.ar/detalleAviso/primera/214659/20190829'],
+C9:['O','Chile licitó un centro de investigación del litio financiado con aportes del sector. El apoyo a proveedores es supuesto.','Chile: centro del litio','https://www.mch.cl/corfo-lanza-licitacion-del-centro-del-litio-deja-suspenso-aporte-albemarle/'],
+C11:['T','Mendoza reintegra hasta la mitad de la certificación para exportar y la empresa paga el resto.','Mendoza: certificar con IRAM','https://www.mendoza.gov.ar/prensa/pymes-exportadoras-podran-certificar-con-iram-y-financiarse-con-pymexporta/'],
+C13:['O','En Iowa el Estado, los ferrocarriles y los cargadores de granos pagaron juntos la reparación de ramales.','Ramales de Iowa, 1974-2005','https://journals3.library.oregonstate.edu/trforum/article/download/5026/6746/9446'],
+C14:['O','Chile paga la especialización médica a cambio de trabajar después en la salud pública. Extenderlo es supuesto.','Chile: formación de especialistas','https://www.dipres.gob.cl/597/articles-141233_r_ejecutivo_institucional.pdf'],
+C15:['T','Mendoza dio aportes a pymes para ferias, viajes y rondas en el exterior. No respondía a una caída mundial.','Mendoza: aportes Pymexporta','https://www.mendoza.gov.ar/prensa/mas-de-30-pymes-mendocinas-obtuvieron-aportes-para-su-promocion-en-el-exterior/'],
+C16:['O','El estado de Georgia (EE. UU.) subvenciona baterías en escuelas e instalaciones críticas. Los parques industriales son supuesto.','Georgia: resiliencia energética','https://gefa.georgia.gov/node/14551'],
+C17:['O','Uruguay cofinancia capacitación para exportar servicios. El foco bilingüe y las mentorías son supuestos.','Uruguay XXI: Finishing Schools','https://www.uruguayxxi.gub.uy/en/invest/finishing-schools/'],
+C18:['R','La Comisión Europea propuso escáneres en puertos e investigaciones financieras contra el narcotráfico.','Hoja de ruta europea antidrogas','https://ireland.representation.ec.europa.eu/news-and-events/news/commission-sets-out-new-eu-roadmap-priority-measures-fight-organised-crime-and-drug-trafficking-2023-10-18_en'],
+C19:['O','Costa Rica da fondos para capacitar personal de empresas exportadoras. Limitarlo a pymes es supuesto.','PROCOMER: talento humano','https://procomer.com/wp-content/uploads/2025/12/BBOO-incentivo-Empresas-Exportadoras.pdf'],
+C21:['T','El régimen de Crédito Fiscal financia cursos cortos diseñados a pedido de la empresa o cooperativa.','Crédito Fiscal para formación, 2024','https://argentina.gob.ar/sites/default/files/presentacion_credito_fiscal_convocatoria_2024_0.pdf'],
+C22:['T','La ley 27.253 (2016) devolvió IVA de compras con débito a jubilados de la mínima, AUH y otros, con tope.','Ley 27.253, reintegro del IVA','https://biblioteca.afip.gob.ar/dcp/LEY_C_027253_2016_06_08'],
+C23:['R','CIPPEC propone limitar al mínimo los regímenes especiales. Que con eso se pague la suba de las mínimas es supuesto.','CIPPEC: regímenes especiales','https://www.cippec.org/wp-content/uploads/2025/12/regimenes-especiales-DPP251-1.pdf'],
+C24:['T','La ley 27.271 creó ahorro y crédito hipotecario en UVI para alentar el ahorro en pesos y la vivienda.','Ley 27.271, ahorro para la vivienda','https://biblioteca.afip.gob.ar/dcp/LEY_C_027271_2016_09_01'],
+C25:['T','AySA hizo redes de agua con cooperativas locales, con apoyo técnico (Agua Más Trabajo). La entrega de materiales es supuesto.','Ficha institucional de AySA','https://www.argentina.gob.ar/sites/default/files/onedrive_1_24-11-2022/2.%20AySA/Ficha%20Institucional%20-%20AySA%20.pdf'],
+C27:['T','El decreto 971/2024 llevó autorizaciones a una plataforma digital, con aprobación si vence el plazo. No unifica todos los trámites.','Decreto 971/2024','https://www.argentina.gob.ar/normativa/nacional/norma-405911/texto'],
+C28:['T','Río Negro garantiza con un fondo público el leasing de las pymes. Que valga con cualquier proveedor es supuesto.','Río Negro: líneas garantizadas','https://rionegro.gov.ar/programa/543/lineas-garantizadas-para-tu-pyme'],
+C29:['T','Mendoza ofrece bachillerato con certificación profesional y tutora a chicos en riesgo de dejar. No es un título intermedio.','Mendoza: bachiller con formación','https://www.mendoza.gov.ar/prensa/bachiller-con-formacion-profesional-un-espacio-que-genera-oportunidades/'],
+C30:['T','El programa Puentes lleva carreras a centros locales, también a distancia. Usar solo edificios existentes es supuesto.','Provincia de Buenos Aires: Puentes','https://www.gba.gob.ar/rrii/noticias/nuevos_centros_universitarios_para_el_programa_puentes'],
+C33:['O','Georgia (el país) subió mucho los sueldos policiales y reforzó controles. La oficina de asuntos internos es supuesto.','Reforma policial en Georgia','https://www.bsg.ox.ac.uk/sites/default/files/Osmanov%2C%20Police%20Reform%20in%20Georgia-1.pdf'],
+C34:['R','El subcomité de la ONU contra la tortura recomendó a Argentina penas alternativas y las vincula con menos reincidencia.','ONU: informe de visita a Argentina','https://argentina.gob.ar/sites/default/files/informe_resultados_visita_spt.pdf'],
+C37:['O','Uruguay aplicó policía comunitaria y evaluó tres proyectos, con baja del delito.','Uruguay: informe del Ministerio del Interior','https://www.gub.uy/ministerio-interior/sites/ministerio-interior/files/2024-03/Subsecretaria_Resumen%20Informe%20Final%203785.1_08Feb.pdf'],
+C38:['O','En Uruguay la exoneración de impuesto a la renta crece con el empleo y las exportaciones del proyecto.','Uruguay: decreto 268/020','https://impo.com.uy/bases/decretos/268-2020'],
+C39:['T','La ley 25.152 creó un fondo anticíclico con parte del superávit. La mitad exacta y la inversión del resto son supuestos.','Ley 25.152, fondo anticíclico','https://biblioteca.afip.gob.ar/dcp/LEY_C_025152_1999_08_25'],
+M0:['T','Desde fines de 2015 se hizo un ajuste gradual financiado en los mercados. El bono a tasa fija es supuesto.','Banco de España: Argentina 2018','https://www.bde.es/f/webbde/SES/Secciones/Publicaciones/InformesBoletinesRevistas/ArticulosAnaliticos/2018/T4/descargar/Fich/beaa1804-art31.pdf'],
+M1:['T','En 1973 el Estado, los sindicatos y las empresas pactaron salarios y precios por dos años. Las metas anuales son supuesto.','El Pacto Social de 1973','https://www.cambridge.org/core/journals/world-politics/article/abs/social-pact-as-antiinflationary-policy-the-argentine-experience-since-1973/A1107A0125EE26F7B6AB970413381FE4'],
+M2:['T','En 2023 se pagó una suma fija por la mayor inflación, absorbible en paritarias. No garantizaba empatarla.','Decreto 438/2023','https://www.argentina.gob.ar/normativa/nacional/norma-389071/texto'],
+M3:['T','En 2018 el Banco Central vendió reservas para frenar la suba del dólar. La fuente no muestra que así se calmara.','BCRA: informe anual 2018','https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/inf2018.pdf'],
+M4:['T','En 2022 se exigió a grandes empresas un pago a cuenta extraordinario de Ganancias. El motivo no fue una sequía.','Resolución AFIP 5248/2022','https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-5248-2022-369721/texto'],
+M5:['R','El FMI ofrece un préstamo rápido, chico y sin condiciones posteriores, a veces con acciones previas.','FMI: Instrumento de Financiamiento Rápido','https://www.imf.org/-/media/files/factsheets/english/2025/factsheetthe-rapid-financing-instrument-rfi2025final.pdf'],
+M6:['R','La OCDE recomendó atar las jubilaciones a los precios e igualar la edad de retiro de las mujeres a la de los hombres.','OCDE: estudio sobre Argentina 2017','https://www.oecd.org/content/dam/oecd/en/publications/reports/2017/07/oecd-economic-surveys-argentina-2017_g1g7c94c/eco_surveys-arg-2017-en.pdf'],
+M7:['T','En 2001 el megacanje cambió bonos por otros más largos, con intereses más altos.','FMI: evaluación de Argentina 1991-2001','https://ieo.imf.org/-/media/IEO/Files/evaluations/completed/07-28-2004-report-on-the-evaluation-of-the-role-of-the-imf-in-argentina-1991-2001/07292004report.ashx'],
+M10:['T','En 2002 la Nación prestó a las provincias a cambio de metas fiscales. No exigía equilibrio pleno.','Decreto 2263/2002','https://www.argentina.gob.ar/normativa/nacional/decreto-2263-2002-79440/texto'],
+M11:['T','La Carta Orgánica permite al Banco Central adelantar fondos con garantías a bancos sin liquidez. Es la norma, no un caso.','BCRA: Carta Orgánica','https://www.bcra.gob.ar/carta-organica/'],
+M12:['T','La reforma de 2017 se propuso simplificar tributos y reducir la evasión. La fuente no prueba que lo lograra.','Proyecto de reforma tributaria 2017','https://www.argentina.gob.ar/sites/default/files/proyecto_de_ley_reforma.pdf'],
+M14:['T','En 2005 el Banco Central compró dólares y absorbió los pesos con letras.','BCRA: informe monetario 2005','https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/bol0805.pdf'],
+M15:['R','El FMI recomendó en 2008 un estímulo fiscal donde hubiera margen; lo pedía grande y duradero, no acotado.','FMI: política fiscal en la crisis','https://www.imf.org/external/pubs/ft/spn/2008/spn0801.pdf'],
+M16:['O','Colombia permitió vender a privados hasta el 20 % de su petrolera estatal. Las metas son supuesto.','Colombia: ley 1118 de 2006','https://normas.cra.gov.co/gestor/docs/ley_1118_2006.htm'],
+M17:['T','En 2023 hubo canjes voluntarios de deuda en pesos que alargaron los vencimientos.','Economía: mercado de deuda local','https://www.argentina.gob.ar/economia/hitos/fortalecimiento-del-mercado-de-deuda-local'],
+M18:['O','Chile dio autonomía a su Banco Central en 1989, que después adoptó metas de inflación.','Banco Central de Chile','https://www.bcentral.cl/documents/33528/133301/chile_monetary_policy.pdf'],
+M19:['T','La ley 25.152 creó un fondo para las caídas del ciclo. No fija que sea en dólares ni que se deje al irse.','Ley 25.152, fondo anticíclico','https://biblioteca.afip.gob.ar/dcp/LEY_C_025152_1999_08_25']
+};
+for(const [id,[level,why,title,url]] of Object.entries(veraFound)){sources['vera'+id]=[title,url];(id[0]==='M'?groundsDesk:groundsStreet)[2][+id.slice(1)]=[level,why,'vera'+id]}

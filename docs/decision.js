@@ -24,14 +24,17 @@ function turn(){
  const item=desk?macro[c]:chapters[c];
  return {desk,year,c,sim,title:item[0],scene:item[1],options:desk?item[3]:item[2],kicker:`Año ${year+1} de 20 · ${desk?'Las cuentas · Segunda firma':'La calle · Primera firma'}`}
 }
+// En modo ciego cada propuesta es un proyecto sellado: el color va por posición y no delata al asesor.
+function sealed(j){return `<span class="who sealed s${j}"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="sheet" d="M14 5h27l11 11v43H14z"/><path class="fold" d="M41 5v11h11"/><path class="lines" d="M21 22h20M21 29h24M21 36h14"/><circle class="seal" cx="42" cy="46" r="13"/><text x="42" y="51.5">${'ABC'[j]}</text></svg><b>Proyecto ${'ABC'[j]}</b></span>`}
+function tint(j){return blind?` s${j}`:''}
 function who(t,j){
- if(blind)return `<span class="letter">${'ABC'[j]}</span>`;
+ if(blind)return sealed(j);
  return `<span class="who">${advisers[adviserOf(t.c,j,t.desk)][2]}<b>${advisers[adviserOf(t.c,j,t.desk)][0]}</b></span>`
 }
 // Las tres tarjetas de la página.
 function choices(){
  const t=turn();
- return `<h3 class="ask">¿Qué hacés?</h3><div class="cards">${t.options.map((o,j)=>`<button class="card" onclick="openDecision(${j})">${who(t,j)}<span class="deal">${o[0]}</span><span class="go" aria-hidden="true">›</span></button>`).join('')}</div>${mode()}`
+ return `<h3 class="ask">¿Qué hacés?</h3><div class="cards">${t.options.map((o,j)=>`<button class="card${tint(j)}" onclick="openDecision(${j})">${who(t,j)}<span class="deal">${o[0]}</span><span class="go" aria-hidden="true">›</span></button>`).join('')}</div>${mode()}`
 }
 // Flechas de lo que mueve una medida.
 function moves(title,list,empty){
@@ -54,7 +57,7 @@ function openDecision(j=-1){
  box.innerHTML=`<div class="decidehead"><div><small>${t.kicker}</small><h3 id="decidetitle" tabindex="-1" autofocus>${t.title}</h3><p>${t.scene}</p></div><button class="shut" onclick="decide.close()">✕ Mirar la ciudad</button></div>
  <p class="hint">Tocá una propuesta para ver qué pasaría. Podés probar las tres antes de firmar.</p>
  <div class="tabs">${t.options.map((o,k)=>`<button aria-pressed="false" onclick="peek(${k})">${who(t,k)}</button>`).join('')}</div>
- <div class="columns">${t.options.map((o,k)=>`<article class="column"><button class="option" aria-pressed="false" onclick="selectOption(${k})">${who(t,k)}<span class="deal">${o[0]}</span>${blind?'':`<span class="quote">«${(t.desk?deskCounsel:counsel)[adviserOf(t.c,k,t.desk)][t.c]}»</span>`}<span class="try">Ver qué pasaría</span></button>${blind?'':basis(t,k)}</article>`).join('')}</div>
+ <div class="columns">${t.options.map((o,k)=>`<article class="column${tint(k)}"><button class="option" aria-pressed="false" onclick="selectOption(${k})">${who(t,k)}<span class="deal">${o[0]}</span>${blind?'':`<span class="quote">«${(t.desk?deskCounsel:counsel)[adviserOf(t.c,k,t.desk)][t.c]}»</span>`}<span class="try">Ver qué pasaría →</span></button>${blind?'':basis(t,k)}</article>`).join('')}</div>
  <button class="back" onclick="openDecision()">← Ver las tres propuestas</button><div id="preview" aria-live="polite"></div>${mode()}${blind?'':'<p class="muted">Caricaturas y consejos inventados por el juego. Las fuentes muestran qué hizo, propuso o sostiene cada línea; no predicen qué haría la persona.</p>'}
  <div id="confirm" hidden></div>`;
  box.classList.remove('seeing');pick=-1;
@@ -68,10 +71,19 @@ function peek(j){
  if(box.classList.contains('seeing'))return selectOption(j);
  box.querySelectorAll('.column').forEach((c,k)=>c.classList.toggle('peeked',j===k))
 }
+// El filtro de Vera: probado en algún lado, que la caja lo pueda pagar y que se pueda revertir.
+// «Probado» sale de las fuentes y «Se paga» de los números del juego; cuánto cuesta revertir es un juicio editorial.
+const hardToUndo={street:[32,38],desk:[6,7,16,17,18]};
+function filterOf(c,desk){
+ const options=desk?macro[c][3]:chapters[c][2],own=+teams[2][desk?3:2][c];
+ const money=options.map(o=>desk?o[1].f||0:o[1][3]||0),others=money.filter((v,k)=>k!==own);
+ return [['Probado',ground(2,c,desk).level!=='S'],['Se paga',!others.every(v=>money[own]<v)],['Reversible',!hardToUndo[desk?'desk':'street'].includes(c)]]
+}
+function filterLine(c,desk){return `<p class="criteria"><b>Su filtro</b>${filterOf(c,desk).map(([name,ok])=>`<span class="${ok?'yes':'no'}">${ok?'✓':'✗'} ${name}</span>`).join('')}</p>`}
 // El respaldo va pegado a cada asesor, sin desplegables.
 function basis(t,j){
- const g=ground(adviserOf(t.c,j,t.desk),t.c,t.desk);
- return `<div class="basis"><h4>En qué se basa</h4><span class="level ${g.level}">${g.label}</span><p>${g.why}</p>${g.source?`<a href="${g.source[1]}" target="_blank" rel="noopener noreferrer">${g.source[0]} ↗</a>`:''}</div>`
+ const who=adviserOf(t.c,j,t.desk),g=ground(who,t.c,t.desk);
+ return `<div class="basis">${who===2?filterLine(t.c,t.desk):''}<h4>En qué se basa</h4><span class="level ${g.level}">${g.label}</span><p>${g.why}</p>${g.source?`<a href="${g.source[1]}" target="_blank" rel="noopener noreferrer">${g.source[0]} ↗</a>`:''}</div>`
 }
 function selectOption(j){
  const t=turn(),box=document.querySelector('#decide');
@@ -83,6 +95,6 @@ function selectOption(j){
  box.querySelector('#preview').innerHTML=`<h3>Si elegís: ${t.options[j][0]}</h3>${preview(t,j)}`;
  const bar=box.querySelector('#confirm');
  bar.hidden=false;
- bar.innerHTML=`<span>${blind?'Opción '+'ABC'[j]:'Propuesta de '+advisers[adviserOf(t.c,j,t.desk)][0]}<br><small>Podés tocar otra antes de firmar.</small></span>${btn(t.desk?'Firmar las cuentas':'Firmar la medida','commit()')}`;
+ bar.innerHTML=`<span>${blind?'Proyecto '+'ABC'[j]:'Propuesta de '+advisers[adviserOf(t.c,j,t.desk)][0]}<br><small>Podés tocar otra antes de firmar.</small></span>${btn(t.desk?'Firmar las cuentas':'Firmar la medida','commit()')}`;
  box.scrollTop=0
 }

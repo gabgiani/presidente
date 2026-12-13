@@ -116,3 +116,36 @@ body.view-cover .cover{display:flex;flex-direction:column;justify-content:center
 }
 #decide .finance .cashgrid+.units{display:none}
 .view-setup .setupbox .muted{font-size:12px;margin:6px 0}.view-setup .panel .muted{margin:6px 0}.view-setup .panel select{margin:6px 0;padding:10px}
+
+/* Proyectos sellados (modo ciego) y selector de modo. */
+.s0{--tint:#b5762a}.s1{--tint:#2f7d6b}.s2{--tint:#a4503c}
+.sealed svg{overflow:visible}.sealed .sheet{fill:#fff;stroke:#112f48;stroke-width:2;stroke-linejoin:round}.sealed .fold{fill:#e8eeec;stroke:#112f48;stroke-width:2;stroke-linejoin:round}.sealed .lines{stroke:#b9c6c9;stroke-width:3;stroke-linecap:round;fill:none}.sealed .seal{fill:var(--tint);stroke:#fff;stroke-width:2}.sealed text{fill:#fff;font:bold 16px Arial;text-anchor:middle}
+.sealed b{color:var(--tint);text-transform:uppercase;letter-spacing:.06em;font-size:11px;white-space:nowrap}
+.shell .game .card[class*=" s"]{border-left:7px solid var(--tint)}
+#decide .column[class*=" s"]{border-top:7px solid var(--tint)}
+#decide .column{transition:transform .18s,box-shadow .18s}#decide .column:hover{transform:translateY(-3px);box-shadow:0 10px 24px #14334826}
+#decide .column .sealed svg{width:84px;height:84px}#decide .column .sealed b{font-size:13px}
+#decide .column .deal{font:20px/1.35 Georgia,serif;color:#112f48}
+#decide .column .option .try{align-self:stretch;background:none;color:#135778;border-top:1px dashed #b9c6c9;border-radius:0;padding:10px 0 2px;margin-top:auto}
+.mode{display:inline-flex;align-self:center;gap:4px;padding:4px;background:#e8eeec;border-radius:30px}
+.mode button{display:flex;align-items:center;gap:6px;padding:6px 16px;border-radius:24px;font:bold 13px Arial;color:#4a616f}.mode button:hover{text-decoration:none}.mode button[aria-pressed=true]{background:#102f49;color:#fff}.mode .icon{width:18px;height:18px}
+#decide .mode{display:flex;width:max-content;margin:6px auto}#decide>.mode+.muted{margin:0 0 6px}
+
+/* Términos: la promesa de Menem a un lado y el texto al otro. */
+#terms{width:min(900px,96vw);max-width:96vw;max-height:96vh;padding:20px;border-radius:18px;overflow:auto}
+#terms[open]{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:center}
+#terms::backdrop{background:#0e273cd9}
+.termsmeme{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.termsmeme svg{width:190px;height:auto}
+.shout{position:relative;margin:0 0 8px;padding:10px 14px;background:#fff;border:3px solid #112f48;border-radius:22px;font:900 19px/1.2 Arial;text-transform:uppercase}
+.shout::after{content:"";position:absolute;bottom:-10px;left:50%;width:15px;height:15px;margin-left:-8px;background:#fff;border:solid #112f48;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.termstext h3{font-size:28px;margin:0 0 8px}.termstext h3:focus{outline:none}.termstext h4{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#135778}
+.termstext p{margin:0 0 8px;font:15px/1.45 Georgia,serif}.termstext .hope{font:bold 16px Arial;color:#135778}.termstext .primary{width:100%;padding:12px}
+@media(max-width:700px){
+ #terms{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0;padding:12px 14px}
+ #terms[open]{display:block}
+ .termsmeme{flex-direction:row;justify-content:center;gap:12px}.termsmeme svg{width:80px;order:-1}.termsmeme small{display:none}.shout{font-size:14px;margin:0}.shout::after{display:none}
+ .termstext h3{font-size:22px;margin:8px 0 6px}.termstext p{font-size:13.5px;line-height:1.4;margin-bottom:6px}.termstext .primary{position:sticky;bottom:0}
+}
+.criteria{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}.criteria span{font:bold 11px Arial;border-radius:99px;padding:2px 8px}.criteria .yes{background:#dff1e6;color:#17603f}.criteria .no{background:#f6e0da;color:#8c3520}
+.criteria{align-items:center}.criteria b{font:bold 11px Arial;text-transform:uppercase;letter-spacing:1px;color:#135778}
+@media(max-height:760px){#decide .column .who svg:not(.sealed svg){width:40px;height:40px}#decide .column .option{gap:4px;padding:8px}#decide .column .quote{font-size:14px}#decide .basis{padding:6px 12px}#decide .basis h4{margin:0 0 3px}}

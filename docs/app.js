@@ -89,13 +89,14 @@ function tagFor(i,j,col=2){
  return t[0]+([' · Milei',' · Kicillof',' · Sin partido'][teams.indexOf(t)])
 }
 function mode(){
- return '<label class="mode"><input type="checkbox" '+(blind?'checked':'')+' onchange="toggleBlind(this.checked)">Modo ciego · Decidir sin escuchar a los asesores</label>'
+ const pill=(on,value,path,text)=>`<button aria-pressed="${on}" onclick="toggleBlind(${value})"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>${text}</button>`;
+ return `<div class="mode" role="group" aria-label="Cómo decidir">${pill(blind,true,'<path d="M3 3l18 18M10.6 6.1Q11.3 6 12 6q6 0 9 6-.9 1.8-2.2 3.200M6.5 7.8Q4.4 9.3 3 12q3 6 9 6 1.6 0 3-.5M9.9 10a3 3 0 004.1 4.1"/>','A ciegas')}${pill(!blind,false,'<circle cx="9" cy="8" r="3.500"/><path d="M3 20q0-6 6-6t6 6M16 5a3.500 3.500 0 010 6.500M18 14.500q3 1.200 3 5.500"/>','Con asesores')}</div>`
 }
 function toggleBlind(value){
  blind=value;
  if(phase==='setup')return;
  const open=decide.open,prev=pick;go(phase);if(open)openDecision(prev)
- document.querySelector('.mode input')?.focus({preventScroll:true})
+ document.querySelector((open?'#decide':'#app')+' .mode [aria-pressed=true]')?.focus({preventScroll:true})
 }
 function render(moved){
  if(location.hash.startsWith('#estudio-'))history.replaceState(null,'',location.pathname+location.search);

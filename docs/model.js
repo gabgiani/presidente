@@ -43,7 +43,7 @@ const chapters=[
 ['Financiar laboratorios y proveedores locales por concurso.',[2,0,1,1,5],null,'Los primeros contratos conectan universidades y talleres.'],
 ['Repartir el ingreso con las provincias para obras en hospitales y escuelas.',[4,2,4,-2,0],null,'Las provincias abren obras en hospitales y escuelas.']]]
 ];
-const teams=[['Liberalismo libertario','Referencia política · Javier Milei. Favorece la iniciativa privada, la apertura comercial y el equilibrio fiscal.','0210120120'],['Peronismo kirchnerista','Referencia política · Axel Kicillof. Favorece la inversión pública, la protección industrial y la intervención estatal.','1022011202'],['Pragmatismo','Sin referente partidario. Combina medidas públicas y privadas según el problema y sus costos.','2101202011']];
+const teams=[['Liberalismo libertario','Referencia política · Javier Milei. Favorece la iniciativa privada, la apertura comercial y el equilibrio fiscal.','0210120120'],['Peronismo kirchnerista','Referencia política · Axel Kicillof. Favorece la inversión pública, la protección industrial y la intervención estatal.','1022011202'],['Pragmatismo','Sin referente partidario. Elige lo que ya se probó, que la caja pueda pagar y que se pueda revertir.','2101202011']];
 // Primera década. Últimas columnas de cada opción: educación y exportaciones, hoy y en dos años.
 labels.push('Oferta educativa','Exportaciones');
 base.push(50,50);
