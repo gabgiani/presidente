@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.12. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.13. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -152,3 +152,9 @@ Límites conocidos:
 ### Opciones reescritas según las fuentes
 
 Alquileres (derogar la ley), emergencia agropecuaria, vivienda con crédito subsidiado, renta del litio en obras, contratación flexible en lugar de inmigración, policía con más agentes, estabilidad fiscal para grandes inversiones y la medida contra la inflación del año 2. En cárceles, Kicillof y Vera intercambiaron su propuesta. Los textos, consejos y diálogos cambiaron juntos.
+
+## Versión 0.13 · Una ventana para decidir
+
+La página muestra el problema, tres tarjetas grandes y, bajo la ciudad, un tablero de iconos con los ocho indicadores. Cada problema abre una ventana (docs/decision.js) con las tres propuestas lado a lado: asesor, medida, consejo y, sin desplegables, en qué se basa. En el teléfono se pasa de una a otra tocando las caras.
+
+Al tocar una propuesta se ve su efecto directo (este año y en dos años, o el cierre del año en las cuentas) y recién entonces aparece el botón de firmar. Esto cambia el juego: antes los efectos en los indicadores se conocían después de firmar. La ventana se puede cerrar para mirar la ciudad y reabrir desde las tarjetas.

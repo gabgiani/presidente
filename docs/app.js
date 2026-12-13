@@ -36,7 +36,7 @@ function land(focus){
 }
 function resetGame(){
  try{localStorage.removeItem(key)}catch{unavailable();return}
- blind=true;erase.close();path='';plan='';pref=3;phase='cover';front='';history.replaceState({v:'cover'},'');render(true)
+ blind=true;shownTurn='';erase.close();path='';plan='';pref=3;phase='cover';front='';history.replaceState({v:'cover'},'');render(true)
 }
 // Capítulos de la partida, año por año, incluido el que está en pantalla. La agenda se arma con los indicadores de cada año.
 function book(){return simulate(path.slice(0,plan.length),plan).agenda}
@@ -49,14 +49,6 @@ function whyLine(w){
 function btn(title,action){return '<button class="primary" onclick="'+action+'">'+title+' <span>→</span></button>'}
 function sign(n){return n>0?'+'+n:n}
 function metrics(state,d=[]){return '<div class="metrics">'+labels.map((l,k)=>`<div class="metric">${l}<strong>${state[k]} <sup class="${d[k]<0?'neg':'pos'}">${d[k]?sign(d[k]):''}</sup></strong><div class="track"><i style="width:${state[k]}%"></i></div></div>`).join('')+'</div>'}
-function selectOption(i){
- pick=i;document.querySelectorAll('.option').forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-pressed',i===j)});
- const area=document.querySelector('#confirm'),cost=phase==='decision'?chapters[book().at(-1)][2][i][1][3]:0;
- area.hidden=false;
- // La calle avisa cuánto pesa en el presupuesto. Las cuentas muestran cómo cierra el año con esa postura.
- area.innerHTML=phase==='macro'?closing(i):`<div class="units">Esta medida ${amount(cost)}${cost?' billones al Tesoro':''} este año. Entra a las cuentas, que firmás a continuación.</div>${btn('Firmar la medida','commit()')}`;
- area.scrollIntoView({block:'nearest'})
-}
 // Cuenta avances anónimos. No envía las opciones elegidas.
 function track(name){if(name)window.goatcounter?.count?.({path:name,title:name,event:true})}
 // Dos firmas por año: primero la calle, después las cuentas. El año se cierra con la segunda.
@@ -93,34 +85,29 @@ function tagFor(i,j,col=2){
 function mode(){
  return '<label class="mode"><input type="checkbox" '+(blind?'checked':'')+' onchange="toggleBlind(this.checked)">Modo ciego · Decidir sin escuchar a los asesores</label>'
 }
-// Las tres opciones de una firma. i: capítulo en la calle, año en las cuentas. Con los asesores a la vista, cada uno defiende la opción de su escuela.
-function choices(i,list,desk){
- return (blind?'':'<div class="ref">Cada asesor defiende lo que haría su escuela. Son caricaturas con consejos inventados por el juego.</div>')+list.map((o,j)=>'<button class="option" aria-pressed="false" onclick="selectOption('+j+')"><b>'+'ABC'[j]+'</b><span>'+o[0]+(blind?'':advice(i,j,desk))+'</span></button>').join('')+'<div hidden id="confirm"></div>'+(blind?'':grounding(i,desk))
-}
 function toggleBlind(value){
  blind=value;
  if(phase==='setup')return;
- const prev=pick;go(phase);if(prev>=0)selectOption(prev)
+ const open=decide.open,prev=pick;go(phase);if(open)openDecision(prev)
  document.querySelector('.mode input')?.focus({preventScroll:true})
 }
 function render(moved){
  if(location.hash.startsWith('#estudio-'))history.replaceState(null,'',location.pathname+location.search);
- halt();comparing=false;
+ halt();comparing=false;decide.close();
  stopTour();cursor=closed();focusPlace=-1;
 
  const started=!['cover','setup'].includes(phase),view=front||phase;
  // sim: años cerrados con sus dos firmas. i: año en pantalla.
  const sim=simulate(path.slice(0,plan.length),plan),i=plan.length-(phase==='effect'?1:0),chapter=chapters[sim.agenda[i]];
- const before=sim.log.at(view==='effect'?-2:-1)?.state||base,start=`<div class="muted">Al comenzar el año</div>${gauge(happiness(before),happiness(sim.log.at(-2)?.state||base))}<details><summary>Los ocho indicadores</summary>${bars(before,sim.log.at(-1)?.delta||base.map(()=>0))}</details>${moodLine(sim.mood)}`;
  let html='';
  if(view==='cover')html=`<section class="cover"><div class="tag">Libro interactivo &nbsp; / &nbsp; 20 años de gobierno</div><h1>PRESIDENTE</h1><div class="sub">Elegí tu propia Argentina</div><p class="lead">Veinte años y dos firmas por año: una para el problema de la calle y otra para las cuentas. Escuchá a tus asesores o decidí a ciegas, y descubrí al final con qué gabinete coincidiste.</p>${started?btn(phase==='result'?'Ver mi informe final':'Continuar la partida · Año '+(plan.length+(phase==='effect'?0:1)),'resume()'):btn('Empezar la partida',"go('setup')")}<div class="labintro"><button onclick="lab(0)">Historia desde 1983 ↗</button><button onclick="lab(3)">Probar la combinación ↗</button></div><img class="art" src="art.svg" alt="Ilustración del Congreso y el Obelisco frente al río al atardecer"></section>`;
  else if(view==='setup')html=`<small>Prólogo · Tus asesores</small><h2>Hoy te entregan las llaves.</h2><img class="art" src="llaves.svg" alt="Una mano entrega las llaves de la casa de gobierno mientras Tadeo y Olivia miran" style="height:auto"><p>Durante veinte años vas a firmar dos veces por año. La primera firma resuelve un problema de la calle. La segunda, uno de las cuentas. Los problemas de la calle no vienen en orden fijo: cada año llega el que más pide el país según tus indicadores. Lo que gastás en la calle llega a las cuentas, y lo que pasa con las cuentas vuelve a la calle.</p><p>Tres asesores te van a decir qué haría su escuela. Podés escucharlos antes de firmar o decidir a ciegas y descubrirlo al final.</p><div class="setupbox">${cabinet()}<div class="muted">${policyNote}</div></div>${mode()}<label for="pref">¿A qué gabinete le confiarías el país hoy?</label><select id="pref"><option value="3">Prefiero no responder</option>${teams.map((t,i)=>'<option value="'+i+'">'+t[0]+'</option>').join('')}</select><div class="muted">Opcional. Se guarda solo en este navegador y no cambia el juego. Podés borrar la partida cuando quieras.</div>${btn('Asumir la presidencia',"pref=+document.querySelector('select').value;go('decision')")}`;
  else if(view==='result')html=report(sim)+`<div class="muted">${policyNote}</div>${cabinet()}${schools()}`;
- else if(view==='decision')html=`<small>Año ${i+1} de 20 · La calle · Primera firma</small><h2>${chapter[0]}</h2><p>${chapter[1]}</p>${whyLine(sim.why[i])}${mode()}${choices(sim.agenda[i],chapter[2])}${start}`;
+ else if(view==='decision')html=`<small>Año ${i+1} de 20 · La calle · Primera firma</small><h2>${chapter[0]}</h2><p>${chapter[1]}</p>${whyLine(sim.why[i])}${choices()}`;
  else if(view==='macro'){
  // Segunda firma: el problema de las cuentas, con lo que dejó la calle ya sumado.
  const m=macro[i];
- html=`<small>Año ${i+1} de 20 · Las cuentas · Segunda firma</small><h2>${m[0]}</h2><p>${m[1]}</p>${bridge(i,simulate(path,plan).money)}${mode()}${choices(i,m[3],true)}${start}`
+ html=`<small>Año ${i+1} de 20 · Las cuentas · Segunda firma</small><h2>${m[0]}</h2><p>${m[1]}</p>${bridge(i,simulate(path,plan).money)}${choices()}`
  }else{
  const c=chapter[2][path[i]],d=macro[i][3][plan[i]],step=sim.log[i];
  html=`<div class="intro"><small>Año ${i+1} de 20 · Acta de gobierno</small><h2>${chapter[0]}</h2><p>${c[3]}</p>${chat(step.c,path[i])}<small class="second">Las cuentas · ${macro[i][0]}</small><p>${d[2]}</p>${moneyChat(step.money,i)}${kiosk(sim,i)}</div><section class="outcome">
@@ -130,15 +117,18 @@ function render(moved){
  <details><summary>${sim.money.balance<0?'Déficit':'Superávit'} · ${fmt(Math.abs(sim.money.balance))} billones de pesos</summary>${ledger(sim.money)}${method()}</details>${rubric}</section><div class="next">${i===19?btn('Ver informe final',"go('result')"):btn('Pasar al año '+(i+2),"go('decision')")}</div>`
  }
  const playing=['decision','macro','effect','result'].includes(view);
- const panel='<section class="panel">'+html+'</section>';
- app.innerHTML=playing?`<div class="game ${view}"><aside><div id="town"></div></aside>${panel}</div>`:view==='cover'?html:panel;
+ const panel='<section class="panel">'+html+'</section>',asking=view==='decision'||view==='macro';
+ app.innerHTML=playing?`<div class="game ${view}"><aside><div id="town"></div>${asking?board(sim.log.at(-1)?.state||base,sim.log.at(-1)?.delta||[],sim.mood):''}</aside>${panel}</div>`:view==='cover'?html:panel;
  if(playing)paint();
  if(view==='result')paintCard();
  scrollTo(0,0);land(moved)
+ // Cada problema abre su ventana una vez; si la cerrás para mirar la ciudad, quedan las tarjetas.
+ if(asking&&shownTurn!==phase+plan.length)openDecision()
 }
 
 function route(){
  const match=location.hash.match(/^#estudio-([0-3])$/)
+ decide.close();
  if(match)return lab(+match[1]);
  const v=history.state?.v,started=!['cover','setup'].includes(phase);
  if(v==='compare')return compare(year);

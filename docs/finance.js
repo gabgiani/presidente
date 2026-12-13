@@ -46,7 +46,7 @@ function closing(k){
  const uses=[['caja',m.draw],['deuda',m.loan],['emisión',m.print],['impuestos',m.tax]].filter(x=>x[1]).map(([n,v])=>fmt(v)+' con '+n);
  return `<section class="finance"><small>Así cierra el año ${i+1}</small>${dashboard(m,prev.money)}
  <div class="units">${m.need?'Faltan '+fmt(m.need)+': '+uses.join(', ')+'.':'Sobran '+fmt(m.save)+', que van a la caja.'}${m.forced?' <b class="neg">La deuda tocó el límite y el resto se emite.</b>':''} Satisfacción al cierre ${happiness(after.state)}/100.</div>
- ${btn('Firmar las cuentas','commit()')}<details><summary>Ver presupuesto</summary>${ledger(m)}${method()}</details></section>`
+ <details><summary>Ver presupuesto</summary>${ledger(m)}${method()}</details></section>`
 }
 function historyTable(sim){
  return `<details><summary>Veinte años de cuentas públicas</summary><div class="scroll"><table><tr><th>Año</th><th>Caja</th><th>Deuda</th><th>Reservas</th><th>Inflación</th></tr>${[initialBudget,...sim.log.map(s=>s.money)].map((m,i)=>'<tr><td>'+i+'</td>'+items.map(([key,,u])=>'<td>'+fmt(m[key])+(u==='%'?u:'')+'</td>').join('')+'</tr>').join('')}</table></div><div class="units">Billones de pesos constantes · Reservas en miles de millones de USD</div></details>`
