@@ -182,3 +182,9 @@ Se agregaron fuentes a las 46 medidas de Vera que no tenían. Muchas son análog
 Las cuatro secciones de Evidencia y el comparador de 20 años también entran en una pantalla: cada una se reparte en pestañas que recuerdan cuál estaba abierta al cambiar un selector o el año. Las 40 firmas se leen de a cinco años. En el teléfono, y en las pestañas con mucho texto, el desplazamiento ocurre dentro del panel.
 
 En el teléfono todo se recorre hacia abajo: el prólogo, donde se elige cómo jugar, ya no abre una segunda columna fuera de pantalla, y las tablas y pestañas del informe final entran a lo ancho.
+
+## Prototipo «Mandato» · un año, mes a mes
+
+Página aparte en `docs/mandato/` (https://gabgiani.github.io/presidente/mandato/), sin enlace desde el juego. Usa sus piezas (barrio, asesores, diarios, Tadeo y Olivia) con turnos mensuales, tres firmas por mes y un panel lateral con dólar oficial y blue, finanzas, gremios, política y campo. Solo las cotizaciones de partida (13/12/2026) son reales; el resto de los valores y efectos son supuestos del juego.
+
+`python3 prototipo/build.py` rearma la página y `node prototipo/test.cjs` la verifica. Límites: un solo año, sin elecciones, y lo que en el juego anual llega a los dos años acá llega a los seis meses.
