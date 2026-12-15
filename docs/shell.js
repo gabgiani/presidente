@@ -7,6 +7,7 @@ const tabIcons={
  prize:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4 3.500 4M17 6h3c0 3-1.500 4-3.500 4M12 14v4M8 20h8"/>',
  share:'<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="6" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="M8.300 11l6.400-3.800M8.300 13l6.400 3.800"/>',
  people:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.500"/><path d="M2.500 20c0-7 11-7 11 0M15 15c4-1 7 1 6.500 5"/>',
+ trophy:'<path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100-4.400-4.300 6.100-.9z"/>',
  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>'
 };
 function tabIcon(name){return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${tabIcons[name]}</svg>`}
@@ -62,3 +63,12 @@ function showCountry(){
  document.querySelectorAll('#countrybody .tile').forEach(b=>b.removeAttribute('onclick'));
  country.showModal()
 }
+
+// Modo oscuro. Sin elección guardada sigue la del sistema; con elección, la recuerda en este navegador.
+function paintTheme(){const on=document.documentElement.classList.contains('dark'),b=document.querySelector('#theme');if(b)b.setAttribute('aria-pressed',on)}
+function toggleTheme(){
+ const on=document.documentElement.classList.toggle('dark');
+ try{localStorage.setItem('presidente-tema',on?'dark':'light')}catch{}
+ paintTheme()
+}
+paintTheme();

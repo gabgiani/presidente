@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.15.1. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.16.0. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -182,6 +182,18 @@ Se agregaron fuentes a las 46 medidas de Vera que no tenían. Muchas son análog
 Las cuatro secciones de Evidencia y el comparador de 20 años también entran en una pantalla: cada una se reparte en pestañas que recuerdan cuál estaba abierta al cambiar un selector o el año. Las 40 firmas se leen de a cinco años. En el teléfono, y en las pestañas con mucho texto, el desplazamiento ocurre dentro del panel.
 
 En el teléfono todo se recorre hacia abajo: el prólogo, donde se elige cómo jugar, ya no abre una segunda columna fuera de pantalla, y las tablas y pestañas del informe final entran a lo ancho.
+
+## Versión 0.15.1 · Celulares
+
+En pantallas angostas, el resultado del año y el informe final se desplazan completos hacia abajo (antes los diarios quedaban cortados y sin scroll). El botón «Pasar al año…» queda fijo abajo y la historieta se achica.
+
+## Versión 0.16 · Rejugabilidad y accesibilidad
+
+- **Finales** (`docs/logros.js`): ocho lecturas de cómo quedó el país, de «La caja vacía» a «Cuentas sanas, país mejor». Cada una dice qué la provocó. Gana la primera cuyo requisito se cumple.
+- **Logros**: doce metas concretas («Sin default», «Cero emisión», «Paz social», «Fiel a tu escuela»…). Se calculan con la partida terminada, sin tocar el modelo. Se recuerdan solo en el navegador (`presidente-logros`).
+- **Modo oscuro**: sigue al sistema o se elige en el pie de página (`presidente-tema`). Se invierte la página y se vuelven a invertir las ilustraciones.
+- `node test.cjs` verifica que los ocho finales y los doce logros se puedan conseguir.
+- Planes pendientes en `PLAN.md`: escenarios de arranque y matriz productiva.
 
 ## Prototipo «Mandato» · un año, mes a mes
 

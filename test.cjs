@@ -167,3 +167,17 @@ for(const desk of [false,true])for(let t=0;t<3;t++){
 assert(Object.values(sources).every(s=>s.length===2&&s[1].startsWith('https://')));
 assert(schoolShelf.flat().every(k=>sources[k]));
 console.log('Fuentes verificadas');`)
+// Finales y logros: cada final y cada logro se puede conseguir, y el mismo recorrido da siempre lo mismo.
+eval(require('fs').readFileSync('docs/model.js','utf8')+require('fs').readFileSync('docs/logros.js','utf8').replace(/^const trophyKey/m,'var trophyKey')+`
+let seed=11;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/2**32;
+const seenEnd=new Set(),seenTrophy=new Set();
+const play=(p,q,blind)=>{const s=simulate(p,q),fit=teams.map(t=>matches(s,t)+deskMatches(q,t)),x=facts(s,blind,fit),e=endingOf(s,x);
+ assert(e>=0&&e<endings.length);assert.equal(endingOf(simulate(p,q),facts(simulate(p,q),blind,fit)),e);seenEnd.add(e);earned(s,x).forEach(i=>seenTrophy.add(i))};
+for(let n=0;n<4000;n++){let p='',q='';for(let i=0;i<20;i++){p+=Math.floor(rnd()*3);q+=Math.floor(rnd()*3)}play(p,q,n%2===0)}
+for(const t of teams)play(simulate(t,t[3]).path,t[3],true);
+assert.equal(seenEnd.size,endings.length,'finales sin alcanzar: '+endings.map((e,i)=>seenEnd.has(i)?'':e[0]).join(' '));
+assert.equal(seenTrophy.size,trophies.length,'logros sin alcanzar: '+trophies.filter(t=>!seenTrophy.has(t[0])).map(t=>t[0]).join(' '));
+assert.equal(new Set(trophies.map(t=>t[0])).size,trophies.length);
+assert(endings.every(e=>e[1]&&e[2]&&e[4])&&trophies.every(t=>t[1]&&t[2]));
+assert.equal(endings.at(-1)[3](),true);
+console.log('Finales y logros verificados · '+endings.length+' finales, '+trophies.length+' logros');`)

@@ -65,10 +65,12 @@ function audit(i,step){
 }
 function report(sim){
  const results=teams.map(t=>matches(sim,t)+deskMatches(plan,t));
+ const facts_=facts(sim,blind,results),run=noteRun(sim,facts_);
  // En la calle cada gabinete tiene una medida por capítulo; en las cuentas, una por año.
  const strip=(code,col)=>[...code].map((x,i)=>{const n=col===2?sim.agenda[i]:i,t=teams.findIndex(t=>t[col][n]===x);return `<i style="background:${colors[t]}" title="Año ${i+1} · ${(col===2?chapters:macro)[n][0]} · ${teams[t][0]}"></i>`}).join('');
  return `<small>Informe final · Año 20</small><h2>El país que dejás</h2>`+tabbed([
-  ['prize','Resumen',`${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${stability(sim.money)}`],
+  ['prize','Resumen',`${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${stability(sim.money)}${endingBox(run)}`],
+  ['trophy','Logros',trophyList(run)],
   ['country','El país',`${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<div class="muted">Variación total desde el primer día, en puntos.</div>${rubric}`],
   ['share','Compartir',`${shareBox()}${rankingBox()}`],
   ['people','Coincidencias',`<h3 class="line">¿Con quién coincidiste?</h3>

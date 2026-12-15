@@ -211,3 +211,10 @@ footer a{color:#135778;font-weight:bold;white-space:nowrap}
  .shell .game.effect .comic{min-height:0;gap:4px 8px}.shell .game.effect .hero svg{width:38px}.shell .game.effect .hero figcaption{font-size:10px}
  .shell .game.effect .balloon{font-size:13px;line-height:1.3;padding:6px 10px}
 }
+/* Finales y logros */
+.ending{margin:12px 0 0;padding:10px 14px;border:2px solid #112f48;border-radius:10px;background:#fff}.ending small{text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:#1d5f7f}.ending h3{margin:2px 0 4px;font:bold 22px Georgia,serif}.ending p{margin:0 0 4px}
+.trophies{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}.trophies li{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;border:1px solid #c9d3d0;border-radius:8px;background:#fff;opacity:.72}.trophies li.on,.trophies li.was{opacity:1}.trophies li.on{border-color:#16705b;background:#eaf6f1}.trophies li>span{font-size:18px;width:22px;text-align:center;flex:none;color:#16705b}.trophies li:not(.on):not(.was)>span{color:#5b6f7c}.trophies small{color:#5b6f7c}.trophies .muted{margin:0}
+/* Modo oscuro: se invierte la página y se vuelven a invertir las ilustraciones, para que conserven sus colores. */
+html.dark{background:#0b0f16}html.dark body,html.dark dialog{filter:invert(1) hue-rotate(180deg)}html.dark body{min-height:100dvh}
+html.dark body canvas,html.dark body img,html.dark body .comic,html.dark body #town,html.dark body .art,html.dark dialog canvas,html.dark dialog img,html.dark dialog .comic,html.dark dialog .art{filter:invert(1) hue-rotate(180deg)}
+.themebtn{font:inherit;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
