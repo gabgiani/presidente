@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.15. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.15.1. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 

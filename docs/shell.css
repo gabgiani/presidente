@@ -198,3 +198,16 @@ footer a{color:#135778;font-weight:bold;white-space:nowrap}
  .shell .game .scroll table{width:100%;font-size:11px}.shell .game .scroll td,.shell .game .scroll th{padding:4px 2px;overflow-wrap:break-word;hyphens:auto}
 }
 @media(max-width:360px){.tabbar{gap:2px}.tabbar button{min-width:0;padding-inline:0}.shell .game .tabbar button span{font-size:9px}}
+
+/* Teléfono: en el resultado del año y en el informe final se desplaza toda la pantalla hacia abajo.
+   Antes el panel de pestañas quedaba con muy poco alto y los diarios no se veían. */
+@media(max-width:880px){
+ .shell .game.effect,.shell .game.result{height:auto;min-height:100%}
+ .shell .game.effect .panel,.shell .game.result .panel{flex:none;overflow:visible}
+ .shell .game.effect .sheetpane,.shell .game.result .sheetpane{flex:none;overflow:visible}
+ .shell .game.effect .next,.shell .game.result .next{position:sticky;bottom:0;z-index:2;background:#f7f3e8;padding:8px 0 4px}
+}
+@media(max-width:880px){
+ .shell .game.effect .comic{min-height:0;gap:4px 8px}.shell .game.effect .hero svg{width:38px}.shell .game.effect .hero figcaption{font-size:10px}
+ .shell .game.effect .balloon{font-size:13px;line-height:1.3;padding:6px 10px}
+}
