@@ -56,7 +56,7 @@ function openDecision(j=-1){
  shownTurn=phase+plan.length;
  box.innerHTML=`<div class="decidehead"><div><small>${t.kicker}</small><h3 id="decidetitle" tabindex="-1" autofocus>${t.title}</h3><p>${t.scene}</p></div><button class="shut" onclick="decide.close()">✕ Mirar la ciudad</button></div>
  <p class="hint">Tocá una propuesta para ver qué pasaría. Podés probar las tres antes de firmar.</p>
- <div class="tabs">${t.options.map((o,k)=>`<button aria-pressed="false" onclick="peek(${k})">${who(t,k)}</button>`).join('')}</div>
+ <div class="tabs">${t.options.map((o,k)=>`<button aria-pressed="false" onclick="selectOption(${k})">${who(t,k)}</button>`).join('')}</div>
  <div class="columns">${t.options.map((o,k)=>`<article class="column${tint(k)}"><button class="option" aria-pressed="false" onclick="selectOption(${k})">${who(t,k)}<span class="deal">${o[0]}</span>${blind?'':`<span class="quote">«${(t.desk?deskCounsel:counsel)[adviserOf(t.c,k,t.desk)][t.c]}»</span>`}<span class="try">Ver qué pasaría →</span></button>${blind?'':basis(t,k)}</article>`).join('')}</div>
  <button class="back" onclick="openDecision()">← Ver las tres propuestas</button><div id="preview" aria-live="polite"></div>${mode()}${blind?'':'<p class="muted">Caricaturas y consejos inventados por el juego. Las fuentes muestran qué hizo, propuso o sostiene cada línea; no predicen qué haría la persona.</p>'}
  <div id="confirm" hidden></div>`;
@@ -64,12 +64,6 @@ function openDecision(j=-1){
  if(!box.open)box.showModal();
  box.scrollTop=0;
  if(j>=0)selectOption(j)
-}
-// En el teléfono se mira una propuesta por vez: las caras cambian de propuesta sin elegirla.
-function peek(j){
- const box=document.querySelector('#decide');
- if(box.classList.contains('seeing'))return selectOption(j);
- box.querySelectorAll('.column').forEach((c,k)=>c.classList.toggle('peeked',j===k))
 }
 // El filtro de Vera: probado en algún lado, que la caja lo pueda pagar y que se pueda revertir.
 // «Probado» sale de las fuentes y «Se paga» de los números del juego; cuánto cuesta revertir es un juicio editorial.
@@ -83,7 +77,7 @@ function filterLine(c,desk){return `<p class="criteria"><b>Su filtro</b>${filter
 // El respaldo va pegado a cada asesor, sin desplegables.
 function basis(t,j){
  const who=adviserOf(t.c,j,t.desk),g=ground(who,t.c,t.desk);
- return `<div class="basis">${who===2?filterLine(t.c,t.desk):''}<h4>En qué se basa</h4><span class="level ${g.level}">${g.label}</span><p>${g.why}</p>${g.source?`<a href="${g.source[1]}" target="_blank" rel="noopener noreferrer">${g.source[0]} ↗</a>`:''}</div>`
+ return `<button class="show-basis" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')">Fundamentos de ${advisers[who][0]}</button><div class="basis">${who===2?filterLine(t.c,t.desk):''}<h4>En qué se basa</h4><span class="level ${g.level}">${g.label}</span><p>${g.why}</p>${g.source?`<a href="${g.source[1]}" target="_blank" rel="noopener noreferrer">${g.source[0]} ↗</a>`:''}</div>`
 }
 function selectOption(j){
  const t=turn(),box=document.querySelector('#decide');
