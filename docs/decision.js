@@ -22,7 +22,7 @@ function board(state,d,mood){
 function turn(){
  const desk=phase==='macro',sim=simulate(path.slice(0,plan.length),plan),year=plan.length,c=desk?year:sim.agenda[year];
  const item=desk?macro[c]:chapters[c];
- return {desk,year,c,sim,title:item[0],scene:item[1],options:desk?item[3]:item[2],kicker:`Año ${year+1} de 20 · ${desk?'Las cuentas · Segunda firma':'La calle · Primera firma'}`}
+ return {desk,year,c,sim,title:item[0],scene:desk?item[1]:familyScene(item[1],sim.log),options:desk?item[3]:item[2],kicker:`Año ${year+1} de 20 · ${desk?'Las cuentas · Segunda firma':'La calle · Primera firma'}`}
 }
 // En modo ciego cada propuesta es un proyecto sellado: el color va por posición y no delata al asesor.
 function sealed(j){return `<span class="who sealed s${j}"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="sheet" d="M14 5h27l11 11v43H14z"/><path class="fold" d="M41 5v11h11"/><path class="lines" d="M21 22h20M21 29h24M21 36h14"/><circle class="seal" cx="42" cy="46" r="13"/><text x="42" y="51.5">${'ABC'[j]}</text></svg><b>Proyecto ${'ABC'[j]}</b></span>`}

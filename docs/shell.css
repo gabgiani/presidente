@@ -243,3 +243,17 @@ html.dark body canvas,html.dark body img,html.dark body .comic,html.dark body #t
  .choice.country{margin-top:12px}.choice.country .cards{grid-template-columns:1fr 1fr}
  .choice.country .card span{display:none}.choice .muted{font-size:13px}.view-start .steps .primary{width:100%}
 }
+
+.family-note{
+ margin:10px 2px 14px;padding:12px 15px;border-left:4px solid #b67326;
+ background:#fffaf0;color:#17394d;border-radius:2px 10px 10px 2px;
+ box-shadow:0 2px 5px #102f4915;font:17px/1.36 Georgia,serif;
+}
+.family-note strong,.diary-page b,.family-note summary{font:bold 13px/1.4 Arial,sans-serif}
+.family-note strong{display:block;color:#875016;letter-spacing:.04em}
+.diary-page b{display:block;margin:3px 0}
+.family-note details{margin:8px 0 0;padding:0;border:0;background:none}
+.family-note summary{cursor:pointer;text-decoration:underline;color:inherit}
+.family-note details .diary-page,.diary-end{margin-top:9px;padding-top:7px;border-top:1px dashed #ad9875}
+.dark .family-note{background:#20384a;color:#fff6de}
+.dark .family-note strong{color:#ffd697}

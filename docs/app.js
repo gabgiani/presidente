@@ -73,7 +73,7 @@ function report(sim){
  // En la calle cada gabinete tiene una medida por capítulo; en las cuentas, una por año.
  const strip=(code,col)=>[...code].map((x,i)=>{const n=col===2?sim.agenda[i]:i,t=teams.findIndex(t=>t[col][n]===x);return `<i style="background:${colors[t]}" title="Año ${i+1} · ${(col===2?chapters:macro)[n][0]} · ${teams[t][0]}"></i>`}).join('');
  return `<small>Informe final · Año 20${scn==='hoy'?'':' · '+scenarioOf(scn)[1]}</small><h2>El país que dejás</h2>`+tabbed([
-  ['prize','Resumen',`${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${stability(sim.money)}${endingBox(run)}`],
+  ['prize','Resumen',`${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${stability(sim.money)}${endingBox(run)}${familyCard(sim,true)}`],
   ['trophy','Logros',trophyList(run)],
   ['country','El país',`${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<div class="muted">Variación total desde el primer día, en puntos.</div>${rubric}`],
   ['share','Compartir',`${shareBox()}${rankingBox()}`],
@@ -156,12 +156,12 @@ function render(moved){
  else if(view==='result')html=report(sim);
  else if(view==='decision'||view==='macro'){
   const desk=view==='macro',m=desk?macro[i]:chapter;
-  const main=`<small>Año ${i+1} de 20 · ${desk?'Las cuentas · Segunda firma':'La calle · Primera firma'}</small><h2>${desk?m[0]:chapter[0]}</h2><p>${m[1]}</p>${desk?'':whyLine(sim.why[i])}${choices()}`;
+  const main=`<small>Año ${i+1} de 20 · ${desk?'Las cuentas · Segunda firma':'La calle · Primera firma'}</small><h2>${desk?m[0]:chapter[0]}</h2><p>${desk?m[1]:familyScene(m[1],sim.log)}</p>${desk?'':whyLine(sim.why[i])}${choices()}`;
   html=desk?tabbed([['decide','Decidir',main],['money','Cómo llega la caja',bridge(i,simulate(path,plan).money)]]):main
  }else{
   const c=chapter[2][path[i]],d=macro[i][3][plan[i]],step=sim.log[i];
   html=`<div class="intro"><small>Año ${i+1} de 20 · Acta de gobierno</small><h2>${chapter[0]}</h2><p class="outline">${c[3]} <span>${d[2]}</span></p></div>`+tabbed([
-   ['press','Diarios',kiosk(sim,i)],
+   ['press','Diarios',familyCard(sim)+kiosk(sim,i)],
    ['country','El país',`${board(sim.state,step.delta,sim.mood)}<details><summary>Tus dos firmas y sus efectos</summary><div><b>La calle</b> · ${blind?'':tagFor(step.c,path[i])+' · '}${c[0]}</div><div><b>Las cuentas</b> · ${blind?'':tagFor(i,plan[i],3)+' · '}${d[0]}</div>${i>=2?'<div>Antecedente de hace dos años «'+chapters[sim.agenda[i-2]][0]+'» y «'+macro[i-2][0]+'».</div>':''}${audit(i,step)}</details>${rubric}`],
    ['money','Las cuentas',`${stability(sim.money)}${dashboard(sim.money,sim.log[i-1]?.money||initialBudget)}<details><summary>${sim.money.balance<0?'Déficit':'Superávit'} · ${fmt(Math.abs(sim.money.balance))} billones de pesos</summary>${ledger(sim.money)}${method()}</details>`]
   ])+`<div class="next">${i===19?btn('Ver informe final',"go('result')"):btn('Pasar al año '+(i+2),"go('decision')")}</div>`

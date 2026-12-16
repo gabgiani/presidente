@@ -203,3 +203,24 @@ assert.equal(seenTrophy.size,trophies.length,'logros sin alcanzar: '+trophies.fi
 
 for(const [id,,,year] of scenarioList)if(year)assert(scenarioFacts(id).includes('Desempleo'));
 console.log('Finales y logros verificados · '+endings.length+' finales, '+trophies.length+' logros');`)
+
+eval(['model','familia'].map(name=>require('node:fs').readFileSync('docs/'+name+'.js','utf8')).join('\n')+`
+const endings=new Set();
+for(const factory of '012')for(const lithium of '012')for(const end of '012'){
+ const signatures=factory+'01201201'+lithium+'012012012'+end;
+ const sim=simulate(signatures);
+ const card=familyCard(sim,true);
+ assert(!card.includes('undefined'));
+ assert.equal((card.match(/class="diary-page"/g)||[]).length,9);
+ endings.add(card);
+ for(let i=0;i<20;i++){
+  const saved=simulate(signatures.slice(0,i+1));
+  const entry=familyEntry(sim.log,i);
+  assert.equal(familyEntry(saved.log,i),entry);
+  assert.equal(!!familyCard(saved),!!entry);
+  if(entry)assert(card.includes(entry));
+ }
+}
+assert.equal(endings.size,27);
+console.log('Cuaderno de Luz verificado');
+`);
