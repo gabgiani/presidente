@@ -20,7 +20,12 @@ const num=(n,d=0)=>n.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFrac
 const low=m=>M.months[m].toLowerCase();
 let s,view,firmas={},lift=[],openKey='',picked=-1;
 const icons={tormenta:'people',huelga:'people',dolar:'money',barrio:'decide',cuentas:'money',riesgo:'country',sequia:'country',soja:'prize',invierno:'money',vacaciones:'share',pobreza:'people',paritaria:'people',oposicion:'press',congreso:'list',precios:'country',brecha:'money',inseguridad:'people',credito:'money'};
-const free=()=>M.capitalOf(s)-Object.entries(firmas).reduce((a,[k,n])=>a+M.optionsOf(s,k).find(o=>o.n===n).cost,0)-lift.length;
+// En qué se fueron las firmas del mes: cada respuesta firmada con su costo (alguna usa dos) y las medidas que se quitan.
+const spent=()=>[...Object.entries(firmas).map(([k,n])=>[M.titleOf(s,k),M.optionsOf(s,k).find(o=>o.n===n).cost]),...lift.map(k=>[k==='cepo'?'Quitar el cepo':'Quitar el impuesto',1])];
+const free=()=>M.capitalOf(s)-spent().reduce((a,x)=>a+x[1],0);
+const firmasDe=n=>n===1?'1 firma':n+' firmas';
+const spentLine=()=>spent().map(([t,c])=>`«${t}» usa ${firmasDe(c)}`).join(' · ');
+const dots=()=>'●'.repeat(M.capitalOf(s)-free())+'○'.repeat(Math.max(0,free()));
 const sim=()=>({log:s.log,agenda:s.log.map(x=>x.c),path:s.log.map(x=>x.signed?x.j:'-').join('')});
 function mode(){return `<div class="mode" role="group" aria-label="Modo"><button aria-pressed="${blind}" onclick="setBlind(true)">A ciegas</button><button aria-pressed="${!blind}" onclick="setBlind(false)">Con asesores</button></div>`}
 function setBlind(v){blind=v;const open=document.querySelector('#decide').open&&openKey;draw();if(open)openDecision(openKey)}
@@ -111,7 +116,7 @@ function toggle(k){lift=lift.includes(k)?lift.filter(x=>x!==k):[...lift,k];draw(
 
 // Las tarjetas del mes y la ventana de cada decisión, como en el juego.
 function cards(){
- return `<div class="cards">${M.pending(s).map(k=>{const p=M.problems[k],chosen=firmas[k],o=chosen===undefined?null:M.optionsOf(s,k).find(x=>x.n===chosen);return `<button class="card${o?' done':''}" onclick="openDecision('${k}')"><span class="who">${tabIcon(icons[k])}<b>${p.kind}</b></span><span class="deal"><strong>${M.titleOf(s,k)}</strong>${o?`<em>✓ ${o.label}</em>`:''}</span><span class="go">›</span></button>`}).join('')}</div>`
+ return `<div class="cards">${M.pending(s).map(k=>{const p=M.problems[k],chosen=firmas[k],o=chosen===undefined?null:M.optionsOf(s,k).find(x=>x.n===chosen);return `<button class="card${o?' done':''}" onclick="openDecision('${k}')"><span class="who">${tabIcon(icons[k])}<b>${p.kind}</b></span><span class="deal"><strong>${M.titleOf(s,k)}</strong>${o?`<em>✓ ${o.label} <i class="price">${firmasDe(o.cost)}</i></em>`:''}</span><span class="go">›</span></button>`}).join('')}</div>`
 }
 function advisorOf(k,n){
  if(k==='barrio')return {i:adviserOf(M.chapterOf(s),n,false),c:M.chapterOf(s),desk:false};
@@ -131,7 +136,7 @@ function openDecision(k,list){
  box.innerHTML=`<div class="decidehead"><div><small>${M.months[s.month]} · ${p.kind}</small><h3 id="decidetitle" tabindex="-1" autofocus>${M.titleOf(s,k)}</h3><p>${p.text(s)}</p></div><button class="shut" onclick="decide.close()">✕ Mirar la ciudad</button></div>
  <p class="hint">Tocá una propuesta para ver qué pasaría.</p>
  <div class="tabs">${options.map(o=>`<button aria-pressed="false" onclick="peek(${o.n})">${face_(k,o.n)}</button>`).join('')}</div>
- <div class="columns n${options.length}">${options.map(o=>{const a=advisorOf(k,o.n);return `<article class="column${!a||blind?' s'+o.n:''}${a&&!blind?' based':''}"><button class="option" aria-pressed="false" onclick="selectOption(${o.n})">${face_(k,o.n)}<span class="deal">${o.label}</span>${a?blind?'':`<span class="quote">«${(a.desk?deskCounsel:counsel)[a.i][a.c]}»</span>`:`<span class="what">${o.hint}</span>`}${firmas[k]===o.n?'<span class="signedmark">✓ Firmada</span>':''}<span class="try">Ver qué pasaría →</span></button>${a&&!blind?basis({c:a.c,desk:a.desk},o.n):''}</article>`}).join('')}</div>
+ <div class="columns n${options.length}">${options.map(o=>{const a=advisorOf(k,o.n);return `<article class="column${!a||blind?' s'+o.n:''}${a&&!blind?' based':''}"><button class="option" aria-pressed="false" onclick="selectOption(${o.n})">${face_(k,o.n)}<span class="deal">${o.label}</span>${o.cost>1?`<span class="price">Usa ${firmasDe(o.cost)}</span>`:''}${a?blind?'':`<span class="quote">«${(a.desk?deskCounsel:counsel)[a.i][a.c]}»</span>`:`<span class="what">${o.hint}</span>`}${firmas[k]===o.n?'<span class="signedmark">✓ Firmada</span>':''}<span class="try">Ver qué pasaría →</span></button>${a&&!blind?basis({c:a.c,desk:a.desk},o.n):''}</article>`}).join('')}</div>
  <button class="back" onclick="openDecision('${k}',true)">← Ver las propuestas</button><div id="preview" aria-live="polite"></div>${advisorOf(k,0)?mode():''}${advisorOf(k,0)&&!blind?'<p class="muted">Caricaturas y consejos inventados por el juego. Las fuentes muestran qué hizo, propuso o sostiene cada línea; no predicen qué haría la persona.</p>':''}<div id="confirm" hidden></div>`;
  box.classList.remove('seeing');
  if(!box.open)box.showModal();
@@ -162,9 +167,9 @@ function selectOption(n){
  bar.hidden=false;
  // Sin firmas libres el botón queda apagado y el texto dice cómo liberar una.
  const total=M.capitalOf(s),after=free()+refund-o.cost,price=o.cost>1?'Esta usa dos firmas. ':'';
- const why=mine===n?'Ya está firmada.':enough?price+(after===1?'Después te queda 1 firma.':after?'Después te quedan '+after+' firmas.':'Con esta completás las firmas del mes.'):price+'No te quedan firmas suficientes. Para liberar una, abrí un problema ya firmado y tocá «Retirar la firma».';
+ const why=mine===n?'Ya está firmada.':enough?price+(after===1?'Después te queda 1 firma.':after?'Después te quedan '+after+' firmas.':'Con esta completás las firmas del mes.'):price+(free()+refund?'Te queda 1 sola. ':'Ya usaste las '+total+' del mes. ')+spentLine()+'. Para firmar esta, abrí una de esas y tocá «Retirar la firma».';
  const action=mine===n?btn('Retirar la firma','unsign()'):`<button class="primary" ${enough?'':'disabled'} onclick="sign_()">Firmar <span>→</span></button>`;
- bar.innerHTML=`<span>Podés firmar ${total} cosas por mes<br><small>${why}</small></span>${action}`;
+ bar.innerHTML=`<span>Tenés ${total} firmas por mes <b class="dots">${dots()}</b><br><small>${why}</small></span>${action}`;
  box.scrollTop=0
 }
 function sign_(){firmas[openKey]=picked;decide.close();draw()}
@@ -180,7 +185,7 @@ function draw(){
  let panel='';
  if(view==='decide')panel=`${strip()}<small>Año 1 · Mes ${s.month+1} de 12</small><h2>${M.months[s.month]}</h2>`+tabbed([
   ['decide','Decidir',comicOf()+cards()],['press','Diarios',kioskOf()],['people','Humor',moodTab()],['list','El año',yearTab()]
- ])+`<div class="next"><div class="capital"><span><b>${free()?(free()===1?'Te queda 1 firma':'Te quedan '+free()+' firmas'):'No te quedan firmas'} ${'●'.repeat(free())}</b><small>Elegí qué atender: lo que no firmes sigue su curso.</small></span>${btn('Cerrar '+low(s.month),'closeMonth()')}</div></div>`;
+ ])+`<div class="next"><div class="capital"><span><b>${free()?(free()===1?'Te queda 1 firma':'Te quedan '+free()+' firmas')+' de '+M.capitalOf(s):'Usaste las '+M.capitalOf(s)+' firmas del mes'} <i class="dots">${dots()}</i></b><small>${spent().length?spentLine()+'. ':''}${free()?'Lo que no firmes sigue su curso.':'Para cambiar, abrí una firmada y retirá la firma.'}</small></span>${btn('Cerrar '+low(s.month),'closeMonth()')}</div></div>`;
  else if(view==='effect')panel=`<div class="intro"><small>${M.months[m.month]} · Acta de gobierno</small><h2>${chapters[m.c][0]}</h2><p class="outline">${m.signed?chapters[m.c][2][m.j][3]:'Este mes no respondiste al problema del barrio.'}</p></div>`+tabbed([
   ['press','Diarios',kioskOf()],['country','El país',board(s.ind,m.delta,s.mood)],['list','Qué pasó',`<ul>${m.notes.map(n=>'<li>'+n+'</li>').join('')}</ul>`]
  ])+`<div class="next">${btn(s.month>=12?'Ver el balance del año':'Seguir en '+low(s.month),'next()')}</div>`;

@@ -21,6 +21,8 @@ const scenarioList=[
  ['2015','Datos de 2015','Déficit fiscal alto y exportaciones frenadas, con poca deuda.',2015],
  ['2023','Datos de 2023','Inflación alta, reservas chicas y un déficit que cerrar.',2023]
 ];
+// Cuánto cuesta cada arranque frente a «Hoy». Sale de partidas al azar: mejora sostenible en 79 % (Hoy), 33 % (2001), 89 % (2015) y 2 % (2023).
+const scenarioWeights=['Normal','Más difícil','Mucho más difícil'],scenarioWeight={hoy:0,2001:1,2015:0,2023:2};
 // Cómo se traduce cada dato al indicador. Cada línea: indicador, serie, sentido (+1 sube con el dato, −1 baja) y sensibilidad.
 // Relativa: cambio porcentual contra «Hoy» × sensibilidad. Absoluta: diferencia contra «Hoy» × sensibilidad.
 const scenarioRules=[[0,'UEM',-2.5,'abs'],[1,'CONS',.8,'rel'],[2,'MORT',-1,'abs'],[3,'BAL',3,'abs'],[4,'PROD',1,'rel'],[5,'EDU',1,'abs'],[6,'EXP',.8,'rel'],[7,'HOM',-4,'abs']];

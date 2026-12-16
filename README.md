@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.17.0. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.17.1. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -201,6 +201,8 @@ En pantallas angostas, el resultado del año y el informe final se desplazan com
 - **Dos modos, a elección en el prólogo.** *Principiante*: el juego anual de siempre. *Experto*: un año mes a mes (`mandato/`), que recibe el escenario en la dirección (`?e=2015`). Solo el modo principiante tiene ranking.
 - Los umbrales de finales y logros pasan a medirse contra el arranque (puntos de mejora), no contra un puntaje fijo. En el arranque «Hoy» dan lo mismo que antes. Logro nuevo: «Con viento en contra».
 - El estudio «Probar la combinación» del laboratorio y el ranking se calculan siempre con «Hoy» (`inDefault`).
+- **0.17.1 · Arranque en dos pantallas.** «Empezar la partida» abre «Nueva partida»: dificultad (*Fácil*, año por año; *Difícil*, mes a mes) y país de arranque, con una etiqueta de cuánto cuesta cada uno. «Fácil» sigue al prólogo de los asesores; «Difícil» abre `mandato/`. Los nombres anteriores eran principiante y experto.
+- En el juego mes a mes, las firmas del mes quedan a la vista: cada respuesta firmada muestra cuántas firmas usa (algunas usan dos), el pie cuenta las usadas y la ventana explica en qué se fueron cuando no alcanza.
 - Límite conocido: en el modo experto las cotizaciones del dólar son las de hoy en todos los escenarios, porque no hay una serie histórica verificada de la brecha en la base.
 
 ## Prototipo «Mandato» · un año, mes a mes

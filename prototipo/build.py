@@ -23,17 +23,18 @@ own='''<style>
 .monthstrip{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;flex:none;margin-bottom:4px}.monthstrip span{font-size:10px;text-align:center;border-radius:4px;background:#e0e8e5;padding:2px 0}.monthstrip .done{background:#9fbdb4}.monthstrip .now{background:#102f49;color:#fff}
 .shell .game .card .who{display:flex;flex-direction:column;align-items:center;font:bold 11px Arial;color:#135778;text-align:center}.shell .game .card .who .icon{width:34px;height:34px}.shell .game .card .deal strong{display:block}.shell .game .card .deal em{display:block;font:13px Arial;color:#17603f}.shell .game .card.done{background:#eaf5ee}
 #decide .column .who .icon{width:56px;height:56px}
-.capital{display:flex;align-items:center;justify-content:space-between;gap:10px}.capital small{display:block;font:12px Arial;letter-spacing:0;text-transform:none;margin:0}.capital .primary{width:auto}
+.price{display:inline-block;font:bold 11px Arial;font-style:normal;background:#f6e7c8;color:#6b4a0a;border-radius:9px;padding:1px 8px;margin-left:4px;white-space:nowrap}#decide .column .price{margin:4px 0 0;align-self:center}.dots{font-style:normal;letter-spacing:2px;color:#135778}
+.capital{display:flex;align-items:center;justify-content:space-between;gap:10px}.capital small{display:block;font:12px Arial;letter-spacing:0;text-transform:none;margin:0}.capital .primary{width:auto;white-space:nowrap}#decide #confirm .primary{white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{background:#e7efee;border-radius:99px;padding:3px 10px;font:bold 12px Arial}.chips.big span{font-size:14px;padding:8px 14px}
 .moodmonths .barrow{display:grid;grid-template-columns:62px 1fr 28px;gap:8px;align-items:center;margin:3px 0}.moodmonths .track{height:9px;background:#e1e8e5;border-radius:6px;overflow:hidden}.moodmonths .track i{display:block;height:100%;background:#2f7d6b}
 .yearlog{padding-left:20px;font-size:13px}.yearlog li{margin-bottom:5px}
 @media(max-width:880px){body.shell header,body.shell footer,body.shell main{width:96%}#handle{display:none}.shell .game .comicbox{display:block}}
 </style>'''
 scripts=''.join(f'<script src="../{f}.js?v={v}"></script>' for f in ['model','escenarios','town','finance','compare','olivia','asesores','fuentes','diarios','shell','decision'])
-html=f'''<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Presidente · Modo experto</title>
+html=f'''<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Presidente · Mes a mes</title>
 {style}{css}{own}
-<header><b class="brand"><i class="flag">•</i> República Argentina · Modo experto · <span id="scn"></span></b><nav><button class="run" id="quotebtn" onclick="toggleDrawer()">Dólar y país</button><button onclick="reset()">Empezar de nuevo</button></nav></header><main id="app"></main>
-<footer><span>Modo experto · un año, mes a mes · en prueba</span><a href="../">Cambiar de modo o de escenario</a><span>Cotizaciones del dólar de hoy en todos los escenarios · efectos ficticios</span></footer>
+<header><b class="brand"><i class="flag">•</i> República Argentina · Mes a mes · <span id="scn"></span></b><nav><button class="run" id="quotebtn" onclick="toggleDrawer()">Dólar y país</button><button onclick="reset()">Empezar de nuevo</button></nav></header><main id="app"></main>
+<footer><span>Dificultad difícil · un año, mes a mes · en prueba</span><a href="../">Cambiar dificultad o país</a><span>Cotizaciones del dólar de hoy en todos los escenarios · efectos ficticios</span></footer>
 <aside id="drawer"><button id="handle" onclick="toggleDrawer()"></button><div id="drawerbody"></div></aside>
 <dialog id="decide" aria-labelledby="decidetitle"></dialog><dialog id="terms" aria-labelledby="termstitle"></dialog><dialog id="country" aria-label="Cómo está el país"><div id="countrybody"></div><br><button class="primary" onclick="country.close()">Cerrar</button></dialog><dialog id="press"><h3>Los diarios del mes</h3><div id="presspages"></div><br><button class="primary" onclick="press.close()">Cerrar los diarios</button></dialog>
 {scripts}<script src="mandato.js?v={v}"></script><script src="ui.js?v={v}"></script><script src="../terms.js?v={v}"></script></html>'''
