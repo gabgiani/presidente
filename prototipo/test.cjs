@@ -1,19 +1,24 @@
 // node prototipo/test.cjs — coherencia del prototipo: valores acotados, capital respetado y ninguna estrategia que gane en todo.
 const assert=require('assert'),fs=require('fs'),M=require('../docs/mandato/mandato.js');
 M.use(new Function(fs.readFileSync(__dirname+'/../docs/model.js','utf8')+';return {labels,base,chapters,topics,upcoming,macro,flows,supply}')());
-const seen=new Set();
+const seen=new Set();let loans=0;
 function play(pick,seed=1,init){
  let s=M.advance(M.start(seed,init)),turns=0;
  while(s.month<12){
   const choices={};
   M.pending(s).forEach(k=>seen.add(k));
   for(const k of M.pending(s)){const o=M.optionsOf(s,k),n=pick(k,o,s);if(n!==undefined)choices[k]=n}
-  s=M.advance(M.step(s,choices));turns++;
+  const was=s,mid=M.step(s,choices);
+  // Lo que la caja no cubre se paga con deuda solo mientras haya crédito; sin crédito, con emisión.
+  if(mid.log.at(-1).notes.some(n=>n.startsWith('No había caja'))){assert(M.creditOpen(was),'deuda nueva sin crédito');loans++}
+  s=M.advance(mid);turns++;
   for(const key of ['official','blue','reserves','cash','debt','infl','wage','tension','mood','gap'])assert(Number.isFinite(s[key]),key);
   assert(s.blue>=s.official,'el blue no puede quedar debajo del oficial');
   assert(s.ind.every(v=>v>=0&&v<=100),'índices');
   assert(s.mood>=0&&s.mood<=100&&s.cash>=0&&s.reserves>0,'fuera de rango '+JSON.stringify(M.summary(s)));
  }
+ // Ningún problema de la calle se repite en el año: una medida firmada no vuelve a ofrecerse.
+ assert.equal(new Set(s.log.map(x=>x.c)).size,s.log.length,'capítulo repetido en el año');
  return {...M.summary(s),turns};
 }
 let seed=7;const random=()=>(seed=(seed*48271)%2147483647)/2147483647;
@@ -45,4 +50,5 @@ for(const [id,,,year] of S.scenarioList){
 console.table(finals);
 S.applyScenario('hoy');M.use(new Function(fs.readFileSync(__dirname+'/../docs/model.js','utf8')+';return {labels,base,chapters,topics,upcoming,macro,flows,supply}')());
 console.log('Problemas que aparecieron: '+seen.size+' de '+M.order.length,M.order.filter(k=>!seen.has(k)));
+assert(loans>0,'ninguna partida pagó medidas con deuda');
 console.log('Prototipo verificado · '+runs.length+' partidas al azar');

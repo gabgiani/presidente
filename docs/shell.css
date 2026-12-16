@@ -181,6 +181,8 @@ footer a{color:#135778;font-weight:bold;white-space:nowrap}
 @media(max-height:540px){.shell .lab,.shell .compare{height:auto}}
 .shell .pane .sheet.twocol{columns:2;column-gap:28px;font-size:14px;line-height:1.45}.twocol .scroll{break-inside:avoid}.shell .pane .twocol .units{font-size:13px;line-height:1.45;margin:6px 0;padding:8px}.shell .pane .twocol details{margin:0 0 6px;font-size:13px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* El globo de Olivia también lleva la clase «two»: no es una grilla, es un globo. */
+.balloon.two{display:block}
 .shell .pane .world .sheet{font-size:13px}.shell .pane .world td,.shell .pane .world th{padding:2px 3px;font-size:12px}.shell .pane .world .call{font-size:13px;margin:6px 0;padding:6px 10px}
 @media(max-width:880px){
  .shell .pane .sheet.twocol{columns:1}.shell .compare .labbar h2{display:none}.shell .compare .labintro{margin-left:auto}.shell .compare .labintro button{font-size:12px;padding:4px;margin:0}.shell .compare .labbar{flex-wrap:nowrap}

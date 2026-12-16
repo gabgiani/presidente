@@ -154,6 +154,8 @@ const order=['tormenta','huelga','dolar','barrio','cuentas','riesgo','sequia','s
 const random=s=>(s.seed=s.seed*48271%2147483647)/2147483647;
 // Sin votos en el Congreso se gobierna con una firma menos.
 const capitalOf=s=>s.congress<30?2:CAPITAL;
+// Con el riesgo país por las nubes ya nadie presta: lo que no cubre la caja se paga con emisión.
+const creditOpen=s=>s.risk<1500;
 function pending(s){
  return order.filter(k=>problems[k].when(s)).slice(0,4);
 }
@@ -175,6 +177,8 @@ function step(state,choices={},lift=[]){
   if(option&&option.cost<=capital){capital-=option.cost;option.run(s);notes.push(titleOf(before,k)+': '+option.label);if(k==='barrio')chosen=option.n;if(k==='dolar'&&option.n===0)s.deval=true}
   else{problems[k].pass.run(s,before);notes.push(problems[k].pass.note)}
  }
+ // Sin caja, las medidas firmadas que cuestan plata se pagan con deuda nueva, si todavía hay quien preste.
+ if(s.cash<0&&creditOpen(before)){const loan=r(-s.cash);s.debt+=loan;s.risk+=Math.round(loan*15);s.cash=0;notes.push('No había caja: las medidas se pagaron con '+String(loan).replace('.',',')+' de deuda nueva.')}
  // Lo que quedó sembrado hace seis meses.
  for(const q of s.queue)if(q.at===before.month){move(s,q.effects);s.infl+=q.infl||0}
  // Cierre del mes: dólares, precios, salario, caja, gremios y humor.
@@ -212,7 +216,7 @@ function step(state,choices={},lift=[]){
  s.month=before.month+1;
  s.used=[...before.used,chapter];s.last=G.topics[chapter][0];
  // Cada mes guarda lo que los diarios necesitan para contar la historia.
- s.log=[...before.log,{month:before.month,notes,flow:d.flow,c:chapter,j:chosen??0,signed:chosen!==undefined,delta,state:s.ind,rain:s.rain,strike:!!s.striking,unrest:s.mood<18,mood:s.mood,turn:s.mood-before.mood,money:{rate:Math.round((Math.pow(1+s.infl/100,12)-1)*100),debt:s.debt,forced:emission,deval:s.deval}}];
+ s.log=[...before.log,{month:before.month,notes,flow:d.flow,c:chapter,j:chosen??0,signed:chosen!==undefined,delta,state:s.ind,rain:s.rain,strike:!!s.striking,unrest:s.mood<18,mood:s.mood,turn:s.mood-before.mood,money:{rate:Math.round((Math.pow(1+s.infl/100,12)-1)*100),debt:s.debt,forced:emission,deval:s.deval},facts:{gap:s.gap,reserves:s.reserves,poverty:s.poverty,infl:s.infl}}];
  s.history=[...before.history,{official:before.official,blue:before.blue}];
  return s;
 }
@@ -222,6 +226,6 @@ function summary(s){
  const annual=Math.round((s.prices-1)*100);
  return {annual,official:s.official,blue:s.blue,gap:Math.round(s.gap*100),reserves:s.reserves,mood:s.mood,wage:Math.round(s.wage),cash:s.cash,debt:s.debt,strikes:s.strikes};
 }
-const api={use,capitalOf,order,deskMonths,titleOf,chapterOf,months,CAPITAL,start,dollars,problems,pending,optionsOf,step,advance,summary};
+const api={use,creditOpen,capitalOf,order,deskMonths,titleOf,chapterOf,months,CAPITAL,start,dollars,problems,pending,optionsOf,step,advance,summary};
 if(typeof module!=='undefined')module.exports=api;else root.Mandato=api;
 })(this);

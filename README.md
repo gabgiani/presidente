@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.17.1. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.17.2. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -203,6 +203,8 @@ En pantallas angostas, el resultado del año y el informe final se desplazan com
 - El estudio «Probar la combinación» del laboratorio y el ranking se calculan siempre con «Hoy» (`inDefault`).
 - **0.17.1 · Arranque en dos pantallas.** «Empezar la partida» abre «Nueva partida»: dificultad (*Fácil*, año por año; *Difícil*, mes a mes) y país de arranque, con una etiqueta de cuánto cuesta cada uno. «Fácil» sigue al prólogo de los asesores; «Difícil» abre `mandato/`. Los nombres anteriores eran principiante y experto.
 - En el juego mes a mes, las firmas del mes quedan a la vista: cada respuesta firmada muestra cuántas firmas usa (algunas usan dos), el pie cuenta las usadas y la ventana explica en qué se fueron cuando no alcanza.
+- **0.17.2 · Más variedad y caja a la vista.** Los diarios tienen cinco titulares por tema y avanzan por la lista según cuántas veces ese tema ya fue tapa (`pressTopics`, `frontPages`), con cintillos y bajadas que rotan. En el juego mes a mes, Tadeo y Olivia tienen varias frases por situación y una por mes del año (`countryTalk`), y mes por medio la tapa habla del dólar, las reservas, la pobreza o el ánimo (`monthPress`).
+- En el juego mes a mes, una medida que cuesta más caja de la que hay se paga con deuda nueva si todavía hay crédito (riesgo país debajo de 1.500) y con emisión si no. La ventana lo avisa antes de firmar. `prototipo/test.cjs` verifica eso y que ningún problema de la calle se repita en el año.
 - Límite conocido: en el modo experto las cotizaciones del dólar son las de hoy en todos los escenarios, porque no hay una serie histórica verificada de la brecha en la base.
 
 ## Prototipo «Mandato» · un año, mes a mes

@@ -100,18 +100,18 @@ function chat(i,j){return cheers[i]&&remarks[i]?bubble(tadeoFace,'Tadeo',cheers[
 function oliviaSays(text){return bubble(oliviaFace,'Olivia',text)}
 // Chistes sobre las cuentas del año. Hay uno por cada forma de financiar, para que ninguna quede sin su ironía.
 const moneyJokes={
- forced:[['¡No importa! Si no prestan, imprimimos.','El banco aprendió a decir que no. La impresora todavía no. Los precios, menos.'],['¿Cómo que no hay más crédito? ¡Si siempre pagamos… a veces!','Llegamos al límite de la tarjeta. Ahora pagamos con billetes recién horneados, y se nota en el almacén.']],
- deval:[['¿Por qué sube todo de golpe?','Porque el Banco Central se quedó sin dólares y el peso se enteró.'],['¡El dólar pegó un salto!','No saltó: lo soltaron. Ya no había con qué sostenerlo.']],
- back:[['¿Por qué sube todo, si este año no tocamos esos precios?','Es la factura de lo que se congeló hace dos años. Llegó tarde, pero llegó.'],['¡Yo creía que eso ya estaba pagado!','Estaba postergado, que es como pagado pero al revés.']],
- loan:[['¡Nos prestaron! Problema resuelto.','Problema mudado. Ahora vive en el año que viene, y cobra intereses.'],['Con el préstamo alcanza para todo.','Para todo menos para devolverlo. Detalles.']],
- print:[['¡Con la emisión alcanzó la plata!','Sí. Lástima que a la plata ya no le alcanza para nada.'],['Billetes nuevos, ¡qué lindo olor a tinta!','El kiosquero también los olió. Ya remarcó.']],
- draw:[['¡Usamos los ahorros, para eso estaban!','Estaban. Qué verbo triste cuando va en pasado.'],['Menos mal que había caja.','Había. Para la próxima crisis traigan otra caja.']],
- tax:[['¡Cerramos las cuentas sin deberle a nadie!','Las cerraron con mi alcancía. Bueno, con la de mis papás.'],['Un impuestito más y listo.','«Impuestito». El diminutivo no vino con descuento.']]
+ forced:[['¡No importa! Si no prestan, imprimimos.','El banco aprendió a decir que no. La impresora todavía no. Los precios, menos.'],['¿Cómo que no hay más crédito? ¡Si siempre pagamos… a veces!','Llegamos al límite de la tarjeta. Ahora pagamos con billetes recién horneados, y se nota en el almacén.'],['Billete nuevo, precio nuevo: yo ya cambié los carteles.','Si la plata se fabrica gratis, ¿por qué cada vez compra menos?'],['A mí que me paguen con lo que sea, mientras alcance para reponer.','¿Y cuando el billete valga menos que el papel?']],
+ deval:[['¿Por qué sube todo de golpe?','Porque el Banco Central se quedó sin dólares y el peso se enteró.'],['¡El dólar pegó un salto!','No saltó: lo soltaron. Ya no había con qué sostenerlo.'],['Con el dólar así, lo que vendí ayer hoy no lo repongo.','¿Quién se enteró primero: el que devaluó o el que remarcó?'],['Cierro un rato para remarcar y vuelvo.','Si el peso vale menos, ¿mi mesada también se devaluó?']],
+ back:[['¿Por qué sube todo, si este año no tocamos esos precios?','Es la factura de lo que se congeló hace dos años. Llegó tarde, pero llegó.'],['¡Yo creía que eso ya estaba pagado!','Estaba postergado, que es como pagado pero al revés.'],['Me llegó toda junta la boleta que no subía.','¿Congelar un precio lo baja o solo lo esconde?'],['Lo barato de antes lo estoy pagando ahora, y con recargo.','¿A quién le pasamos la cuenta de lo que no pagamos nosotros?']],
+ loan:[['¡Nos prestaron! Problema resuelto.','Problema mudado. Ahora vive en el año que viene, y cobra intereses.'],['Con el préstamo alcanza para todo.','Para todo menos para devolverlo. Detalles.'],['Fiar es buen negocio… para el que cobra los intereses.','¿El que nos presta nos quiere ayudar o nos quiere cobrar?'],['Con crédito yo también lleno el local.','¿Y quién va a estar atendiendo cuando venza la cuota?']],
+ print:[['¡Con la emisión alcanzó la plata!','Sí. Lástima que a la plata ya no le alcanza para nada.'],['Billetes nuevos, ¡qué lindo olor a tinta!','El kiosquero también los olió. Ya remarcó.'],['Entra más plata a la caja y me alcanza para menos mercadería.','Si hay más billetes y las mismas cosas, ¿qué cambió además del precio?'],['Hoy vendí más caro que ayer y gané lo mismo.','¿Imprimir es hacer más plata o cortar la misma en pedazos más chicos?']],
+ draw:[['¡Usamos los ahorros, para eso estaban!','Estaban. Qué verbo triste cuando va en pasado.'],['Menos mal que había caja.','Había. Para la próxima crisis traigan otra caja.'],['Yo también saco de la lata cuando no cierra el mes.','¿Y la lata se vuelve a llenar sola?'],['Para eso es el ahorro: para un apuro.','¿Cuántos apuros entran en una caja?']],
+ tax:[['¡Cerramos las cuentas sin deberle a nadie!','Las cerraron con mi alcancía. Bueno, con la de mis papás.'],['Un impuestito más y listo.','«Impuestito». El diminutivo no vino con descuento.'],['Otro impuesto: lo anoto al lado del alquiler y de la luz.','Si pagamos más, ¿nos van a dar más o solo vamos a deber menos?'],['Me cobran a mí y yo se lo cobro al cliente. Todos contentos.','¿Y el cliente a quién se lo cobra?']]
 };
 // Las dos frases sobre cómo se pagó el año, o nada si no hubo nada raro.
 function moneyLines(m,i){
  const key=m.forced?'forced':m.deval?'deval':m.back?'back':m.tax?'tax':m.print?'print':m.loan?'loan':m.draw?'draw':'';
- return key?moneyJokes[key][i%2]:null
+ return key?moneyJokes[key][i%moneyJokes[key].length]:null
 }
 function moneyChat(m,i){
  const lines=moneyLines(m,i);
