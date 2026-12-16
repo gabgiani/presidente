@@ -29,11 +29,11 @@ own='''<style>
 .yearlog{padding-left:20px;font-size:13px}.yearlog li{margin-bottom:5px}
 @media(max-width:880px){body.shell header,body.shell footer,body.shell main{width:96%}#handle{display:none}.shell .game .comicbox{display:block}}
 </style>'''
-scripts=''.join(f'<script src="../{f}.js?v={v}"></script>' for f in ['model','town','finance','compare','olivia','asesores','fuentes','diarios','shell','decision'])
-html=f'''<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Mandato · prototipo</title>
+scripts=''.join(f'<script src="../{f}.js?v={v}"></script>' for f in ['model','escenarios','town','finance','compare','olivia','asesores','fuentes','diarios','shell','decision'])
+html=f'''<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Presidente · Modo experto</title>
 {style}{css}{own}
-<header><b class="brand"><i class="flag">•</i> República Argentina · Mandato</b><nav><button class="run" id="quotebtn" onclick="toggleDrawer()">Dólar y país</button><button onclick="reset()">Empezar de nuevo</button></nav></header><main id="app"></main>
-<footer><span>Prototipo en prueba · un año, mes a mes</span><a href="../">Ir al juego completo</a><span>Efectos ficticios del juego</span></footer>
+<header><b class="brand"><i class="flag">•</i> República Argentina · Modo experto · <span id="scn"></span></b><nav><button class="run" id="quotebtn" onclick="toggleDrawer()">Dólar y país</button><button onclick="reset()">Empezar de nuevo</button></nav></header><main id="app"></main>
+<footer><span>Modo experto · un año, mes a mes · en prueba</span><a href="../">Cambiar de modo o de escenario</a><span>Cotizaciones del dólar de hoy en todos los escenarios · efectos ficticios</span></footer>
 <aside id="drawer"><button id="handle" onclick="toggleDrawer()"></button><div id="drawerbody"></div></aside>
 <dialog id="decide" aria-labelledby="decidetitle"></dialog><dialog id="terms" aria-labelledby="termstitle"></dialog><dialog id="country" aria-label="Cómo está el país"><div id="countrybody"></div><br><button class="primary" onclick="country.close()">Cerrar</button></dialog><dialog id="press"><h3>Los diarios del mes</h3><div id="presspages"></div><br><button class="primary" onclick="press.close()">Cerrar los diarios</button></dialog>
 {scripts}<script src="mandato.js?v={v}"></script><script src="ui.js?v={v}"></script><script src="../terms.js?v={v}"></script></html>'''

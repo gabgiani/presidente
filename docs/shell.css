@@ -218,3 +218,9 @@ footer a{color:#135778;font-weight:bold;white-space:nowrap}
 html.dark{background:#0b0f16}html.dark body,html.dark dialog{filter:invert(1) hue-rotate(180deg)}html.dark body{min-height:100dvh}
 html.dark body canvas,html.dark body img,html.dark body .comic,html.dark body #town,html.dark body .art,html.dark dialog canvas,html.dark dialog img,html.dark dialog .comic,html.dark dialog .art{filter:invert(1) hue-rotate(180deg)}
 .themebtn{font:inherit;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
+/* Prólogo: modo de juego y escenario de arranque */
+.choice{border:0;padding:0;margin:12px 0 0;min-width:0}.choice legend{font-weight:bold;padding:0;margin-bottom:6px}.choice .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.choice .card,.choice .cards>button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:2px solid #c9d3d0;border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit;position:relative}
+.choice .card span,.choice .cards>button span{font-size:13px;line-height:1.3;color:#3d5565}.choice .card.on,.choice .cards>button[aria-pressed=true]{border-color:#112f48;background:#eaf3f6}
+.choice .card input{position:absolute;opacity:0;inset:0;cursor:pointer}.choice .card:focus-within,.choice .cards>button:focus-visible{outline:3px solid orange}
+.choice .muted{margin-top:6px}

@@ -1,5 +1,15 @@
 // Pantalla del modo Mandato: la misma del juego (ciudad, indicadores, historieta, diarios), con turnos de un mes.
 const M=Mandato;
+// Escenario de arranque: llega en la dirección (?e=2015) desde el prólogo del juego. Sin él, «Hoy».
+const scenarioParam=new URLSearchParams(location.search).get('e');
+applyScenario(scenarioOf(scenarioParam)?scenarioParam:'hoy');
+// Qué cambia en el modo experto: reservas y deuda a la misma escala del juego y la inflación real del año, convertida a mensual (entre 0,3 y 6 %).
+function scenarioInit(){
+ const e=scenarioOf(scenarioId);
+ if(!e||!e[3])return {};
+ const monthly=(Math.pow(1+scenarioData[e[3]].IPC/100,1/12)-1)*100;
+ return {reserves:Math.round(24*initialBudget.fx/30*10)/10,debt:initialBudget.debt,infl:Math.round(Math.max(.3,Math.min(6,monthly))*10)/10}
+}
 M.use({labels,base,chapters,topics,upcoming,macro,flows,supply});
 // Variables que las piezas del juego esperan encontrar.
 let path='',plan='',blind=true;
@@ -161,7 +171,7 @@ function sign_(){firmas[openKey]=picked;decide.close();draw()}
 function unsign(){delete firmas[openKey];decide.close();draw()}
 function closeMonth(){s=M.step(s,firmas,lift);firmas={};lift=[];view='effect';draw();app.scrollTop=0}
 function next(){view=s.month>=12?'result':'decide';draw();app.scrollTop=0}
-function reset(){s=M.start(Date.now()%100000+1);firmas={};lift=[];view='decide';toggleDrawer(false);draw()}
+function reset(){s=M.start(Date.now()%100000+1,scenarioInit());firmas={};lift=[];view='decide';toggleDrawer(false);draw()}
 const strip=()=>`<div class="monthstrip">${M.months.map((m,i)=>`<span class="${i<s.month?'done':i===s.month?'now':''}" title="${m}">${m.slice(0,3)}</span>`).join('')}</div>`;
 
 function draw(){
@@ -182,3 +192,4 @@ function draw(){
  town(s.ind,delta);drawer()
 }
 reset();
+document.querySelector('#scn').textContent=scenarioId==='hoy'?'Hoy':scenarioOf(scenarioId)[1];

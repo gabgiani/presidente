@@ -2,35 +2,14 @@
 
 Dos ideas que necesitan datos verificados antes de escribir código. Nada de esto está en el juego.
 
-## 1. Escenarios de arranque (2001, 2015, 2023)
+## 1. Escenarios de arranque · construido en 0.17
 
-**Idea.** Elegir al empezar con qué país se arranca. El motor es el mismo; cambia el punto de partida y el margen de maniobra.
-
-**Qué cambia en el modelo** (`docs/model.js`)
-- `base` (los ocho indicadores iniciales) y `initialBudget` (caja, deuda, reservas, inflación): hoy son constantes globales. Habría que volverlos parte de un objeto «escenario» que viaja con la partida guardada.
-- `debtLimit`, `lowReserves` y `highReserves` por escenario: no es lo mismo el tope de crédito en 2001 que en 2023.
-- Qué hace `steady()`: la vara «inflación no mayor que la recibida» se vuelve exigente o regalada según el punto de partida. Hay que revisarla escenario por escenario.
-
-**Qué se rompe si solo cambian los números**
-- `results.json` y `analysis.cjs` (la mejor combinación) se calculan para un único arranque. Con otro escenario, el laboratorio «Probar la combinación» tendría que ocultarse o recalcularse.
-- Las páginas de `docs/r/` y las imágenes de nivel de la tarjeta son por puntaje, no por escenario: el enlace compartido tendría que decir cuál fue.
-- Los guiones de los tres gabinetes (`teams`) y las pruebas que dicen que todos los recorridos dan valores finitos.
-- Los umbrales de los finales y los logros (`docs/logros.js`) se calibraron para el arranque actual.
-
-**Datos reales que hacen falta, cada uno con su fuente** (a verificar una por una; no se carga ningún número sin enlace)
-- Inflación anual, desempleo, pobreza: INDEC.
-- Reservas internacionales y tipo de cambio: BCRA.
-- Deuda pública, resultado fiscal: Ministerio de Economía y FMI (WEO / Fiscal Monitor). Ya hay una base en `docs/argentina.json` desde 1983 que se puede reutilizar.
-- Contexto de cada año: qué problema abre cada arranque (cuasi-monedas y corralito en 2001; cepo y brecha en 2015; inflación alta y reservas negativas en 2023). Se redacta como hipótesis, sin atribuir intenciones.
-
-**Pasos propuestos**
-1. Tabla de arranque por escenario, con fuente y fecha de cada dato.
-2. Parametrizar el modelo sin cambiar el arranque actual; las pruebas existentes tienen que seguir pasando.
-3. Selector en el prólogo, con una descripción neutral de cada punto de partida.
-4. Recalcular laboratorio y páginas de compartir, o esconderlos fuera del escenario por defecto.
-5. Recalibrar finales y logros con partidas al azar por escenario.
-
-**Riesgo.** Un escenario real se lee como una opinión sobre ese gobierno. Se muestran los datos de partida, no el nombre de quien gobernó, y la descripción no sugiere qué «debió» hacerse.
+Hecho: ver el README (versión 0.17). Queda pendiente:
+- **Dólar, brecha y riesgo país del modo experto** por escenario. Hace falta una serie histórica verificada de la cotización oficial, la paralela y el riesgo país en cada fecha de arranque. Mientras tanto se usan las cotizaciones de hoy.
+- **Pobreza** de 2001 y 2015: la base no tiene dato comparable.
+- **Revisión de las reglas de traducción** (`scenarioRules` y `scenarioTune`) con alguien que conozca cada período, y publicar la tabla de qué dato mueve qué indicador.
+- **Laboratorio y ranking por escenario**, en lugar de fijarlos en «Hoy».
+- Calibrar de nuevo los umbrales de los finales por escenario, hoy medidos como puntos sobre el arranque.
 
 ## 2. Matriz productiva y exportaciones agropecuarias
 

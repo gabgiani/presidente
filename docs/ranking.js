@@ -9,7 +9,7 @@ const nickname=n=>animals[n%20]+' '+traits[Math.floor(n/20)%20]+' '+Math.floor(n
 const validRow=r=>Number.isInteger(r.name)&&r.name>=0&&r.name<40000&&/^[012]{20}$/.test(r.path)&&/^[012]{20}$/.test(r.plan);
 // Primero las mejoras sostenibles; después, la satisfacción; en empate, la que llegó antes.
 function rankRows(rows){
- return rows.filter(validRow).map(r=>{const s=simulate(r.path,r.plan);return {...r,score:happiness(s.state),ok:steady(s.money)}})
+ return inDefault(()=>rows.filter(validRow).map(r=>{const s=simulate(r.path,r.plan);return {...r,score:happiness(s.state),ok:steady(s.money)}}))
  .sort((a,b)=>b.ok-a.ok||b.score-a.score||a.id-b.id)
 }
 function rankingFetch(query,options={}){
@@ -27,7 +27,7 @@ function entryFor(){
 }
 let entry=null;
 function rankingBox(){
- if(!rankingOn())return '';
+ if(!rankingOn()||scn!=='hoy')return '';
  entry=entryFor();
  return `<h3 class="line">Ranking público</h3><div id="rankbox">${entry.sent?'<p>Publicaste esta partida como <b>'+nickname(entry.name)+'</b>.</p>':`<p>Tu apodo para esta partida es <b>${nickname(entry.name)}</b>.</p><div class="muted">Si publicás, se envían el apodo y tus cuarenta firmas. Cualquiera puede verlos, y las decisiones pueden sugerir una postura política. No pedimos nombre ni correo. Una vez publicada, no se puede borrar desde el juego.</div>${btn('Publicar mi resultado','publishResult()')}`}<button class="run" onclick="showRanking()">Ver el ranking →</button></div>`
 }

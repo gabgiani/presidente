@@ -12,9 +12,12 @@ const CAPITAL=3;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const r=n=>Math.round(n*100)/100;
 // Cotizaciones de partida: 13 de diciembre de 2026. Lo que sigue es simulado. El resto de los valores iniciales es ficticio.
-function start(seed=1){
+// init: lo que cambia un escenario de arranque (reservas, deuda, inflación mensual). Sin escenario, los valores de siempre.
+function start(seed=1,init={}){
  // La semilla decide el clima y la soja: cada partida combina los problemas de otra manera.
- return {seed:seed%2147483646+1,rain:0,soy:100,risk:700,interest:2.5,opposition:40,congress:50,poverty:31,month:0,ind:G.base.slice(),used:[],last:-1,queue:[],deval:false,official:1655,blue:1680,gap:.015,reserves:24,cash:6,debt:300,infl:2.5,prices:1,wage:100,tension:35,mood:50,cepo:false,tax:false,strikes:0,open:{},log:[],history:[]};
+ const st={seed:seed%2147483646+1,rain:0,soy:100,risk:700,interest:2.5,opposition:40,congress:50,poverty:31,month:0,ind:G.base.slice(),used:[],last:-1,queue:[],deval:false,official:1655,blue:1680,gap:.015,reserves:24,cash:6,debt:300,infl:2.5,prices:1,wage:100,tension:35,mood:50,cepo:false,tax:false,strikes:0,open:{},log:[],history:[]};
+ for(const k of ['reserves','debt','infl','cash'])if(init[k]!==undefined)st[k]=init[k];
+ return st;
 }
 // Demanda y oferta de dólares del mes, en miles de millones.
 function dollars(s){

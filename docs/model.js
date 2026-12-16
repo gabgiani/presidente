@@ -219,11 +219,14 @@ const flows=[[-3,1,-2],[-3,-1,0],[0,0,0],[-1,0,-1],[-3,-2,-3],[-1,-1,0],[0,0,0],
 const supply={1:2,4:3};
 const initialBudget={cash:12,debt:300,fx:30,rate:10,price:100};
 // Reglas comunes a cualquier recorrido. Son supuestos de diseño, sin calibración.
-const debtLimit=360; // Tope de crédito: 20 % sobre la deuda heredada. Pasado el tope, el faltante se emite.
+let debtLimit=360; // Tope de crédito: 20 % sobre la deuda heredada. Pasado el tope, el faltante se emite.
 const lowReserves=15,highReserves=45; // Miles de millones de USD. Debajo del piso hay devaluación; sobre el techo, los precios se anclan.
 const repressed={1:{0:2}}; // «Un invierno a oscuras», opción A: congelar tarifas posterga 2 pp de inflación, que vuelven dos años después.
 // Precios no peores que los recibidos, crédito disponible y reservas fuera de la zona crítica.
-const steady=m=>m.rate<=initialBudget.rate&&m.debt<debtLimit&&m.fx>=lowReserves;
+// Tope de inflación tolerado: la recibida, con piso de 10 % y techo de 25 %, para que un arranque con inflación muy alta o muy baja siga siendo jugable.
+const rateCap=()=>Math.max(10,Math.min(initialBudget.rate,25));
+let startGap=0; // Faltante de recaudación de los tres primeros años, según el escenario.
+const steady=m=>m.rate<=rateCap()&&m.debt<debtLimit&&m.fx>=lowReserves;
 const round=n=>Math.round(n*100)/100+0;
 // El crédito se encarece con la deuda: 4 % con la heredada, un punto más cada 30 billones por encima y uno menos por debajo, con piso de 3 %.
 const creditRate=debt=>round(Math.max(3,4+(debt-initialBudget.debt)/30));
@@ -333,7 +336,7 @@ function budget(prev,i,c,j,old,delay,k=-1,scenario,back=0,late=0){
  const fiscal=street+desk;
  // La calle entra a las cuentas también por la recaudación: un billón más por cada 5 puntos de empleo sobre el inicial, uno menos por cada 5 debajo.
  const growth=Math.trunc((old[0]-base[0])/5);
- const revenue=100+growth-(i<3?(scenario?.gap||0):0);
+ const revenue=100+growth-(i<3?(scenario?.gap??startGap):0);
  const cost=creditRate(prev.debt),interest=round(prev.debt*cost/100);
  const balance=round(revenue-88+fiscal-interest);
  const pay=(c===8?[6,3,6][j]:(c===9||c===19)&&j===0?3:0)+(s.pay||0);

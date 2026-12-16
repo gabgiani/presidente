@@ -4,23 +4,25 @@ const cafecito=`<a class="cafecito" href="https://cafecito.app/gabgiani" rel="no
 // path: firmas de la calle. plan: firmas de las cuentas. En la fase macro, path lleva una firma más que plan.
 let blind=true,plan='';
 let path='',pref=3,phase='cover',pick=-1;
+let scn='hoy',expert=false; // scn: escenario de arranque. expert: en el prólogo, modo experto (mes a mes) elegido.
 let front='',ready=false; // front: portada a la vista con una partida en curso. ready: ya se dibujó la primera pantalla.
 function unavailable(){document.querySelector('#status').textContent='Sin guardado disponible · No cierres esta pestaña'}
 try{
  let s=JSON.parse(localStorage.getItem(key));
  const ok=s&&[s.path,s.plan].every(x=>typeof x==='string'&&/^[012]{0,20}$/.test(x))&&[0,1,2,3].includes(s.pref),gap=ok?s.path.length-s.plan.length:-1;
  if(gap===0||gap===1){
- blind=s.blind??true;path=s.path;plan=s.plan;pref=s.pref;
+ blind=s.blind??true;path=s.path;plan=s.plan;pref=s.pref;if(scenarioOf(s.scn))scn=s.scn;
  phase=gap?'macro':['decision','effect','result'].includes(s.phase)?s.phase:'decision';
  if(phase==='effect'&&!plan)phase='decision';
  if(phase==='result'&&plan.length<20)phase='decision';
  if(phase==='decision'&&plan.length===20)phase='result';
  }
 }catch{unavailable()}
+applyScenario(scn);
 function go(next){
  const was=phase;
  phase=next;pick=-1;front='';
- if(next!=='setup')try{localStorage.setItem(key,JSON.stringify({path,pref,phase,blind,plan}))}catch{unavailable()}
+ if(next!=='setup')try{localStorage.setItem(key,JSON.stringify({path,pref,phase,blind,plan,scn}))}catch{unavailable()}
  // El historial guarda lugares (portada, prólogo, partida), no turnos: «atrás» nunca deshace una firma.
  if(next==='setup')history.pushState({v:'setup'},'');
  else if(was==='setup')history.replaceState({v:'game'},'');
@@ -38,7 +40,7 @@ function land(focus){
 }
 function resetGame(){
  try{localStorage.removeItem(key)}catch{unavailable();return}
- blind=true;shownTurn='';erase.close();path='';plan='';pref=3;phase='cover';front='';history.replaceState({v:'cover'},'');render(true)
+ blind=true;shownTurn='';erase.close();path='';plan='';pref=3;scn='hoy';applyScenario(scn);expert=false;phase='cover';front='';history.replaceState({v:'cover'},'');render(true)
 }
 // Capítulos de la partida, año por año, incluido el que está en pantalla. La agenda se arma con los indicadores de cada año.
 function book(){return simulate(path.slice(0,plan.length),plan).agenda}
@@ -65,10 +67,10 @@ function audit(i,step){
 }
 function report(sim){
  const results=teams.map(t=>matches(sim,t)+deskMatches(plan,t));
- const facts_=facts(sim,blind,results),run=noteRun(sim,facts_);
+ const facts_=facts(sim,blind,results,scn),run=noteRun(sim,facts_);
  // En la calle cada gabinete tiene una medida por capítulo; en las cuentas, una por año.
  const strip=(code,col)=>[...code].map((x,i)=>{const n=col===2?sim.agenda[i]:i,t=teams.findIndex(t=>t[col][n]===x);return `<i style="background:${colors[t]}" title="Año ${i+1} · ${(col===2?chapters:macro)[n][0]} · ${teams[t][0]}"></i>`}).join('');
- return `<small>Informe final · Año 20</small><h2>El país que dejás</h2>`+tabbed([
+ return `<small>Informe final · Año 20${scn==='hoy'?'':' · '+scenarioOf(scn)[1]}</small><h2>El país que dejás</h2>`+tabbed([
   ['prize','Resumen',`${oliviaFinal(sim)}${gauge(happiness(sim.state),happiness(base))}${stability(sim.money)}${endingBox(run)}`],
   ['trophy','Logros',trophyList(run)],
   ['country','El país',`${bars(sim.state,sim.state.map((v,i)=>v-base[i]))}<div class="muted">Variación total desde el primer día, en puntos.</div>${rubric}`],
@@ -96,6 +98,35 @@ function mode(){
  const pill=(on,value,path,text)=>`<button aria-pressed="${on}" onclick="toggleBlind(${value})"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>${text}</button>`;
  return `<div class="mode" role="group" aria-label="Cómo decidir">${pill(blind,true,'<path d="M3 3l18 18M10.6 6.1Q11.3 6 12 6q6 0 9 6-.9 1.8-2.2 3.200M6.5 7.8Q4.4 9.3 3 12q3 6 9 6 1.6 0 3-.5M9.9 10a3 3 0 004.1 4.1"/>','A ciegas')}${pill(!blind,false,'<circle cx="9" cy="8" r="3.500"/><path d="M3 20q0-6 6-6t6 6M16 5a3.500 3.500 0 010 6.500M18 14.500q3 1.200 3 5.500"/>','Con asesores')}</div>`
 }
+// Elegir con qué país se arranca y cómo se juega. El modo experto es la otra página (mandato/), que lleva el escenario en la dirección.
+function modeChoice(){
+ const opt=(on,value,title,text)=>`<button aria-pressed="${on}" onclick="setExpert(${value})"><b>${title}</b><span>${text}</span></button>`;
+ return `<fieldset class="choice"><legend>Modo de juego</legend><div class="cards">${opt(!expert,false,'Principiante','Un turno por año, dos firmas por turno. Veinte turnos.')}${opt(expert,true,'Experto','Un año, mes a mes: dos dólares, paritarias, vacaciones y varios problemas a la vez.')}</div></fieldset>`
+}
+function scenarioChoice(){
+ return `<fieldset class="choice"><legend>¿Con qué país arrancás?</legend><div class="cards">${scenarioList.map(([id,name,text])=>`<label class="card ${id===scn?'on':''}"><input type="radio" name="scn" value="${id}" ${id===scn?'checked':''} onchange="setScenario(this.value)"><b>${name}</b><span>${text}</span></label>`).join('')}</div><div class="muted" id="scnfacts">${scenarioNote()}</div></fieldset>`
+}
+function scenarioNote(){
+ const f=scenarioFacts(scn);
+ return f?'Datos reales de partida: '+f+'. Fuentes: Banco Mundial y FMI, las del laboratorio. La traducción a los indicadores del juego es una hipótesis.':'Arranque estándar del juego: valores ficticios cerca de los datos más recientes.'
+}
+function setScenario(id){
+ scn=id;applyScenario(id);
+ document.querySelectorAll('.choice .card').forEach(c=>c.classList.toggle('on',c.querySelector('input').value===id));
+ document.querySelector('#scnfacts').textContent=scenarioNote();
+ document.querySelector('#status').textContent='Escenario: '+scenarioOf(id)[1]
+}
+function setExpert(value){
+ expert=value;
+ document.querySelectorAll('.choice:first-of-type .cards button').forEach((b,k)=>b.setAttribute('aria-pressed',k===(value?1:0)));
+ const go_=document.querySelector('.panel > .primary');if(go_)go_.firstChild.textContent=(value?'Asumir la presidencia · modo experto':'Asumir la presidencia')+' '
+}
+// El modo experto abre la otra página con el mismo escenario. El principiante sigue acá.
+function begin(){
+ pref=+document.querySelector('select').value;
+ if(expert){location.href='mandato/?e='+encodeURIComponent(scn);return}
+ go('decision')
+}
 function toggleBlind(value){
  blind=value;
  // En el prólogo no se vuelve a dibujar, para no perder la respuesta elegida: solo se marca el botón.
@@ -113,7 +144,7 @@ function render(moved){
  const sim=simulate(path.slice(0,plan.length),plan),i=plan.length-(phase==='effect'?1:0),chapter=chapters[sim.agenda[i]];
  let html='';
  if(view==='cover')html=`<section class="cover"><div class="tag">Libro interactivo &nbsp; / &nbsp; 20 años de gobierno</div><h1>PRESIDENTE</h1><div class="sub">Elegí tu propia Argentina</div><p class="lead">Veinte años y dos firmas por año: una para el problema de la calle y otra para las cuentas. Escuchá a tus asesores o decidí a ciegas, y descubrí al final con qué gabinete coincidiste.</p>${started?btn(phase==='result'?'Ver mi informe final':'Continuar la partida · Año '+(plan.length+(phase==='effect'?0:1)),'resume()'):btn('Empezar la partida',"go('setup')")}<div class="labintro"><button onclick="lab(0)">Historia desde 1983 ↗</button><button onclick="lab(3)">Probar la combinación ↗</button></div><img class="art" src="art.svg" alt="Ilustración del Congreso y el Obelisco frente al río al atardecer"></section>`;
- else if(view==='setup')html=`<small>Prólogo · Tus asesores</small><h2>Hoy te entregan las llaves.</h2><img class="art" src="llaves.svg" alt="Una mano entrega las llaves de la casa de gobierno mientras Tadeo y Olivia miran" style="height:auto"><p>Durante veinte años vas a firmar dos veces por año. La primera firma resuelve un problema de la calle. La segunda, uno de las cuentas. Los problemas de la calle no vienen en orden fijo: cada año llega el que más pide el país según tus indicadores. Lo que gastás en la calle llega a las cuentas, y lo que pasa con las cuentas vuelve a la calle.</p><p>Tres asesores te van a decir qué haría su escuela. Podés escucharlos antes de firmar o decidir a ciegas y descubrirlo al final.</p><div class="setupbox">${cabinet()}<div class="muted">${policyNote}</div></div>${mode()}<label for="pref">¿A qué gabinete le confiarías el país hoy?</label><select id="pref"><option value="3">Prefiero no responder</option>${teams.map((t,i)=>'<option value="'+i+'">'+t[0]+'</option>').join('')}</select><div class="muted">Opcional. Se guarda solo en este navegador y no cambia el juego. Podés borrar la partida cuando quieras.</div>${btn('Asumir la presidencia',"pref=+document.querySelector('select').value;go('decision')")}`;
+ else if(view==='setup')html=`<small>Prólogo · Tus asesores</small><h2>Hoy te entregan las llaves.</h2><img class="art" src="llaves.svg" alt="Una mano entrega las llaves de la casa de gobierno mientras Tadeo y Olivia miran" style="height:auto"><p>Durante veinte años vas a firmar dos veces por año. La primera firma resuelve un problema de la calle. La segunda, uno de las cuentas. Los problemas de la calle no vienen en orden fijo: cada año llega el que más pide el país según tus indicadores. Lo que gastás en la calle llega a las cuentas, y lo que pasa con las cuentas vuelve a la calle.</p><p>Tres asesores te van a decir qué haría su escuela. Podés escucharlos antes de firmar o decidir a ciegas y descubrirlo al final.</p>${modeChoice()}${scenarioChoice()}<div class="setupbox">${cabinet()}<div class="muted">${policyNote}</div></div>${mode()}<label for="pref">¿A qué gabinete le confiarías el país hoy?</label><select id="pref"><option value="3">Prefiero no responder</option>${teams.map((t,i)=>'<option value="'+i+'">'+t[0]+'</option>').join('')}</select><div class="muted">Opcional. Se guarda solo en este navegador y no cambia el juego. Podés borrar la partida cuando quieras.</div>${btn(expert?'Asumir la presidencia · modo experto':'Asumir la presidencia',"begin()")}`;
  else if(view==='result')html=report(sim);
  else if(view==='decision'||view==='macro'){
   const desk=view==='macro',m=desk?macro[i]:chapter;

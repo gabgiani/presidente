@@ -7,7 +7,7 @@ function dashboard(m,prev){
 }
 // ¿La mejora se sostiene? Misma vara para todos: inflación no mayor que la recibida, crédito disponible y reservas fuera de la zona crítica.
 function stability(m){
- const ok=steady(m),why=[m.rate>initialBudget.rate?'inflación de '+fmt(m.rate)+' %, mayor que el '+initialBudget.rate+' % recibido':'',m.debt>=debtLimit?'deuda en el límite de '+debtLimit:'',m.fx<lowReserves?'reservas de '+fmt(m.fx)+', por debajo de '+lowReserves:''].filter(Boolean);
+ const ok=steady(m),why=[m.rate>rateCap()?'inflación de '+fmt(m.rate)+' %, mayor que el '+rateCap()+' %'+(rateCap()===initialBudget.rate?' recibido':' tolerado'):'',m.debt>=debtLimit?'deuda en el límite de '+debtLimit:'',m.fx<lowReserves?'reservas de '+fmt(m.fx)+', por debajo de '+lowReserves:''].filter(Boolean);
  return `<div class="units"><b class="${ok?'pos':'neg'}">${ok?'✓ Precios, deuda y reservas bajo control':'✗ Mejora en riesgo'}</b> · ${ok?'Inflación '+fmt(m.rate)+' % · Deuda '+fmt(m.debt)+' de '+debtLimit+' · Reservas '+fmt(m.fx):'Hay '+why.join(why.length>2?', ':' y ')+'.'}</div>`
 }
 const amount=n=>n<0?'cuesta '+fmt(-n):n>0?'aporta '+fmt(n):'no mueve las cuentas';

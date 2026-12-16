@@ -46,7 +46,7 @@ function showComparison(){
  <section class="sheet"><table class="moods">${head.replace('Sobre 100','Las cuentas')}
  ${items.map(([k,l,u])=>`<tr><td>${l}</td>${money.map(m=>'<td>'+fmt(m[k])+(u==='%'?'%':'')+'</td>').join('')}</tr>`).join('')}
  <tr><td><b>¿Mejora sostenible?</b></td>${money.map(m=>'<td><b class="'+(steady(m)?'pos':'neg')+'">'+(steady(m)?'✓ Sí':'✗ No')+'</b></td>').join('')}</tr></table>
- <div class="units">Caja y deuda en billones de pesos constantes · Reservas en miles de millones de USD. La mejora cuenta como sostenible si la inflación no supera el ${initialBudget.rate} % recibido, la deuda queda por debajo del límite de ${debtLimit} y las reservas no bajan de ${lowReserves}. La misma vara se aplica a los tres perfiles.</div></section></div>`],
+ <div class="units">Caja y deuda en billones de pesos constantes · Reservas en miles de millones de USD. La mejora cuenta como sostenible si la inflación no supera el ${rateCap()} %${rateCap()===initialBudget.rate?' recibido':' tolerado'}, la deuda queda por debajo del límite de ${debtLimit} y las reservas no bajan de ${lowReserves}. La misma vara se aplica a los tres perfiles.</div></section></div>`],
   ['Las 40 firmas',byFive('signs',(a,b)=>`<div class="three">${teams.map((t,j)=>`<section class="sheet"><h4 style="color:${colors[j]}">${profiles[j]}</h4><ol class="signs" start="${a+1}">${[...sims[j].path].slice(a,b).map((n,k)=>{const i=a+k;return '<li><i>'+chapters[sims[j].agenda[i]][0]+'.</i> '+chapters[sims[j].agenda[i]][2][n][0]+' '+macro[i][3][t[3][i]][0]+'</li>'}).join('')}</ol></section>`).join('')}</div>`)],
   ['Cómo se calcula',`<section class="sheet twocol">${(rubric+method()).replaceAll('<details','<details open')}</section>`]])}</section>`;
 }

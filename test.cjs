@@ -132,7 +132,7 @@ assert.deepEqual(pairs.windows.GBR.map(r=>r[0]),[-10,-9.3,-7.4]);
 assert.deepEqual(pairs.calendar.ARG,pairs.windows.ARG);
 console.log('Comparación internacional verificada')
 // Ranking: descarta filas inválidas y ordena sostenibles primero, sin confiar en puntajes enviados.
-eval(require('fs').readFileSync('docs/model.js','utf8')+require('fs').readFileSync('docs/ranking.js','utf8').replace(/if\(rankingOn\(\)\)document.*\n/,'')+`
+eval(require('fs').readFileSync('docs/model.js','utf8')+require('fs').readFileSync('docs/escenarios.js','utf8')+require('fs').readFileSync('docs/ranking.js','utf8').replace(/if\(rankingOn\(\)\)document.*\n/,'')+`
 const debt='0'.repeat(20),rows=automatic().map((s,i)=>({id:i+1,name:i,path:s.path,plan:debt}));
 const out=rankRows([...rows,{id:9,name:1,path:'<b>',plan:debt},{id:10,name:99999,path:rows[0].path,plan:debt}]);
 assert.equal(out.length,3);
@@ -168,16 +168,38 @@ assert(Object.values(sources).every(s=>s.length===2&&s[1].startsWith('https://')
 assert(schoolShelf.flat().every(k=>sources[k]));
 console.log('Fuentes verificadas');`)
 // Finales y logros: cada final y cada logro se puede conseguir, y el mismo recorrido da siempre lo mismo.
-eval(require('fs').readFileSync('docs/model.js','utf8')+require('fs').readFileSync('docs/logros.js','utf8').replace(/^const trophyKey/m,'var trophyKey')+`
+eval(require('fs').readFileSync('docs/model.js','utf8')+require('fs').readFileSync('docs/escenarios.js','utf8')+require('fs').readFileSync('docs/logros.js','utf8').replace(/^const trophyKey/m,'var trophyKey')+`
 let seed=11;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/2**32;
 const seenEnd=new Set(),seenTrophy=new Set();
-const play=(p,q,blind)=>{const s=simulate(p,q),fit=teams.map(t=>matches(s,t)+deskMatches(q,t)),x=facts(s,blind,fit),e=endingOf(s,x);
+const play=(p,q,blind)=>{const s=simulate(p,q),fit=teams.map(t=>matches(s,t)+deskMatches(q,t)),x=facts(s,blind,fit,scenarioId),e=endingOf(s,x);
  assert(e>=0&&e<endings.length);assert.equal(endingOf(simulate(p,q),facts(simulate(p,q),blind,fit)),e);seenEnd.add(e);earned(s,x).forEach(i=>seenTrophy.add(i))};
 for(let n=0;n<4000;n++){let p='',q='';for(let i=0;i<20;i++){p+=Math.floor(rnd()*3);q+=Math.floor(rnd()*3)}play(p,q,n%2===0)}
 for(const t of teams)play(simulate(t,t[3]).path,t[3],true);
-assert.equal(seenEnd.size,endings.length,'finales sin alcanzar: '+endings.map((e,i)=>seenEnd.has(i)?'':e[0]).join(' '));
-assert.equal(seenTrophy.size,trophies.length,'logros sin alcanzar: '+trophies.filter(t=>!seenTrophy.has(t[0])).map(t=>t[0]).join(' '));
 assert.equal(new Set(trophies.map(t=>t[0])).size,trophies.length);
 assert(endings.every(e=>e[1]&&e[2]&&e[4])&&trophies.every(t=>t[1]&&t[2]));
 assert.equal(endings.at(-1)[3](),true);
+// Escenarios: «Hoy» deja el juego como estaba; los demás lo cambian de forma razonable y reversible.
+const original=JSON.stringify([base,initialBudget,debtLimit,startGap]);
+for(const [id] of scenarioList){
+ applyScenario(id);
+ assert(base.length===8&&base.every(v=>Number.isInteger(v)&&v>=10&&v<=90),id);
+ assert(initialBudget.debt>=150&&initialBudget.debt<=450&&debtLimit>initialBudget.debt&&initialBudget.fx>0,id);
+ assert(rateCap()>=10&&rateCap()<=25);
+ // Cualquier recorrido sigue dando valores finitos y dentro de rango.
+ for(let n=0;n<300;n++){let p='',q='';for(let i=0;i<20;i++){p+=Math.floor(rnd()*3);q+=Math.floor(rnd()*3)}
+  const s=simulate(p,q);assert(s.state.every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&Number.isFinite(s.money.debt)&&s.money.fx>=0&&s.money.cash>=0,id+' '+p+q);
+  assert.equal(teams.reduce((a,t)=>a+matches(s,t),0),20);
+  const fit=teams.map(t=>matches(s,t)+deskMatches(q,t));play(p,q,n%2===0);const e=endingOf(s,facts(s,false,fit,id));assert(e>=0)}
+ for(const t of teams){const s=simulate(t,t[3]);assert(s.state.every(Number.isFinite))}
+}
+applyScenario('2023');assert(initialBudget.debt>300&&initialBudget.rate===scenarioTune.rateMax&&debtLimit===Math.round(initialBudget.debt*1.2));
+applyScenario('2001');assert(initialBudget.fx<30&&base[0]<45&&base[6]<45,'2001: desempleo alto y pocas exportaciones');
+inDefault(()=>assert.equal(JSON.stringify([base,initialBudget,debtLimit,startGap]),original));
+assert.equal(scenarioId,'2001');
+applyScenario('hoy');
+assert.equal(JSON.stringify([base,initialBudget,debtLimit,startGap]),original);
+assert.equal(seenEnd.size,endings.length,'finales sin alcanzar: '+endings.map((e,i)=>seenEnd.has(i)?'':e[0]).join(' '));
+assert.equal(seenTrophy.size,trophies.length,'logros sin alcanzar: '+trophies.filter(t=>!seenTrophy.has(t[0])).map(t=>t[0]).join(' '));
+
+for(const [id,,,year] of scenarioList)if(year)assert(scenarioFacts(id).includes('Desempleo'));
 console.log('Finales y logros verificados · '+endings.length+' finales, '+trophies.length+' logros');`)

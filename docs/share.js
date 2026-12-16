@@ -4,7 +4,7 @@
 const tiers=[[68,'Para el bronce'],[63,'Gran presidencia'],[57,'Buen gobierno'],[51,'Zafó'],[0,'Mejor ni preguntes']];
 const tierOf=score=>tiers.findIndex(t=>score>=t[0]);
 const verdict=ok=>ok?'con precios, deuda y reservas bajo control':'con la mejora en riesgo';
-const shareText=(score,ok)=>'Goberné 20 años en Presidente y dejé el país con '+score+'/100 de satisfacción, '+verdict(ok)+'. ¿Qué país dejarías vos?';
+const shareText=(score,ok)=>'Goberné 20 años en Presidente'+(typeof scn!=='undefined'&&scn!=='hoy'?' ('+scenarioOf(scn)[1].toLowerCase()+')':'')+' y dejé el país con '+score+'/100 de satisfacción, '+verdict(ok)+'. ¿Qué país dejarías vos?';
 const sharePage=(score,ok)=>'r/'+score+(ok?'s':'r')+'.html';
 const tierImage=(score,ok)=>'r/t'+tierOf(score)+(ok?'s':'r')+'.png';
 // Tarjeta de 1200 × 630: el barrio como quedó, el veredicto y el puntaje. Sin puntaje (score = null) dibuja la tarjeta genérica de un nivel.

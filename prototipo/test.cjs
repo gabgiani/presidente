@@ -2,8 +2,8 @@
 const assert=require('assert'),fs=require('fs'),M=require('../docs/mandato/mandato.js');
 M.use(new Function(fs.readFileSync(__dirname+'/../docs/model.js','utf8')+';return {labels,base,chapters,topics,upcoming,macro,flows,supply}')());
 const seen=new Set();
-function play(pick,seed=1){
- let s=M.advance(M.start(seed)),turns=0;
+function play(pick,seed=1,init){
+ let s=M.advance(M.start(seed,init)),turns=0;
  while(s.month<12){
   const choices={};
   M.pending(s).forEach(k=>seen.add(k));
@@ -31,5 +31,18 @@ const year=withCepo=>{let s=M.start();s.cepo=withCepo;for(let i=0;i<4;i++)s=M.st
 assert(year(true)>.15&&year(false)<.1,'la brecha no responde al cepo');
 // Las vacaciones suben la demanda de dólares.
 assert(M.dollars(M.start()).demand>M.dollars({...M.start(),month:4}).demand);
+// Escenarios de arranque: reservas, deuda e inflación de partida cambian, y cualquier recorrido sigue acotado y con salida.
+const S=new Function(fs.readFileSync(__dirname+'/../docs/model.js','utf8')+fs.readFileSync(__dirname+'/../docs/escenarios.js','utf8')+';return {labels,base,chapters,topics,upcoming,macro,flows,supply,applyScenario,scenarioList,scenarioData,initialBudget}')();
+M.use(S);
+const finals={};
+for(const [id,,,year] of S.scenarioList){
+ S.applyScenario(id);
+ const init=year?{reserves:Math.round(24*S.initialBudget.fx/30*10)/10,debt:S.initialBudget.debt,infl:Math.round(Math.max(.3,Math.min(6,(Math.pow(1+S.scenarioData[year].IPC/100,1/12)-1)*100))*10)/10}:{};
+ assert.equal(M.start(1,init).debt,year?S.initialBudget.debt:300);
+ const out=Array.from({length:300},(_,i)=>play((k,o)=>random()<.2?undefined:o[Math.floor(random()*o.length)].n,i+1,init));
+ finals[id]={annual:Math.round(out.reduce((a,x)=>a+x.annual,0)/out.length),mood:Math.round(out.reduce((a,x)=>a+x.mood,0)/out.length),inicio:S.base[0]};
+}
+console.table(finals);
+S.applyScenario('hoy');M.use(new Function(fs.readFileSync(__dirname+'/../docs/model.js','utf8')+';return {labels,base,chapters,topics,upcoming,macro,flows,supply}')());
 console.log('Problemas que aparecieron: '+seen.size+' de '+M.order.length,M.order.filter(k=>!seen.has(k)));
 console.log('Prototipo verificado · '+runs.length+' partidas al azar');

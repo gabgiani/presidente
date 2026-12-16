@@ -2,7 +2,7 @@
 
 [Jugar en GitHub Pages](https://gabgiani.github.io/presidente/?v=09)
 
-Versión piloto 0.16.0. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
+Versión piloto 0.17.0. Libro interactivo para que el lector contraste su preferencia inicial con sus decisiones ante costos concretos. La pregunta de prueba es si, después de jugar, puede explicar una concesión que hizo y qué alternativa descartó.
 
 ## Ejecutar y mantener
 
@@ -190,10 +190,18 @@ En pantallas angostas, el resultado del año y el informe final se desplazan com
 ## Versión 0.16 · Rejugabilidad y accesibilidad
 
 - **Finales** (`docs/logros.js`): ocho lecturas de cómo quedó el país, de «La caja vacía» a «Cuentas sanas, país mejor». Cada una dice qué la provocó. Gana la primera cuyo requisito se cumple.
-- **Logros**: doce metas concretas («Sin default», «Cero emisión», «Paz social», «Fiel a tu escuela»…). Se calculan con la partida terminada, sin tocar el modelo. Se recuerdan solo en el navegador (`presidente-logros`).
+- **Logros**: trece metas concretas («Sin default», «Cero emisión», «Paz social», «Fiel a tu escuela»…). Se calculan con la partida terminada, sin tocar el modelo. Se recuerdan solo en el navegador (`presidente-logros`).
 - **Modo oscuro**: sigue al sistema o se elige en el pie de página (`presidente-tema`). Se invierte la página y se vuelven a invertir las ilustraciones.
-- `node test.cjs` verifica que los ocho finales y los doce logros se puedan conseguir.
+- `node test.cjs` verifica que los ocho finales y los trece logros se puedan conseguir.
 - Planes pendientes en `PLAN.md`: escenarios de arranque y matriz productiva.
+
+## Versión 0.17 · Escenarios y dos modos
+
+- **Escenarios de arranque** (`docs/escenarios.js`): «Hoy», «Datos de 2001», «Datos de 2015» y «Datos de 2023». Cada uno parte de los datos reales del año (Banco Mundial y FMI, la misma base del laboratorio) y los traduce a los ocho indicadores, las reservas, la deuda, la inflación y el faltante de recaudación con reglas visibles. Los cambios se comprimen (`scenarioTune`) para que los arranques difíciles sigan siendo jugables: es una hipótesis del juego, no una réplica de la época. Con jugadores de prueba, los cuatro tienen salida: una búsqueda dirigida llega a mejora sostenible en todos.
+- **Dos modos, a elección en el prólogo.** *Principiante*: el juego anual de siempre. *Experto*: un año mes a mes (`mandato/`), que recibe el escenario en la dirección (`?e=2015`). Solo el modo principiante tiene ranking.
+- Los umbrales de finales y logros pasan a medirse contra el arranque (puntos de mejora), no contra un puntaje fijo. En el arranque «Hoy» dan lo mismo que antes. Logro nuevo: «Con viento en contra».
+- El estudio «Probar la combinación» del laboratorio y el ranking se calculan siempre con «Hoy» (`inDefault`).
+- Límite conocido: en el modo experto las cotizaciones del dólar son las de hoy en todos los escenarios, porque no hay una serie histórica verificada de la brecha en la base.
 
 ## Prototipo «Mandato» · un año, mes a mes
 

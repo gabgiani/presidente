@@ -138,7 +138,9 @@ function oldWorld(){
  }).join('')}</div><p>Son ventanas de distinta duración. El balance y la deuda cubren al gobierno general. Cambian las instituciones, la moneda, el acceso al crédito y el ciclo. Estos casos no se usan para asignar puntos a un partido.</p>
  ${link('https://www.imf.org/external/datamapper/datasets/WEO','FMI · WEO, datos y estimaciones')} · ${link('argentina.json','Datos de las tablas')}`
 }
-function mixView(){
+// El estudio de la combinación se calculó con el arranque «Hoy»: se muestra siempre con ese.
+const mixView=()=>(scenarioId==='hoy'?'':'<div class="units">Este estudio usa siempre el arranque «Hoy», sea cual sea el escenario de tu partida.</div>')+inDefault(mixViewRaw);
+function mixViewRaw(){
  const m=study.modes[stress],plays=[...teams.map(t=>[t,t[3]]),[m.best.p,m.best.q]],names=[...profiles,'Mixta'];
  const sims=plays.map(([p,q])=>simulate(p,q,m));
  const mix=sims[3],low=Math.min(...mix.state.map((v,k)=>v-base[k])),origin=[...m.best.p].map((n,i)=>teams.findIndex(t=>t[2][mix.agenda[i]]===n)),desk=[...m.best.q].map((n,i)=>teams.findIndex(t=>t[3][i]===n));
@@ -161,7 +163,8 @@ function mixView(){
  ¹ Frecuencia entre 1.000 variantes de los supuestos, con límites de riesgo. No es una probabilidad de éxito real.`,
  `<h4>Cómo reproducirlo</h4>Selección inicial de 20.000 partidas al azar y diez rondas de cambios de una firma, de la calle o de las cuentas, en los 30 mejores elegibles. Luego 1.000 pruebas con multiplicadores uniformes de 0,5 a 1,5 por indicador y signo sobre efectos directos y diferidos netos, redondeados. Se mantienen las reglas fiscales y el contexto. Todos reciben los mismos cambios. Como los supuestos cambian los indicadores, también puede cambiar qué problemas llegan: ante un capítulo que no enfrentó en su recorrido, la mixta sigue el guion pragmático. Un valor alto en empleo u oferta no equivale a una tasa observada. La combinación se seleccionó en el propio juego y tiene ventaja frente a guiones fijos.`)]])}`
 }
-function mixStep(i){
+function mixStep(i){return inDefault(()=>mixStepRaw(i))}
+function mixStepRaw(i){
  const b=study.modes[stress].best,c=simulate(b.p,b.q,study.modes[stress]).agenda[i],n=b.p[i],q=b.q[i],j=teams.findIndex(t=>t[2][c]===n),k=teams.findIndex(t=>t[3][i]===q);
  return '<b>La calle · '+profiles[j]+'</b> · <i>'+chapters[c][0]+'.</i> '+chapters[c][2][n][0]+'<br><b>Las cuentas · '+profiles[k]+'</b> · '+macro[i][3][q][0]
 }
